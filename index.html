@@ -1,0 +1,1405 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Sistema Creche Pet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+/* Layout: app de gestão com menu lateral azul-marinho agrupado em seções recolhíveis; listas na área principal e todo detalhe ou edição em pop-up. No celular o menu vira barra superior. */
+:root{
+  --bg:#F4F6FA; --surface:#FFFFFF; --surface-2:#EEF2F8; --line:#DDE3EC; --line-2:#C6D0DE;
+  --fg:#132036; --muted:#55627A; --accent:#1D5FD1; --accent-hover:#1747A6; --on-accent:#FFFFFF;
+  --accent-soft:#E6EEFB; --accent-ink:#1747A6;
+  --side:#0B1F3A; --side-2:#13294B; --side-active:#1D3A66; --side-fg:#C7D5EA; --side-strong:#FFFFFF; --side-muted:#93A9CB; --brand:#60A5FA; --brand-ink:#0B1F3A;
+  --ok:#16A34A; --ok-soft:#E3F4E8; --ok-ink:#14632F;
+  --warn:#E08A00; --warn-soft:#FDF0D5; --warn-ink:#8A4B00;
+  --bad:#D93A2B; --bad-soft:#FCE8E6; --bad-ink:#A3261B;
+  --vio-soft:#EFEDFF; --vio-ink:#4B3BB5;
+  --hosp:#2F64C0; --creche:#16A34A;
+  --chat-bg:#E9EEF5; --bubble-in:#FFFFFF; --bubble-out:#D9E6FC;
+  --overlay:rgba(9,18,34,.52); --shadow:0 1px 2px rgba(16,32,54,.06),0 14px 36px rgba(16,32,54,.14);
+  --qr-ink:#0B1F3A; --qr-bg:#FFFFFF;
+  --font:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0A101C; --surface:#111A2B; --surface-2:#17223A; --line:#24314B; --line-2:#344462;
+  --fg:#E5EBF5; --muted:#9DAAC0; --accent:#5B92F0; --accent-hover:#7DA9F5; --on-accent:#08132A;
+  --accent-soft:#172A4E; --accent-ink:#A9C6F8;
+  --side:#060C18; --side-2:#0F1B33; --side-active:#1A2E55; --side-fg:#C2CFE4; --side-strong:#FFFFFF; --side-muted:#8A9DBC; --brand:#60A5FA; --brand-ink:#06101F;
+  --ok:#34C46A; --ok-soft:#12301F; --ok-ink:#86D9A2;
+  --warn:#E9A23B; --warn-soft:#382A10; --warn-ink:#F2C46D;
+  --bad:#EF6A5C; --bad-soft:#3B1A18; --bad-ink:#F4A097;
+  --vio-soft:#231E45; --vio-ink:#BCB2F6;
+  --hosp:#5B92F0; --creche:#34C46A;
+  --chat-bg:#0D1524; --bubble-in:#17223A; --bubble-out:#1B3463;
+  --overlay:rgba(0,0,0,.62); --shadow:0 14px 40px rgba(0,0,0,.45);
+  color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0A101C; --surface:#111A2B; --surface-2:#17223A; --line:#24314B; --line-2:#344462;
+  --fg:#E5EBF5; --muted:#9DAAC0; --accent:#5B92F0; --accent-hover:#7DA9F5; --on-accent:#08132A;
+  --accent-soft:#172A4E; --accent-ink:#A9C6F8;
+  --side:#060C18; --side-2:#0F1B33; --side-active:#1A2E55; --side-fg:#C2CFE4; --side-strong:#FFFFFF; --side-muted:#8A9DBC; --brand:#60A5FA; --brand-ink:#06101F;
+  --ok:#34C46A; --ok-soft:#12301F; --ok-ink:#86D9A2;
+  --warn:#E9A23B; --warn-soft:#382A10; --warn-ink:#F2C46D;
+  --bad:#EF6A5C; --bad-soft:#3B1A18; --bad-ink:#F4A097;
+  --vio-soft:#231E45; --vio-ink:#BCB2F6;
+  --hosp:#5B92F0; --creche:#34C46A;
+  --chat-bg:#0D1524; --bubble-in:#17223A; --bubble-out:#1B3463;
+  --overlay:rgba(0,0,0,.62); --shadow:0 14px 40px rgba(0,0,0,.45);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+h1,h2,h3{margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:28px;font-weight:800;letter-spacing:-.02em;line-height:1.2}
+h2{font-size:17px;font-weight:700}
+h3{font-size:15px;font-weight:700}
+p{margin:0}
+ul,ol{list-style:none;margin:0;padding:0}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.muted{color:var(--muted)}
+.small{font-size:12.5px}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tnum{font-variant-numeric:tabular-nums}
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+.ic{flex-shrink:0}
+[hidden]{display:none!important}
+
+/* Estrutura */
+.app{display:flex;height:100%}
+.side{width:256px;flex-shrink:0;background:var(--side);color:var(--side-fg);display:flex;flex-direction:column;gap:18px;padding:18px 12px;overflow-y:auto}
+.brand-row{display:flex;align-items:center;gap:10px}
+.brand{display:flex;align-items:center;gap:12px;padding:0 6px;min-width:0}
+.brand-mark{width:42px;height:42px;border-radius:12px;background:var(--brand);color:var(--brand-ink);display:grid;place-items:center;flex-shrink:0;overflow:hidden}
+.brand-mark img{width:100%;height:100%;object-fit:cover}
+.brand b{display:block;color:var(--side-strong);font-size:15px;font-weight:800;line-height:1.25;overflow-wrap:anywhere}
+.brand small{color:var(--side-muted);font-size:12px}
+.menu-btn{display:none;margin-left:auto;width:44px;height:44px;border-radius:10px;border:1px solid var(--side-2);background:transparent;color:var(--side-strong);place-items:center;cursor:pointer}
+.nav{display:flex;flex-direction:column;gap:10px}
+.nav a{display:flex;align-items:center;gap:11px;min-height:40px;padding:0 12px;border-radius:10px;color:var(--side-fg);text-decoration:none;font-weight:500}
+.nav a:hover{background:var(--side-2);color:var(--side-strong)}
+.nav a[aria-current="page"]{background:var(--side-active);color:var(--side-strong);font-weight:700}
+.nav .badge{margin-left:auto;min-width:22px;height:22px;padding:0 7px;border-radius:999px;background:var(--brand);color:var(--brand-ink);font-size:12px;font-weight:800;display:grid;place-items:center}
+.grp{display:flex;flex-direction:column;gap:2px}
+.grp-h{display:flex;align-items:center;gap:8px;width:100%;min-height:34px;padding:0 12px;border:0;border-radius:8px;background:transparent;color:var(--side-muted);font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;cursor:pointer;text-align:left}
+.grp-h:hover{color:var(--side-strong)}
+.grp-h .chev{margin-left:auto;transition:transform .15s}
+.grp-h[aria-expanded="false"] .chev{transform:rotate(-90deg)}
+.grp-h .badge{margin-left:auto}
+.grp-h .badge+.chev{margin-left:6px}
+.grp-items{display:flex;flex-direction:column;gap:2px}
+.side-foot{margin-top:auto;display:flex;flex-direction:column;gap:8px}
+.role{display:flex;flex-direction:column;gap:6px;padding:12px;border-radius:12px;background:var(--side-2)}
+.role label{font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--side-muted)}
+.role select{background:var(--side);color:var(--side-strong);border-color:var(--side-active)}
+.status-pill{display:flex;align-items:center;gap:10px;width:100%;padding:9px 12px;border-radius:10px;border:0;background:transparent;color:var(--side-fg);font-size:13px;text-align:left;cursor:pointer}
+.status-pill:hover{background:var(--side-2);color:var(--side-strong)}
+.credit{font-size:11.5px;color:var(--side-muted);padding:0 12px}
+.dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;display:inline-block}
+.dot.on{background:#34D399}.dot.off{background:#F59E0B}
+.main{flex:1;min-width:0;overflow-y:auto}
+.wrap{max-width:1280px;margin:0 auto;padding-block:24px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:20px}
+@media (min-width:900px){.wrap{padding-left:max(32px,env(safe-area-inset-left,0px));padding-right:max(32px,env(safe-area-inset-right,0px));padding-block:28px 72px}}
+@media (max-width:899px){
+  .app{flex-direction:column;height:auto;min-height:100%}
+  .side{width:auto;position:sticky;top:env(safe-area-inset-top,0px);z-index:30;padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));gap:12px;overflow:visible;max-height:100dvh}
+  .side.open{overflow-y:auto;padding-bottom:16px}
+  .side .nav,.side .side-foot{display:none}
+  .side.open .nav,.side.open .side-foot{display:flex}
+  .menu-btn{display:grid}
+  .main{overflow:visible}
+  body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--side);z-index:31}
+}
+
+/* Comuns */
+.demo{display:flex;gap:10px;align-items:flex-start;padding:10px 14px;border-radius:12px;background:var(--accent-soft);color:var(--accent-ink);font-size:13px}
+.ph{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px 20px}
+.eyebrow{font-size:13.5px;color:var(--muted);margin-bottom:2px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:0 16px;border-radius:10px;border:1px solid var(--line-2);background:var(--surface);color:var(--fg);font-weight:600;font-size:14px;cursor:pointer;white-space:nowrap;text-decoration:none}
+.btn:hover{background:var(--surface-2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.primary:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--accent-ink);padding:0 10px}
+.btn.ghost:hover{background:var(--accent-soft)}
+.btn.danger{color:var(--bad-ink);border-color:var(--line-2);background:var(--surface)}
+.btn.danger:hover{background:var(--bad-soft)}
+.btn.danger.solid{background:var(--bad);border-color:var(--bad);color:#fff}
+.btn.sm{min-height:36px;padding:0 12px;font-size:13px}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.icon-btn{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer;flex-shrink:0}
+.icon-btn:hover{background:var(--surface-2);border-color:var(--line-2)}
+.icon-btn.danger{color:var(--bad-ink)}
+.icon-btn.danger:hover{background:var(--bad-soft)}
+.icon-btn.sm{width:34px;height:34px}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;white-space:nowrap;background:var(--surface-2);color:var(--muted);line-height:1.5}
+.chip.ok,.chip.creche{background:var(--ok-soft);color:var(--ok-ink)}
+.chip.warn{background:var(--warn-soft);color:var(--warn-ink)}
+.chip.bad{background:var(--bad-soft);color:var(--bad-ink)}
+.chip.hosp,.chip.acc{background:var(--accent-soft);color:var(--accent-ink)}
+.chip.vio{background:var(--vio-soft);color:var(--vio-ink)}
+button.chip{border:0;cursor:pointer}
+button.chip:hover{filter:brightness(.96)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.card-h{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
+.card-h p{font-size:13px;color:var(--muted)}
+.empty{padding:18px;border:1px dashed var(--line-2);border-radius:12px;color:var(--muted);text-align:center}
+.cols{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:20px;align-items:start}
+.cols-eq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
+.stack{display:flex;flex-direction:column;gap:20px;min-width:0}
+@media (max-width:1100px){.cols,.cols-eq{grid-template-columns:minmax(0,1fr)}}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:space-between}
+.tbl-wrap{overflow-x:auto;margin:0 -4px;padding:0 4px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+tbody tr:hover td{background:var(--surface-2)}
+tbody tr:last-child td{border-bottom:0}
+tfoot td{border-top:2px solid var(--line);border-bottom:0;font-weight:800}
+td .muted{display:block;font-size:12.5px}
+.ra{display:flex;gap:6px;justify-content:flex-end;align-items:center}
+.cell-pet{display:flex;align-items:center;gap:10px;min-width:180px}
+.link{background:none;border:0;padding:0;color:var(--fg);font-weight:700;cursor:pointer;text-align:left}
+.link:hover{color:var(--accent-ink);text-decoration:underline}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.seg label{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line-2);background:var(--surface);font-size:13.5px;font-weight:600;color:var(--fg);cursor:pointer}
+.seg input:checked+label{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-ink);box-shadow:inset 0 0 0 1px var(--accent)}
+.seg input:focus-visible+label{outline:2px solid var(--accent);outline-offset:2px}
+.seg input:disabled+label{opacity:.6;cursor:default}
+.tabs{display:flex;flex-wrap:wrap;gap:4px;padding:4px;background:var(--surface-2);border-radius:12px;width:fit-content;max-width:100%}
+.tabs button{min-height:36px;padding:0 14px;border-radius:9px;border:0;background:transparent;font-weight:600;font-size:13.5px;color:var(--muted);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.tabs button[aria-pressed="true"]{background:var(--surface);color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.1)}
+.filters{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.filters button{min-height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:13px;font-weight:600;color:var(--muted);cursor:pointer}
+.filters button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent-ink);background:var(--accent-soft)}
+
+/* Formulários */
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field label,.lbl,legend{font-size:13px;font-weight:600;color:var(--muted)}
+input,select,textarea{width:100%;min-height:42px;padding:8px 12px;border:1px solid var(--line-2);border-radius:10px;background:var(--surface);color:var(--fg);font:inherit;font-size:14px}
+textarea{min-height:92px;resize:vertical;line-height:1.5}
+input:disabled,select:disabled,textarea:disabled{background:var(--surface-2);color:var(--muted)}
+input[type="checkbox"]{width:20px;height:20px;min-height:0;accent-color:var(--accent)}
+.check{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;color:var(--fg);cursor:pointer}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.form-grid .span2{grid-column:1/-1}
+.form-grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:560px){.form-grid,.form-grid.three{grid-template-columns:minmax(0,1fr)}}
+fieldset{border:0;margin:0;padding:0;min-width:0;display:flex;flex-direction:column;gap:8px}
+legend{padding:0;margin-bottom:8px}
+.hint{font-size:12.5px;color:var(--muted)}
+.alert{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:10px;font-size:13.5px}
+.alert.warn{background:var(--warn-soft);color:var(--warn-ink)}
+.alert.bad{background:var(--bad-soft);color:var(--bad-ink)}
+.alert.info{background:var(--accent-soft);color:var(--accent-ink)}
+.alert.ok{background:var(--ok-soft);color:var(--ok-ink)}
+.search{position:relative;flex:1 1 260px;max-width:380px}
+.search .ic{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.search input{padding-left:38px}
+.sel-sm{width:auto;min-height:36px;padding:4px 10px;font-size:13px}
+
+/* KPIs */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.kpi-l{font-size:13px;font-weight:600;color:var(--muted)}
+.kpi-v{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.15}
+.kpi-v small{font-size:15px;font-weight:600;color:var(--muted)}
+.kpi-v.pos{color:var(--ok-ink)}.kpi-v.neg{color:var(--bad-ink)}
+.kpi-s{font-size:12.5px;color:var(--muted)}
+.meter{height:8px;border-radius:999px;background:var(--surface-2);overflow:hidden}
+.meter i{display:block;height:100%;border-radius:999px}
+.meter .creche{background:var(--creche)}.meter .hosp{background:var(--hosp)}.meter .full{background:var(--warn)}
+.split-line{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--muted)}
+.split-line b{color:var(--fg);font-variant-numeric:tabular-nums}
+
+/* Listas */
+.list{display:flex;flex-direction:column}
+.item{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:12px 0;border-top:1px solid var(--line)}
+.item:first-child{border-top:0;padding-top:2px}
+.item-main{display:flex;align-items:center;gap:12px;flex:1 1 170px;min-width:0;background:none;border:0;padding:0;text-align:left;cursor:pointer}
+.item-main:hover b{color:var(--accent-ink)}
+.item-txt{display:flex;flex-direction:column;min-width:0}
+.item-txt b{font-weight:700}
+.item-txt .muted{font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item-meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:800;flex-shrink:0;overflow:hidden;font-size:15px}
+.av img{width:100%;height:100%;object-fit:cover}
+.av.sm{width:32px;height:32px;font-size:13px}
+.av0{background:var(--warn-soft);color:var(--warn-ink)}.av1{background:var(--ok-soft);color:var(--ok-ink)}.av2{background:var(--accent-soft);color:var(--accent-ink)}.av3{background:var(--bad-soft);color:var(--bad-ink)}.av4{background:var(--vio-soft);color:var(--vio-ink)}.av5{background:var(--surface-2);color:var(--muted)}
+.lem{display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:12px;border:1px solid var(--line);background:var(--surface)}
+.lem-list{display:flex;flex-direction:column;gap:10px}
+.lem-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:12px}
+.lem .row{display:flex;flex-wrap:wrap;gap:8px}
+
+/* Ocupação e barras */
+.occ{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.occ-d{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+.occ-bars{display:flex;gap:5px;align-items:flex-end;height:120px}
+.track{width:20px;height:100%;border-radius:6px;background:var(--surface-2);display:flex;align-items:flex-end;overflow:hidden}
+.fill{width:100%;border-radius:6px 6px 0 0}
+.fill.creche{background:var(--creche)}.fill.hosp{background:var(--hosp)}.fill.full{background:var(--warn)}
+.occ-n{font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums}
+.occ-l{font-size:12px;color:var(--muted);text-align:center}
+.t-creche{color:var(--ok-ink)}.t-hosp{color:var(--accent-ink)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12.5px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:10px;height:10px;border-radius:3px;display:inline-block}
+.sw.creche{background:var(--creche)}.sw.hosp{background:var(--hosp)}.sw.full{background:var(--warn)}
+@media (max-width:520px){.track{width:12px}.occ-bars{gap:3px;height:96px}}
+.hbars{display:flex;flex-direction:column;gap:10px}
+.hbar{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:13px}
+.hbar .bt{height:10px;border-radius:999px;background:var(--surface-2);overflow:hidden}
+.hbar .bt i{display:block;height:100%;border-radius:999px}
+.hbar .bt i.in{background:var(--ok)}.hbar .bt i.out{background:var(--hosp)}
+.hbar b{font-variant-numeric:tabular-nums}
+
+/* Agenda */
+.weeknav{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.weeknav strong{font-size:14px;padding:0 6px;font-variant-numeric:tabular-nums}
+.week-scroll{overflow-x:auto;padding-bottom:4px}
+.week{display:grid;grid-template-columns:repeat(7,minmax(150px,1fr));gap:10px;min-width:1080px}
+.day{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;min-height:250px}
+.day.today{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.day-h{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.day-occ{display:flex;flex-wrap:wrap;gap:4px}
+.day-occ .chip{font-size:11px;padding:2px 8px}
+.ev{display:flex;flex-direction:column;gap:1px;width:100%;text-align:left;border:0;border-radius:10px;padding:8px 10px;font-size:13px;cursor:pointer}
+.ev b{font-weight:700}
+.ev span{font-size:12px}
+.ev.creche{background:var(--ok-soft);color:var(--ok-ink)}
+.ev.hosp{background:var(--accent-soft);color:var(--accent-ink)}
+.ev.pend{box-shadow:inset 0 0 0 1.5px currentColor}
+.ev:hover{filter:brightness(.97)}
+
+/* Leads */
+.kb-scroll{overflow-x:auto;padding-bottom:4px;min-width:0}
+.kanban{display:grid;grid-template-columns:repeat(4,minmax(220px,1fr));gap:12px;min-width:920px}
+.col{background:var(--surface-2);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.col-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:4px 4px 2px}
+.col-h b{font-size:13.5px}
+.col-h span{font-size:12px;color:var(--muted);font-weight:700;font-variant-numeric:tabular-nums}
+.lcard{display:flex;flex-direction:column;border-radius:12px;border:1px solid var(--line);background:var(--surface)}
+.lcard:hover{border-color:var(--accent)}
+.lc-main{display:flex;flex-direction:column;gap:4px;width:100%;padding:12px 12px 6px;border:0;background:transparent;text-align:left;cursor:pointer;border-radius:12px 12px 0 0}
+.lc-main b{font-size:14px}
+.lc-main .muted{font-size:12.5px}
+.lc-foot{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:4px 8px 8px 12px;font-size:12px;color:var(--muted)}
+.lc-foot strong{color:var(--fg);font-variant-numeric:tabular-nums}
+.li-list{display:flex;flex-direction:column;gap:8px}
+.li{display:grid;grid-template-columns:minmax(0,1fr) 70px 100px 34px;gap:8px;align-items:center}
+.li .num{font-weight:600}
+@media (max-width:440px){.li{grid-template-columns:minmax(0,1fr) 64px 34px}.li .num{display:none}}
+.totals{background:var(--surface-2);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.totals div{display:flex;justify-content:space-between;gap:12px}
+.totals .tot{font-size:18px;font-weight:800;padding-top:8px;border-top:1px solid var(--line)}
+.stack-btns{display:flex;flex-direction:column;gap:8px}
+.stack-btns .btn{width:100%}
+.two-btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.orc-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(280px,1fr);gap:24px;align-items:start}
+@media (max-width:820px){.orc-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* Pet */
+.pet-hero{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(220px,270px);gap:22px;align-items:start}
+@media (max-width:900px){.pet-hero{grid-template-columns:auto minmax(0,1fr)}.pet-hero .tutor-box{grid-column:1/-1}}
+@media (max-width:600px){.pet-hero{grid-template-columns:minmax(0,1fr)}}
+.photo-col{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.photo{width:140px;height:140px;border-radius:24px;overflow:hidden;display:grid;place-items:center;align-content:center;gap:6px;font-size:12.5px;font-weight:700;max-width:100%}
+.photo img{width:100%;height:100%;object-fit:cover}
+.sr:focus-visible+label{outline:2px solid var(--accent);outline-offset:2px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px 16px}
+.fact{display:flex;flex-direction:column;gap:1px;min-width:0}
+.fact span{font-size:12px;font-weight:600;color:var(--muted)}
+.fact b{font-size:14.5px;font-weight:600}
+.obs{padding:12px 14px;border-radius:12px;background:var(--warn-soft);color:var(--warn-ink);font-size:13.5px}
+.tutor-box{background:var(--surface-2);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.tutor-box .lbl{text-transform:uppercase;letter-spacing:.05em;font-size:11.5px;font-weight:700}
+.vac{border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.vac-h{background:var(--side);color:var(--side-fg);padding:16px 18px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
+.vac-h h3{color:var(--side-strong)}
+.vac-h p{font-size:13px;color:var(--side-muted)}
+.vac-h .btn{background:transparent;border-color:var(--side-active);color:var(--side-strong)}
+.vac-h .btn:hover{background:var(--side-2)}
+.vac-h .btn.primary{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+.vac-body{padding:4px 18px 14px}
+.tl{display:flex;flex-direction:column}
+.tl li{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.tl li:first-child{border-top:0}
+.tl .mk{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.mk.creche{background:var(--creche)}.mk.hosp{background:var(--hosp)}
+.tl .grow{flex:1;min-width:0}
+.tl b{display:block;font-size:14px}
+.tl span{font-size:12.5px;color:var(--muted)}
+
+/* WhatsApp */
+.wa{display:grid;grid-template-columns:320px minmax(0,1fr);border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--surface);height:clamp(520px,calc(100dvh - 250px),760px)}
+.wa-list{border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.wa-list .search{max-width:none;padding:12px;flex:0 0 auto}
+.wa-list .search .ic{left:24px}
+.wa-items{overflow-y:auto;flex:1}
+.wa-it{display:flex;gap:12px;align-items:flex-start;width:100%;padding:12px 14px;border:0;border-top:1px solid var(--line);background:var(--surface);text-align:left;cursor:pointer}
+.wa-it:hover{background:var(--surface-2)}
+.wa-it[aria-current="true"]{background:var(--accent-soft)}
+.wa-it .item-txt{flex:1}
+.wa-it .top{display:flex;justify-content:space-between;gap:8px}
+.wa-it time{font-size:11.5px;color:var(--muted);flex-shrink:0}
+.wa-it .prev{font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.unread{min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--ok);color:#fff;font-size:11.5px;font-weight:800;display:grid;place-items:center}
+.thread{display:flex;flex-direction:column;min-height:0;background:var(--chat-bg)}
+.th-h{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 14px;background:var(--surface);border-bottom:1px solid var(--line)}
+.th-h .item-txt{flex:1 1 160px}
+.msgs{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:8px}
+.bub{max-width:min(80%,520px);padding:8px 12px 6px;border-radius:12px;background:var(--bubble-in);align-self:flex-start;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 1px 1px rgba(0,0,0,.06)}
+.bub.out{align-self:flex-end;background:var(--bubble-out)}
+.bub time{display:block;font-size:11px;color:var(--muted);text-align:right;margin-top:2px}
+.day-sep{align-self:center;font-size:11.5px;font-weight:700;color:var(--muted);background:var(--surface);padding:3px 10px;border-radius:999px}
+.composer{border-top:1px solid var(--line);background:var(--surface);padding:12px;display:flex;flex-direction:column;gap:8px}
+.composer textarea{min-height:66px}
+.composer .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.composer select{width:auto;flex:1 1 200px;max-width:320px}
+.only-m{display:none}
+@media (max-width:759px){
+  .wa{grid-template-columns:minmax(0,1fr);height:auto;min-height:0}
+  .wa.has-conv .wa-list{display:none}
+  .wa:not(.has-conv) .thread{display:none}
+  .wa-list{border-right:0}
+  .msgs{max-height:60dvh;min-height:300px}
+  .only-m{display:inline-grid}
+}
+.qr-card{display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px;align-items:center}
+@media (max-width:640px){.qr-card{grid-template-columns:minmax(0,1fr)}}
+.qr-box{background:var(--qr-bg);padding:14px;border-radius:16px;border:1px solid var(--line);width:fit-content}
+.qr-box canvas{display:block;width:220px;height:220px;max-width:100%}
+.steps{display:flex;flex-direction:column;gap:10px;counter-reset:s}
+.steps li{display:flex;gap:12px;align-items:flex-start;font-size:14.5px}
+.steps li::before{counter-increment:s;content:counter(s);width:26px;height:26px;border-radius:50%;background:var(--accent-soft);color:var(--accent-ink);font-weight:800;font-size:13px;display:grid;place-items:center;flex-shrink:0}
+
+/* Integrações e perfis */
+.int{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center;padding:16px 0;border-top:1px solid var(--line)}
+.int:first-of-type{border-top:0}
+.int-ic{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent-ink)}
+@media (max-width:560px){.int{grid-template-columns:auto minmax(0,1fr)}.int .actions{grid-column:1/-1}}
+.matrix td,.matrix th{text-align:center}
+.matrix td:first-child,.matrix th:first-child{text-align:left}
+.yes{color:var(--ok-ink)}.no{color:var(--muted)}
+
+/* Pop-ups e avisos */
+.ov{position:fixed;inset:0;background:var(--overlay);display:grid;place-items:center;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.dlg{background:var(--surface);color:var(--fg);border-radius:18px;width:min(640px,100%);max-height:calc(100dvh - 32px);overflow:auto;padding:24px;display:flex;flex-direction:column;gap:18px;box-shadow:var(--shadow)}
+.dlg.lg{width:min(1060px,100%)}
+.dlg.sm{width:min(460px,100%)}
+.dlg-h{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.dlg-h p{font-size:13.5px;color:var(--muted);margin-top:2px}
+.dlg-f{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;padding-top:4px;border-top:1px solid var(--line);padding-top:16px}
+.dlg-f .left{margin-right:auto;display:flex;gap:10px;flex-wrap:wrap}
+.sum{background:var(--surface-2);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.sum .line{display:flex;justify-content:space-between;gap:12px}
+.sum .tot{font-weight:800;font-size:16px}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;font-size:14px;margin:0}
+.kv dt{color:var(--muted);font-weight:600}
+.kv dd{margin:0;font-weight:600}
+.toasts{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));left:max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;align-items:flex-end;gap:8px;z-index:200;pointer-events:none}
+.toast{background:var(--fg);color:var(--bg);padding:12px 16px;border-radius:12px;font-weight:600;font-size:13.5px;max-width:440px;box-shadow:var(--shadow);pointer-events:auto}
+@media (prefers-reduced-motion:no-preference){.toast{animation:tin .18s ease-out}@keyframes tin{from{transform:translateY(6px);opacity:.4}to{transform:none;opacity:1}}.dlg{animation:din .14s ease-out}@keyframes din{from{transform:translateY(8px) scale(.99);opacity:.6}to{transform:none;opacity:1}}}
+</style>
+</head>
+<body>
+
+
+<div class="app">
+  <aside class="side" id="side" aria-label="Menu"></aside>
+  <main class="main" id="main"><div class="wrap" id="wrap"></div></main>
+</div>
+<div id="modal"></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+/* ================= utilidades ================= */
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parse=s=>{const [y,m,d]=String(s).split('-').map(Number);return new Date(y,m-1,d)};
+const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return iso(d)};
+const diffDays=(a,b)=>Math.round((parse(b)-parse(a))/864e5);
+const T=iso(new Date());
+const WD=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+const MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const fmtD=s=>s?`${s.slice(8,10)}/${s.slice(5,7)}`:'';
+const fmtDY=s=>s?`${s.slice(8,10)}/${s.slice(5,7)}/${s.slice(0,4)}`:'';
+const wd=s=>WD[parse(s).getDay()];
+const brl=v=>Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cap=s=>s?s.charAt(0).toUpperCase()+s.slice(1):s;
+const first=n=>String(n||'').trim().split(/\s+/)[0]||'';
+const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const hm=ts=>{const d=new Date(ts);return pad(d.getHours())+':'+pad(d.getMinutes())};
+const plural=(n,s,p)=>`${n} ${n===1?s:p}`;
+function rel(ts){const m=Math.round((Date.now()-ts)/6e4);if(m<1)return'agora';if(m<60)return`há ${m} min`;const h=Math.round(m/60);if(h<24)return`há ${h} h`;const d=Math.round(h/24);return d===1?'ontem':`há ${d} dias`}
+function msgTime(ts){return iso(new Date(ts))===T?hm(ts):fmtD(iso(new Date(ts)))}
+const byHora=(a,b)=>(a.hora||'').localeCompare(b.hora||'');
+function idade(n){if(!n)return'Não informada';const a=parse(n),t=parse(T);let mo=(t.getFullYear()-a.getFullYear())*12+(t.getMonth()-a.getMonth());if(t.getDate()<a.getDate())mo--;if(mo<0)mo=0;const y=Math.floor(mo/12),m=mo%12;if(!y)return`${m} ${m===1?'mês':'meses'}`;return`${y} ano${y>1?'s':''}${m?` e ${m} ${m===1?'mês':'meses'}`:''}`}
+
+const ICONS={
+home:'<path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/>',
+cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+paw:'<circle cx="6.5" cy="10" r="2"/><circle cx="10" cy="5.5" r="2"/><circle cx="14" cy="5.5" r="2"/><circle cx="17.5" cy="10" r="2"/><path d="M8 17.5c0-3 1.8-5.5 4-5.5s4 2.5 4 5.5c0 2-1.8 2.5-4 2.5s-4-.5-4-2.5z"/>',
+funnel:'<path d="M3 5h18l-7 8v6l-4 2v-8z"/>',
+chat:'<path d="M4 5h16v11H9l-5 4z"/>',
+tag:'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/>',
+gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>',
+plus:'<path d="M12 5v14M5 12h14"/>',
+x:'<path d="M6 6l12 12M18 6 6 18"/>',
+copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/>',
+send:'<path d="M4 12 20 4l-6 16-3-7z"/>',
+check:'<path d="M5 12l5 5L20 7"/>',
+menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',
+search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
+camera:'<rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/>',
+gcal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M9 14l2 2 4-4"/>',
+left:'<path d="M15 18l-6-6 6-6"/>',
+right:'<path d="M9 18l6-6-6-6"/>',
+chev:'<path d="M6 9l6 6 6-6"/>',
+edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
+trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+alert:'<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/>',
+info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+in:'<path d="M10 17l5-5-5-5M15 12H3M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>',
+out:'<path d="M14 17l5-5-5-5M19 12H7M9 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h4"/>',
+syr:'<path d="M18 2l4 4M15 5l4 4M14 6l-9 9-2 6 6-2 9-9M9 11l4 4"/>',
+refresh:'<path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6"/>',
+bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
+user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
+users:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-5.5 7-5.5s7 2 7 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2.4.6 4 2.3 4 5.2"/>',
+doc:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
+chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+down:'<circle cx="12" cy="12" r="9"/><path d="M12 7v10M8 13l4 4 4-4"/>',
+up:'<circle cx="12" cy="12" r="9"/><path d="M12 17V7M8 11l4-4 4 4"/>',
+plug:'<path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0zM12 18v4"/>',
+money:'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/>',
+list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+board:'<rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="10" rx="1"/><rect x="17" y="4" width="4" height="13" rx="1"/>',
+lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'
+};
+const ic=(n,s=18)=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]||''}</svg>`;
+const ib=(a,icon,label,attrs,cls)=>`<button class="icon-btn sm${cls?' '+cls:''}" data-a="${a}" ${attrs||''} aria-label="${esc(label)}" title="${esc(label)}">${ic(icon,16)}</button>`;
+
+/* ================= dados de exemplo ================= */
+const KEY='creche-pet-demo-v2';
+let S;
+function seed(){
+  const y=+T.slice(0,4),m=+T.slice(5,7)-1,last=new Date(y,m+1,0).getDate();
+  const dm=d=>iso(new Date(y,m,Math.min(d,last)));
+  const ago=(yy,mm)=>{const d=parse(T);d.setMonth(d.getMonth()-(yy*12+mm));return iso(d)};
+  const now=Date.now(),MIN=6e4,H=36e5,D=864e5;
+  const tsAt=(ds,h,mi)=>{const d=parse(ds);d.setHours(h,mi,0,0);return d.getTime()};
+  const s={v:2,seedDate:T,seq:1000,enviados:[],
+    cfg:{empresa:'[Nome da creche]',logo:null,vagasCreche:15,baias:8,abre:'07:00',fecha:'19:00',diasVacina:30,waConectado:true,waNumero:'(21) 90000-0000',gcal:true,gcalConta:'agenda@suacreche.com.br',verComo:'admin',
+      modelos:{
+        vacina:'Olá, {tutor}! Aqui é da {empresa}. A vacina {vacina} de {pet} {situacao} {data}. Para continuar frequentando a creche e a hospedagem, precisamos do comprovante atualizado. Qualquer dúvida, é só chamar.',
+        confirmacao:'Olá, {tutor}! Tudo certo para a {servico} de {pet} de {inicio} a {fim}? Pode confirmar para garantirmos a vaga?',
+        checkin:'Olá, {tutor}! Passando para lembrar que amanhã, {inicio}, esperamos {pet} às {hora} para {servico}. Até lá!'
+      }},
+    usuarios:[
+      {id:'u1',nome:'Camila Duarte',email:'camila.exemplo@email.com',perfil:'admin',ativo:true},
+      {id:'u2',nome:'Júlia Santos',email:'julia.exemplo@email.com',perfil:'recepcao',ativo:true},
+      {id:'u3',nome:'Thiago Rocha',email:'thiago.exemplo@email.com',perfil:'monitor',ativo:true}
+    ],
+    servicos:[
+      {id:'s1',nome:'Creche diária',categoria:'creche',unidade:'diária',valor:80,recorrente:false},
+      {id:'s2',nome:'Creche meio período',categoria:'creche',unidade:'diária',valor:55,recorrente:false},
+      {id:'s3',nome:'Pacote creche 12 diárias',categoria:'creche',unidade:'pacote mensal',valor:820,recorrente:true},
+      {id:'s6',nome:'Pacote creche 20 diárias',categoria:'creche',unidade:'pacote mensal',valor:1250,recorrente:true},
+      {id:'s4',nome:'Hospedagem',categoria:'hospedagem',unidade:'diária',valor:130,recorrente:false},
+      {id:'s5',nome:'Administração de medicação',categoria:'extra',unidade:'por dia',valor:15,recorrente:false}
+    ],
+    tutores:[
+      {id:'t1',nome:'Ana Ribeiro',whats:'(21) 90000-0101',email:'ana.exemplo@email.com',obs:''},
+      {id:'t2',nome:'Bruno Lima',whats:'(21) 90000-0102',email:'',obs:''},
+      {id:'t3',nome:'Carla Mendes',whats:'(21) 90000-0103',email:'carla.exemplo@email.com',obs:''},
+      {id:'t4',nome:'Diego Souza',whats:'(21) 90000-0104',email:'',obs:'Prefere contato à tarde.'},
+      {id:'t5',nome:'Fernanda Reis',whats:'(21) 90000-0105',email:'',obs:''},
+      {id:'t6',nome:'Gustavo Prado',whats:'(21) 90000-0106',email:'gustavo.exemplo@email.com',obs:''}
+    ],
+    pets:[
+      {id:'p1',tutorId:'t1',nome:'Thor',especie:'Cão',raca:'Golden Retriever',nascimento:ago(3,2),genero:'Macho',porte:'Grande',racao:'Premier Golden Adulto, 2x ao dia',plano:'',obs:'Alergia a frango.',foto:null,cor:0},
+      {id:'p2',tutorId:'t1',nome:'Mel',especie:'Cão',raca:'Shih-tzu',nascimento:ago(5,0),genero:'Fêmea',porte:'Pequeno',racao:'Royal Canin Mini, 2x ao dia',plano:'s3',obs:'',foto:null,cor:1},
+      {id:'p3',tutorId:'t2',nome:'Paçoca',especie:'Cão',raca:'Sem raça definida',nascimento:ago(2,6),genero:'Macho',porte:'Médio',racao:'Golden Fórmula, 2x ao dia',plano:'s6',obs:'Muito sociável. Adora a piscina.',foto:null,cor:2},
+      {id:'p4',tutorId:'t3',nome:'Luna',especie:'Cão',raca:'Border Collie',nascimento:ago(4,1),genero:'Fêmea',porte:'Médio',racao:'Premier Raças Específicas, 2x ao dia',plano:'',obs:'Toma remédio para tireoide às 8h.',foto:null,cor:3},
+      {id:'p5',tutorId:'t4',nome:'Bento',especie:'Cão',raca:'Lhasa Apso',nascimento:ago(7,3),genero:'Macho',porte:'Pequeno',racao:"Hill's Sênior, 2x ao dia",plano:'',obs:'Idoso. Evitar brincadeiras muito agitadas.',foto:null,cor:4},
+      {id:'p6',tutorId:'t5',nome:'Pipoca',especie:'Cão',raca:'Spitz Alemão',nascimento:ago(1,8),genero:'Fêmea',porte:'Pequeno',racao:'N&D Mini, 3x ao dia',plano:'s3',obs:'',foto:null,cor:5},
+      {id:'p7',tutorId:'t6',nome:'Fred',especie:'Cão',raca:'Beagle',nascimento:ago(3,0),genero:'Macho',porte:'Médio',racao:'Premier Adulto, 2x ao dia',plano:'',obs:'Sabe abrir o trinco do portão. Atenção na entrada e na saída.',foto:null,cor:0},
+      {id:'p8',tutorId:'t6',nome:'Nina',especie:'Cão',raca:'Poodle',nascimento:ago(6,0),genero:'Fêmea',porte:'Pequeno',racao:'Royal Canin Poodle, 2x ao dia',plano:'',obs:'',foto:null,cor:2}
+    ],
+    vacinas:[],reservas:[],leads:[],lancamentos:[],conversas:[]};
+  const V=(p,nome,off)=>s.vacinas.push({id:'v'+(s.vacinas.length+1),petId:p,nome,proxima:addDays(T,off),aplicada:addDays(T,off-365)});
+  [['p1',[['V10 (polivalente)',22],['Gripe canina',-12],['Antirrábica',180],['Giárdia',120]]],
+   ['p2',[['V10 (polivalente)',200],['Antirrábica',9],['Gripe canina',150]]],
+   ['p3',[['V10 (polivalente)',95],['Antirrábica',260],['Gripe canina',60]]],
+   ['p4',[['V10 (polivalente)',15],['Antirrábica',300],['Gripe canina',210]]],
+   ['p5',[['V10 (polivalente)',140],['Antirrábica',170],['Gripe canina',45]]],
+   ['p6',[['V10 (polivalente)',310],['Antirrábica',330]]],
+   ['p7',[['V10 (polivalente)',80],['Antirrábica',28],['Gripe canina',100]]],
+   ['p8',[['V10 (polivalente)',190],['Antirrábica',220],['Gripe canina',130]]]
+  ].forEach(([p,l])=>l.forEach(([n,o])=>V(p,n,o)));
+  const R=o=>s.reservas.push(Object.assign({id:'r'+(s.reservas.length+1),fim:o.inicio,hora:'08:00',valor:0,desconto:0,pagamento:'Pix',status:'confirmada',checkin:null,checkout:null,pacote:false,lancId:null,obs:''},o));
+  ['p2','p3','p6'].forEach((p,i)=>R({petId:p,tipo:'creche',servicoId:'pacote',inicio:T,hora:'07:30',pacote:true,status:'em andamento',checkin:tsAt(T,7,40+i*9)}));
+  R({id:'rF1',petId:'p7',tipo:'creche',servicoId:'s1',inicio:T,hora:'08:30',valor:80,status:'em andamento',checkin:tsAt(T,8,31),lancId:'lF1'});
+  R({id:'rN1',petId:'p8',tipo:'creche',servicoId:'s2',inicio:T,hora:'13:00',valor:55,status:'confirmada',lancId:'lN1'});
+  R({id:'rT1',petId:'p1',tipo:'hospedagem',servicoId:'s4',inicio:addDays(T,-1),fim:addDays(T,2),hora:'09:00',valor:390,status:'em andamento',checkin:tsAt(addDays(T,-1),9,10),lancId:'lT1'});
+  R({id:'rL1',petId:'p4',tipo:'hospedagem',servicoId:'s4',inicio:addDays(T,-2),fim:T,hora:'10:00',valor:260,status:'em andamento',checkin:tsAt(addDays(T,-2),10,5),lancId:'lL1'});
+  R({id:'rN2',petId:'p8',tipo:'hospedagem',servicoId:'s4',inicio:addDays(T,1),fim:addDays(T,4),hora:'18:00',valor:390,status:'confirmada',lancId:'lN2'});
+  R({id:'rF2',petId:'p7',tipo:'creche',servicoId:'s1',inicio:addDays(T,1),hora:'08:00',valor:80,status:'confirmada',lancId:'lF2'});
+  R({id:'rF3',petId:'p7',tipo:'hospedagem',servicoId:'s4',inicio:addDays(T,5),fim:addDays(T,8),hora:'09:00',valor:390,status:'a confirmar'});
+  R({id:'rT0',petId:'p1',tipo:'hospedagem',servicoId:'s4',inicio:addDays(T,-40),fim:addDays(T,-35),valor:650,status:'concluida',checkin:tsAt(addDays(T,-40),9,0),checkout:tsAt(addDays(T,-35),17,0)});
+  for(let k=1;k<=12;k++){const d=addDays(T,k),w=parse(d).getDay();if(w===0||w===6)continue;['p2','p3','p6'].forEach(p=>R({petId:p,tipo:'creche',servicoId:'pacote',inicio:d,hora:'07:30',pacote:true}))}
+  for(let k=1;k<=6;k++){const d=addDays(T,-k),w=parse(d).getDay();if(w===0||w===6)continue;['p2','p3','p6'].forEach(p=>R({petId:p,tipo:'creche',servicoId:'pacote',inicio:d,hora:'07:30',pacote:true,status:'concluida',checkin:tsAt(d,7,45),checkout:tsAt(d,18,0)}))}
+  const L=o=>s.lancamentos.push(Object.assign({status:'aberto',origem:'manual',natureza:'variavel',ref:null,pagamento:'',obs:''},o));
+  const pg=d=>d<T?'pago':'aberto';
+  L({id:'lP1',tipo:'receber',descricao:'Pacote creche 12 diárias · Mel',categoria:'Pacotes',valor:820,vencimento:dm(5),natureza:'recorrente',status:pg(dm(5)),origem:'automatico',pagamento:'Pix'});
+  L({id:'lP2',tipo:'receber',descricao:'Pacote creche 20 diárias · Paçoca',categoria:'Pacotes',valor:1250,vencimento:dm(5),natureza:'recorrente',status:pg(dm(5)),origem:'automatico',pagamento:'Cartão'});
+  L({id:'lP3',tipo:'receber',descricao:'Pacote creche 12 diárias · Pipoca',categoria:'Pacotes',valor:820,vencimento:dm(10),natureza:'recorrente',status:pg(dm(10)),origem:'automatico',pagamento:'Pix'});
+  L({id:'lT1',tipo:'receber',descricao:'Hospedagem 3 diárias · Thor',categoria:'Hospedagem',valor:390,vencimento:addDays(T,-1),status:'pago',origem:'automatico',ref:'rT1',pagamento:'Pix'});
+  L({id:'lL1',tipo:'receber',descricao:'Hospedagem 2 diárias · Luna',categoria:'Hospedagem',valor:260,vencimento:T,origem:'automatico',ref:'rL1',pagamento:'Cartão'});
+  L({id:'lF1',tipo:'receber',descricao:'Creche diária · Fred',categoria:'Creche',valor:80,vencimento:T,status:'pago',origem:'automatico',ref:'rF1',pagamento:'Dinheiro'});
+  L({id:'lN1',tipo:'receber',descricao:'Creche meio período · Nina',categoria:'Creche',valor:55,vencimento:T,origem:'automatico',ref:'rN1',pagamento:'Pix'});
+  L({id:'lN2',tipo:'receber',descricao:'Hospedagem 3 diárias · Nina',categoria:'Hospedagem',valor:390,vencimento:addDays(T,1),origem:'automatico',ref:'rN2',pagamento:'Pix'});
+  L({id:'lF2',tipo:'receber',descricao:'Creche diária · Fred',categoria:'Creche',valor:80,vencimento:addDays(T,1),origem:'automatico',ref:'rF2',pagamento:'Pix'});
+  [['Aluguel','Aluguel',4500,5,'fixa'],['Folha de pagamento','Folha',7200,5,'fixa'],['Internet','Contas de consumo',120,10,'fixa'],['Contabilidade','Serviços',600,15,'fixa'],['Ração e petiscos','Ração e insumos',980,12,'variavel'],['Produtos de limpeza','Ração e insumos',340,20,'variavel'],['Água','Contas de consumo',210,25,'variavel']]
+    .forEach(([d,c,v,day,n],i)=>L({id:'lp'+i,tipo:'pagar',descricao:d,categoria:c,valor:v,vencimento:dm(day),natureza:n,status:pg(dm(day))}));
+  L({id:'lpE',tipo:'pagar',descricao:'Energia elétrica',categoria:'Contas de consumo',valor:640,vencimento:addDays(T,-2),natureza:'variavel',status:'aberto'});
+  const LD=o=>s.leads.push(Object.assign({itens:[],desconto:0,pagamento:'Pix',inicio:'',fim:'',motivo:'',tutorId:null,petId:null,lancId:null,fechadoEm:null,origem:'WhatsApp'},o));
+  LD({id:'l1',nome:'Juliana Costa',whats:'(21) 90000-0201',petNome:'Amora',petRaca:'Poodle',interesse:'Valor da creche avulsa',etapa:'novo',criado:now-12*MIN});
+  LD({id:'l2',nome:'Rafael Torres',whats:'(21) 90000-0202',petNome:'Zeus',petRaca:'Bulldog Francês',interesse:'Hospedagem de fim de ano',etapa:'novo',criado:now-70*MIN});
+  LD({id:'l3',nome:'Patrícia Alves',whats:'(21) 90000-0203',petNome:'Kiara',petRaca:'Sem raça definida',interesse:'Pacote mensal de creche',etapa:'novo',criado:now-D-3*H,origem:'Instagram'});
+  LD({id:'l4',nome:'Diego Souza',whats:'(21) 90000-0104',petNome:'Bento',petRaca:'Lhasa Apso',interesse:'Hospedagem nas festas',etapa:'orcamento',criado:now-2*D,itens:[{s:'s4',q:5}],desconto:10,pagamento:'Pix',inicio:addDays(T,20),fim:addDays(T,25),tutorId:'t4',petId:'p5'});
+  LD({id:'l5',nome:'Marina Lopes',whats:'(21) 90000-0205',petNome:'Toby',petRaca:'Yorkshire',interesse:'Pacote de creche, 3x por semana',etapa:'orcamento',criado:now-3*D,itens:[{s:'s3',q:1}],pagamento:'Cartão',origem:'Indicação'});
+  LD({id:'l6',nome:'Carla Mendes',whats:'(21) 90000-0103',petNome:'Luna',petRaca:'Border Collie',interesse:'Hospedagem de 2 diárias',etapa:'fechado',criado:now-5*D,itens:[{s:'s4',q:2}],inicio:addDays(T,-2),fim:T,pagamento:'Cartão',tutorId:'t3',petId:'p4',lancId:'lL1',fechadoEm:addDays(T,-4)});
+  LD({id:'l7',nome:'Marcos Lima',whats:'(21) 90000-0207',petNome:'Rex',petRaca:'Pastor Alemão',interesse:'Creche avulsa',etapa:'perdido',criado:now-6*D,motivo:'Achou o preço alto'});
+  const C=(id,nome,whats,unread,msgs)=>s.conversas.push({id,nome,whats,naoLidas:unread,msgs});
+  C('c1','Juliana Costa','(21) 90000-0201',2,[{de:'c',t:'Oi! Vocês têm vaga na creche para uma poodle de 2 anos?',ts:now-14*MIN},{de:'c',t:'Quanto fica a diária avulsa?',ts:now-12*MIN}]);
+  C('c5','','(21) 90000-0299',1,[{de:'c',t:'Olá, vocês buscam o cachorro em casa?',ts:now-5*MIN}]);
+  C('c2','Rafael Torres','(21) 90000-0202',1,[{de:'c',t:'Boa tarde! Queria hospedar meu bulldog do dia 22 ao 27/12. Ainda tem vaga?',ts:now-70*MIN}]);
+  C('c3','Ana Ribeiro','(21) 90000-0101',0,[{de:'e',t:'Bom dia, Ana! O Thor chegou bem e já está brincando no pátio.',ts:now-26*H},{de:'c',t:'Que ótimo! Obrigada pelo carinho com ele.',ts:now-25*H},{de:'e',t:'Hoje ele dormiu bem e comeu tudo. A Mel também já chegou para a creche.',ts:now-3*H}]);
+  C('c4','Diego Souza','(21) 90000-0104',0,[{de:'e',t:'Olá, Diego! Segue o orçamento da hospedagem do Bento: 5 diárias com 10% de desconto no Pix.',ts:now-2*D},{de:'c',t:'Vou ver com minha esposa e te retorno.',ts:now-2*D+H}]);
+  return s;
+}
+function shiftData(delta){
+  const f=v=>v?addDays(v,delta):v,ms=delta*864e5,g=v=>v?v+ms:v;
+  S.pets.forEach(p=>p.nascimento=f(p.nascimento));
+  S.vacinas.forEach(v=>{v.aplicada=f(v.aplicada);v.proxima=f(v.proxima)});
+  S.reservas.forEach(r=>{r.inicio=f(r.inicio);r.fim=f(r.fim);r.checkin=g(r.checkin);r.checkout=g(r.checkout)});
+  S.lancamentos.forEach(l=>l.vencimento=f(l.vencimento));
+  S.leads.forEach(l=>{l.inicio=f(l.inicio);l.fim=f(l.fim);l.criado=g(l.criado);l.fechadoEm=f(l.fechadoEm)});
+  S.conversas.forEach(c=>c.msgs.forEach(m=>m.ts=g(m.ts)));
+  S.enviados=[];S.seedDate=T;
+}
+let warnedQuota=false;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){if(!warnedQuota){warnedQuota=true;toast('O navegador não deixou guardar as alterações. Elas valem até você fechar a página.')}}}
+function load(){let d=null;try{d=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){d=null}
+  if(d&&d.v===2&&d.cfg){S=d;const delta=diffDays(S.seedDate,T);if(delta){shiftData(delta);save()}}else S=seed()}
+
+/* ================= consultas ================= */
+const byId=(a,id)=>a.find(x=>x.id===id);
+const pet=id=>byId(S.pets,id), tutor=id=>byId(S.tutores,id), svc=id=>byId(S.servicos,id), lead=id=>byId(S.leads,id), lanc=id=>byId(S.lancamentos,id), res=id=>byId(S.reservas,id);
+const uid=p=>p+(S.seq++).toString(36)+Math.random().toString(36).slice(2,5);
+const crecheOcc=(d,ex)=>S.reservas.filter(r=>r.id!==ex&&r.tipo==='creche'&&r.inicio===d&&r.status!=='cancelada').length;
+const hospOcc=(d,ex)=>S.reservas.filter(r=>r.id!==ex&&r.tipo==='hospedagem'&&r.status!=='cancelada'&&r.inicio<=d&&d<r.fim).length;
+function vacSt(v){const d=diffDays(T,v.proxima);if(d<0)return{c:'bad',t:`Vencida há ${-d} dia${-d>1?'s':''}`,d};if(d<=S.cfg.diasVacina)return{c:'warn',t:d===0?'Vence hoje':`Vence em ${d} dia${d>1?'s':''}`,d};return{c:'ok',t:'Em dia',d}}
+function petVac(pid){const vs=S.vacinas.filter(v=>v.petId===pid);if(!vs.length)return{c:'neutral',t:'Sem vacinas',d:9999};let w=null;vs.forEach(v=>{const st=vacSt(v);if(!w||st.d<w.d)w=Object.assign({},st,{v})});return w}
+function vacChip(pid){const v=petVac(pid);if(v.c==='bad')return`<span class="chip bad">${ic('alert',13)}Vacina vencida</span>`;if(v.c==='warn')return`<span class="chip warn">Vacina vencendo</span>`;if(v.c==='neutral')return`<span class="chip">Sem vacinas</span>`;return`<span class="chip ok">Vacinas em dia</span>`}
+function av(p,sm){p=p||{};const cls=`av av${(p.cor||0)%6}${sm?' sm':''}`;return p.foto?`<span class="${cls}"><img src="${p.foto}" alt=""></span>`:`<span class="${cls}" aria-hidden="true">${esc((p.nome||'?').charAt(0).toUpperCase())}</span>`}
+const ST={'a confirmar':['warn','A confirmar'],'confirmada':['acc','Confirmada'],'em andamento':['ok','Na casa'],'concluida':['','Concluída'],'cancelada':['bad','Cancelada']};
+const stChip=s=>{const x=ST[s]||['',s];return`<span class="chip ${x[0]}">${x[1]}</span>`};
+const tipoChip=r=>r.tipo==='creche'?`<span class="chip creche">Creche${r.pacote?' · pacote':''}</span>`:`<span class="chip hosp">Hospedagem</span>`;
+const CAT={creche:['Creche','creche'],hospedagem:['Hospedagem','hosp'],extra:['Extra','vio']};
+const UN={'diária':'/diária','pacote mensal':'/mês','por dia':'/dia','unidade':''};
+const NAT={fixa:['Fixa','vio'],variavel:['Variável',''],recorrente:['Recorrente','acc']};
+const ET=[['novo','Novo','warn'],['orcamento','Orçamento enviado','acc'],['fechado','Fechado','ok'],['perdido','Perdido','bad']];
+const etChip=e=>{const x=ET.find(y=>y[0]===e)||['',e,''];return`<span class="chip ${x[2]}">${x[1]}</span>`};
+const PAGS=['Pix','Cartão','Dinheiro','Transferência'];
+const CATS={receber:['Creche','Hospedagem','Pacotes','Extras','Outros'],pagar:['Aluguel','Folha','Ração e insumos','Contas de consumo','Serviços','Impostos','Manutenção','Outros']};
+function svcName(r){if(r.servicoId==='pacote'){const p=pet(r.petId);const s=p&&svc(p.plano);return s?s.nome:'Pacote de creche'}const s=svc(r.servicoId);return s?s.nome:(r.tipo==='creche'?'Creche':'Hospedagem')}
+const nights=r=>r.tipo==='hospedagem'?Math.max(0,diffDays(r.inicio,r.fim)):1;
+function periodo(r){return r.tipo==='creche'?`${wd(r.inicio)} ${fmtD(r.inicio)} às ${r.hora}`:`${fmtD(r.inicio)} a ${fmtD(r.fim)} · ${plural(nights(r),'diária','diárias')}`}
+function fill(t,o){return String(t||'').replace(/\{(\w+)\}/g,(m,k)=>o[k]!=null?o[k]:m)}
+function resCtx(r){const p=pet(r.petId)||{},tu=tutor(p.tutorId)||{};return{tutor:first(tu.nome),pet:p.nome,servico:(r.tipo==='hospedagem'?'hospedagem':svcName(r)).toLowerCase(),inicio:fmtD(r.inicio),fim:fmtD(r.fim),hora:r.hora,empresa:S.cfg.empresa}}
+function leadCalc(l){const its=(l.itens||[]).map(i=>{const s=svc(i.s)||{nome:'Serviço removido',valor:0,categoria:'extra',recorrente:false,unidade:''};return{s:i.s,q:+i.q||0,svc:s,sub:s.valor*(+i.q||0)}});const bruto=its.reduce((a,b)=>a+b.sub,0);const desc=Math.round(bruto*(+l.desconto||0))/100;return{its,bruto,desc,total:Math.max(0,bruto-desc)}}
+
+function lembretes(){
+  const L=[];
+  S.vacinas.forEach(v=>{const p=pet(v.petId);if(!p)return;const d=diffDays(T,v.proxima);if(d>S.cfg.diasVacina)return;
+    const k=`vac-${v.id}-${v.proxima}`;if(S.enviados.includes(k))return;const tu=tutor(p.tutorId)||{};
+    L.push({k,tipo:'vacina',ord:d,cls:d<0?'bad':'warn',titulo:d<0?'Vacina vencida':'Vacina vencendo',texto:`<b>${esc(p.nome)}</b>: ${esc(v.nome)} ${d<0?'venceu em':'vence em'} ${fmtD(v.proxima)}.`,tutorId:tu.id,quem:tu.nome,petId:p.id,
+      msg:fill(S.cfg.modelos.vacina,{tutor:first(tu.nome),empresa:S.cfg.empresa,vacina:v.nome,pet:p.nome,situacao:d<0?'venceu em':'vence em',data:fmtDY(v.proxima)})})});
+  S.reservas.filter(r=>r.status==='a confirmar'&&r.inicio>=T).forEach(r=>{const k='conf-'+r.id;if(S.enviados.includes(k))return;const p=pet(r.petId)||{},tu=tutor(p.tutorId)||{};
+    L.push({k,tipo:'confirmacao',ord:diffDays(T,r.inicio)-0.5,cls:'acc',titulo:'Confirmar reserva',texto:`<b>${esc(p.nome)}</b>: ${r.tipo==='hospedagem'?`hospedagem de ${fmtD(r.inicio)} a ${fmtD(r.fim)}`:`creche em ${fmtD(r.inicio)}`}.`,tutorId:tu.id,quem:tu.nome,resId:r.id,petId:p.id,msg:fill(S.cfg.modelos.confirmacao,resCtx(r))})});
+  const am=addDays(T,1);
+  S.reservas.filter(r=>r.status==='confirmada'&&r.inicio===am&&!r.pacote).forEach(r=>{const k='ck-'+r.id;if(S.enviados.includes(k))return;const p=pet(r.petId)||{},tu=tutor(p.tutorId)||{};
+    L.push({k,tipo:'checkin',ord:0.5,cls:'ok',titulo:'Check-in amanhã',texto:`<b>${esc(p.nome)}</b>: ${r.tipo==='hospedagem'?'entrada na hospedagem':'creche'} amanhã às ${r.hora}.`,tutorId:tu.id,quem:tu.nome,resId:r.id,petId:p.id,msg:fill(S.cfg.modelos.checkin,resCtx(r))})});
+  return L.sort((a,b)=>a.ord-b.ord);
+}
+
+/* ================= perfis de acesso ================= */
+const ROLE={admin:'Administrador',recepcao:'Recepção',monitor:'Monitor'};
+const ROLE_DESC={admin:'Acesso a tudo, inclusive financeiro completo, usuários e integrações.',recepcao:'Atendimento, agenda, cadastros, comercial e contas a receber. Não vê contas a pagar nem o resultado do mês.',monitor:'Rotina com os pets: painel, entradas e saídas, lembretes, fichas e vacinas.'};
+const ACC={admin:null,recepcao:['painel','agenda','entradas','lembretes','tutores','pets','vacinas','servicos','leads','orcamentos','whatsapp','receber'],monitor:['painel','entradas','lembretes','pets','vacinas']};
+const can=v=>{const a=ACC[S.cfg.verComo||'admin'];return!a||a.includes(v)};
+
+/* ================= estado de tela ================= */
+const MENU=[
+  {k:'painel',l:'Painel do dia',i:'home'},
+  {g:'Operação',items:[['agenda','Agenda e reservas','cal'],['entradas','Entradas e saídas','in'],['lembretes','Lembretes','bell']]},
+  {g:'Cadastros',items:[['tutores','Tutores','user'],['pets','Pets','paw'],['vacinas','Vacinas','syr'],['servicos','Serviços e preços','tag']]},
+  {g:'Comercial',items:[['leads','Leads','funnel'],['orcamentos','Orçamentos','doc'],['whatsapp','WhatsApp','chat']]},
+  {g:'Financeiro',items:[['financeiro','Visão geral','chart'],['receber','Contas a receber','down'],['pagar','Contas a pagar','up']]},
+  {g:'Sistema',items:[['usuarios','Usuários e perfis','users'],['integracoes','Integrações','plug'],['configuracoes','Configurações','gear']]}
+];
+const ui={view:'painel',last:null,closed:{},stack:[],conv:null,draft:'',draftLem:null,draftLead:null,week:null,esDate:T,lemTipo:'todos',
+  agTipo:'todas',agSit:'proximas',agPac:false,tutQ:'',petQ:'',petVac:'todos',petPlano:'todos',vacQ:'',vacSit:'alerta',leadsView:'quadro',leadQ:'',orcEt:'todas',waBusca:'',
+  finMonth:T.slice(0,7),fin:{receber:{nat:'todas',sit:'todos',q:'',cat:''},pagar:{nat:'todas',sit:'todos',q:'',cat:''}},menu:false,lem:{}};
+try{const c=JSON.parse(localStorage.getItem(KEY+'-menu')||'null');if(c)ui.closed=c}catch(e){}
+const $side=document.getElementById('side'),$main=document.getElementById('main'),$wrap=document.getElementById('wrap'),$modal=document.getElementById('modal'),$toasts=document.getElementById('toasts');
+function toast(msg){const el=document.createElement('div');el.className='toast';el.textContent=msg;$toasts.appendChild(el);setTimeout(()=>el.remove(),4200)}
+function copy(text,ok){const done=()=>toast(ok||'Mensagem copiada. É só colar no WhatsApp.');try{navigator.clipboard.writeText(text).then(done,()=>openModal({type:'copy',text}))}catch(e){openModal({type:'copy',text})}}
+function go(v){ui.menu=false;if(!can(v)){toast('Seu perfil não tem acesso a essa área.');return}if(location.hash.slice(1)===v){ui.view=v;render()}else location.hash=v}
+
+/* ================= menu ================= */
+function sideHTML(){
+  const nL=lembretes().length,nNovos=S.leads.filter(l=>l.etapa==='novo').length,nUnread=S.conversas.reduce((a,c)=>a+(c.naoLidas||0),0);
+  const nAtr=S.lancamentos.filter(l=>l.status==='aberto'&&l.vencimento<T&&l.tipo==='receber').length;
+  const badge={lembretes:nL,leads:nNovos,whatsapp:nUnread,receber:nAtr};
+  const link=([k,l,i],sub)=>can(k)?`<a href="#${k}" data-a="nav" data-v="${k}"${sub?' class="sub"':''}${ui.view===k?' aria-current="page"':''}>${ic(i,sub?17:18)}<span>${l}</span>${badge[k]?`<span class="badge" aria-label="${badge[k]} pendentes">${badge[k]}</span>`:''}</a>`:'';
+  const nav=MENU.map(m=>{if(m.k)return link([m.k,m.l,m.i]);const vis=m.items.filter(x=>can(x[0]));if(!vis.length)return'';
+    const hasCur=vis.some(x=>x[0]===ui.view),open=hasCur||!ui.closed[m.g],sum=vis.reduce((a,x)=>a+(badge[x[0]]||0),0),gid='g-'+norm(m.g);
+    return`<div class="grp"><button class="grp-h" data-a="grp" data-g="${m.g}" aria-expanded="${open}" aria-controls="${gid}">${m.g}${!open&&sum?`<span class="badge">${sum}</span>`:''}<span class="chev">${ic('chev',16)}</span></button><div class="grp-items" id="${gid}"${open?'':' hidden'}>${vis.map(x=>link(x,true)).join('')}</div></div>`}).join('');
+  const brand=S.cfg.logo?`<img src="${S.cfg.logo}" alt="">`:ic('paw',22);
+  return`<div class="brand-row"><div class="brand"><span class="brand-mark">${brand}</span><span><b>${esc(S.cfg.empresa)}</b><small>Creche e hospedagem</small></span></div>
+  <button class="menu-btn" data-a="menu" aria-expanded="${ui.menu}" aria-controls="nav" aria-label="${ui.menu?'Fechar menu':'Abrir menu'}">${ic(ui.menu?'x':'menu',22)}</button></div>
+  <nav class="nav" id="nav" aria-label="Principal">${nav}</nav>
+  <div class="side-foot">
+    <div class="role"><label for="role-sel">Ver o sistema como</label><select id="role-sel" data-c="role">${Object.keys(ROLE).map(k=>`<option value="${k}"${S.cfg.verComo===k?' selected':''}>${ROLE[k]}</option>`).join('')}</select></div>
+    ${can('whatsapp')?`<button class="status-pill" data-a="nav" data-v="whatsapp"><span class="dot ${S.cfg.waConectado?'on':'off'}"></span>${S.cfg.waConectado?'WhatsApp conectado':'WhatsApp desconectado'}</button>`:''}
+    ${can('integracoes')?`<button class="status-pill" data-a="nav" data-v="integracoes"><span class="dot ${S.cfg.gcal?'on':'off'}"></span>${S.cfg.gcal?'Google Agenda conectado':'Google Agenda desligado'}</button>`:''}
+    <p class="credit">[Nome do sistema] · Crista Labs</p>
+  </div>`;
+}
+const demo=()=>`<div class="demo" role="note">${ic('info',18)}<p><b>Ambiente de demonstração.</b> Nomes, valores e conversas são fictícios. Pode clicar, cadastrar, editar e excluir à vontade: nenhuma mensagem é enviada de verdade.</p></div>`;
+const head=(eb,title,acts)=>`<header class="ph"><div><p class="eyebrow">${eb}</p><h1>${title}</h1></div>${acts?`<div class="actions">${acts}</div>`:''}</header>`;
+
+/* ================= Painel ================= */
+function kpi(l,n,capN,unit,k){const p=Math.min(100,capN?n/capN*100:0);return`<div class="kpi"><span class="kpi-l">${l}</span><span class="kpi-v">${n} <small>de ${capN} ${unit}</small></span><div class="meter" role="img" aria-label="${n} de ${capN} ${unit}"><i class="${n>=capN?'full':k}" style="width:${p}%"></i></div></div>`}
+function resRow(r,meta,act){const p=pet(r.petId)||{},tu=tutor(p.tutorId)||{},pv=petVac(p.id);
+  return`<li class="item"><button class="item-main" data-a="resd" data-id="${r.id}">${av(p)}<span class="item-txt"><b>${esc(p.nome||'Pet removido')}</b><span class="muted">${esc(p.raca)} · ${esc(tu.nome)}</span></span></button>
+  <span class="item-meta">${tipoChip(r)}${r.status==='a confirmar'?stChip(r.status):''}${pv.c==='bad'?`<span class="chip bad">${ic('alert',13)}Vacina vencida</span>`:''}<span class="muted small">${meta}</span></span>${act}</li>`}
+function lemCard(l){return`<div class="lem"><span class="chip ${l.cls}" style="align-self:flex-start">${l.titulo}</span><p>${l.texto} <span class="muted">Tutor(a): ${esc(l.quem)}</span></p>
+  <div class="row"><button class="btn sm" data-a="lem-copy" data-k="${l.k}">${ic('copy',16)}Copiar mensagem</button>${can('whatsapp')?`<button class="btn sm primary" data-a="lem-wa" data-k="${l.k}">${ic('chat',16)}Abrir no WhatsApp</button>`:''}<button class="btn sm ghost" data-a="lem-ok" data-k="${l.k}">${ic('check',16)}Já enviei</button></div></div>`}
+function occChart(n){const cfg=S.cfg,days=[...Array(n)].map((_,i)=>addDays(T,i));
+  return`<div class="occ">${days.map(d=>{const cc=crecheOcc(d),hh=hospOcc(d);return`<div class="occ-d" role="img" aria-label="${wd(d)} ${fmtD(d)}: creche ${cc} de ${cfg.vagasCreche}, hospedagem ${hh} de ${cfg.baias}">
+    <div class="occ-bars"><div class="track"><div class="fill ${cc>=cfg.vagasCreche?'full':'creche'}" style="height:${Math.min(100,cc/cfg.vagasCreche*100)}%"></div></div><div class="track"><div class="fill ${hh>=cfg.baias?'full':'hosp'}" style="height:${Math.min(100,hh/cfg.baias*100)}%"></div></div></div>
+    <span class="occ-n"><span class="t-creche">${cc}</span> · <span class="t-hosp">${hh}</span></span><span class="occ-l">${d===T?'Hoje':wd(d)}<br>${fmtD(d)}</span></div>`}).join('')}</div>`}
+function vPainel(){
+  const c=crecheOcc(T),h=hospOcc(T),cfg=S.cfg;
+  const cheg=S.reservas.filter(r=>r.inicio===T&&!r.checkin&&(r.status==='confirmada'||r.status==='a confirmar')).sort(byHora);
+  const casa=S.reservas.filter(r=>r.status==='em andamento').sort((a,b)=>a.tipo.localeCompare(b.tipo)||byHora(a,b));
+  const L=lembretes();
+  const dl=cap(parse(T).toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'}));
+  return head(esc(dl),'Painel do dia',`${can('leads')?`<button class="btn" data-a="lead-new">${ic('plus')}Novo lead</button>`:''}${can('agenda')?`<button class="btn primary" data-a="res-new">${ic('plus')}Nova reserva</button>`:''}`)+
+  `<section class="kpis" aria-label="Resumo do dia">${kpi('Creche hoje',c,cfg.vagasCreche,'vagas','creche')}${kpi('Hospedados esta noite',h,cfg.baias,'baias','hosp')}
+  <div class="kpi"><span class="kpi-l">Chegadas pendentes</span><span class="kpi-v">${cheg.length}</span><span class="kpi-s">${cheg.length?'Próxima às '+cheg[0].hora:'Todo mundo já chegou'}</span></div>
+  <div class="kpi"><span class="kpi-l">Lembretes para enviar</span><span class="kpi-v">${L.length}</span><span class="kpi-s">Vacinas, confirmações e check-ins</span></div></section>
+  <div class="cols"><div class="stack">
+    <section class="card" aria-labelledby="h-cheg"><div class="card-h"><h2 id="h-cheg">Chegadas de hoje</h2><p>${plural(cheg.length,'pendente','pendentes')}</p></div>
+    ${cheg.length?`<ul class="list">${cheg.map(r=>resRow(r,`Chega às ${r.hora}`,`<button class="btn sm primary" data-a="checkin" data-id="${r.id}">${ic('in',16)}Check-in</button>`)).join('')}</ul>`:'<p class="empty">Nenhuma chegada pendente hoje.</p>'}</section>
+    <section class="card" aria-labelledby="h-casa"><div class="card-h"><h2 id="h-casa">Na casa agora</h2><p>${plural(casa.length,'pet','pets')}</p></div>
+    ${casa.length?`<ul class="list">${casa.map(r=>resRow(r,r.tipo==='creche'?`Entrou às ${hm(r.checkin)}`:`Sai ${wd(r.fim)} ${fmtD(r.fim)}`,`<button class="btn sm" data-a="checkout" data-id="${r.id}">${ic('out',16)}Check-out</button>`)).join('')}</ul>`:'<p class="empty">Nenhum pet na casa agora.</p>'}</section>
+  </div>
+  <section class="card" aria-labelledby="h-lem"><div class="card-h"><div><h2 id="h-lem">Lembretes para enviar</h2><p>O sistema prepara a mensagem. A equipe envia pelo WhatsApp.</p></div></div>
+  ${L.length?`<div class="lem-list">${L.slice(0,4).map(lemCard).join('')}</div>${L.length>4?`<button class="btn" data-a="nav" data-v="lembretes">Ver todos os ${L.length} lembretes</button>`:''}`:'<p class="empty">Tudo em dia. Nenhum lembrete pendente.</p>'}</section></div>
+  <section class="card" aria-labelledby="h-occ"><div class="card-h"><h2 id="h-occ">Ocupação dos próximos 7 dias</h2>
+  <div class="legend"><span><i class="sw creche"></i>Creche (${cfg.vagasCreche} vagas)</span><span><i class="sw hosp"></i>Hospedagem (${cfg.baias} baias)</span><span><i class="sw full"></i>Lotado</span></div></div>${occChart(7)}</section>`;
+}
+
+/* ================= Operação ================= */
+function weekStart(s){const d=parse(s);d.setDate(d.getDate()-((d.getDay()+6)%7));return iso(d)}
+function evHTML(r,d){const p=pet(r.petId)||{};let sub;if(r.tipo==='creche')sub=`Creche · ${r.hora}`;else if(d===r.inicio)sub=`Entrada · ${r.hora}`;else if(d===r.fim)sub='Saída';else sub='Hospedado';
+  return`<button class="ev ${r.tipo==='creche'?'creche':'hosp'}${r.status==='a confirmar'?' pend':''}" data-a="resd" data-id="${r.id}"><b>${esc(p.nome||'Pet removido')}</b><span>${sub}${r.status==='a confirmar'?' · a confirmar':''}${r.status==='em andamento'?' · na casa':''}</span></button>`}
+function resActions(r){const ed=r.status==='a confirmar'||r.status==='confirmada'||r.status==='em andamento';
+  return`<div class="ra">${ib('resd','eye','Ver reserva',`data-id="${r.id}"`)}${ed?ib('res-edit','edit','Editar reserva',`data-id="${r.id}"`):''}${(r.status==='a confirmar'||r.status==='confirmada')?ib('res-cancel','x','Cancelar reserva',`data-id="${r.id}"`,'danger'):''}</div>`}
+function vAgenda(){
+  if(!ui.week)ui.week=weekStart(T);
+  const days=[...Array(7)].map((_,i)=>addDays(ui.week,i));
+  const cols=days.map(d=>{const cr=S.reservas.filter(r=>r.tipo==='creche'&&r.inicio===d&&r.status!=='cancelada').sort(byHora);
+    const hs=S.reservas.filter(r=>r.tipo==='hospedagem'&&r.status!=='cancelada'&&r.inicio<=d&&d<=r.fim).sort((a,b)=>a.inicio.localeCompare(b.inicio));
+    const oc=cr.length,oh=hospOcc(d);
+    return`<div class="day${d===T?' today':''}"><div class="day-h"><b>${wd(d)} ${fmtD(d)}</b>${d===T?'<span class="chip acc">Hoje</span>':''}</div>
+    <div class="day-occ"><span class="chip ${oc>=S.cfg.vagasCreche?'warn':'creche'}">Creche ${oc}/${S.cfg.vagasCreche}</span><span class="chip ${oh>=S.cfg.baias?'warn':'hosp'}">Baias ${oh}/${S.cfg.baias}</span></div>
+    ${[...hs.map(r=>evHTML(r,d)),...cr.map(r=>evHTML(r,d))].join('')||'<p class="muted small">Nada agendado</p>'}</div>`}).join('');
+  const SIT={proximas:r=>(r.status==='confirmada'||r.status==='a confirmar'||r.status==='em andamento')&&(r.tipo==='hospedagem'?r.fim>=T:r.inicio>=T),confirmar:r=>r.status==='a confirmar',casa:r=>r.status==='em andamento',concluidas:r=>r.status==='concluida',canceladas:r=>r.status==='cancelada',todas:()=>true};
+  const list=S.reservas.filter(r=>(ui.agTipo==='todas'||r.tipo===ui.agTipo)&&(ui.agPac||!r.pacote)&&SIT[ui.agSit](r)).sort((a,b)=>ui.agSit==='concluidas'||ui.agSit==='canceladas'?b.inicio.localeCompare(a.inicio):a.inicio.localeCompare(b.inicio)).slice(0,60);
+  return head('Creche diária e hospedagem por período','Agenda e reservas',`${S.cfg.gcal?`<span class="chip acc">${ic('gcal',14)}Sincronizada com o Google Agenda</span>`:`<span class="chip warn">Google Agenda desligado</span>`}<button class="btn primary" data-a="res-new">${ic('plus')}Nova reserva</button>`)+
+  `<div class="toolbar"><div class="weeknav"><button class="icon-btn" data-a="wk" data-d="-7" aria-label="Semana anterior">${ic('left')}</button><button class="btn sm" data-a="wk" data-d="0">Esta semana</button><button class="icon-btn" data-a="wk" data-d="7" aria-label="Próxima semana">${ic('right')}</button><strong>${fmtD(days[0])} a ${fmtD(days[6])}</strong></div>
+  <div class="legend"><span><i class="sw creche"></i>Creche</span><span><i class="sw hosp"></i>Hospedagem</span><span>Borda: a confirmar</span></div></div>
+  <div class="week-scroll"><div class="week">${cols}</div></div>
+  <section class="card" aria-labelledby="h-res"><div class="card-h"><h2 id="h-res">Reservas</h2><p>${plural(list.length,'reserva','reservas')}</p></div>
+  <div class="toolbar"><div class="filters" role="group" aria-label="Tipo">${[['todas','Todas'],['creche','Creche'],['hospedagem','Hospedagem']].map(([k,l])=>`<button data-a="ag-f" data-f="agTipo" data-v="${k}" aria-pressed="${ui.agTipo===k}">${l}</button>`).join('')}</div>
+  <div class="filters" role="group" aria-label="Situação">${[['proximas','Próximas'],['confirmar','A confirmar'],['casa','Na casa'],['concluidas','Concluídas'],['canceladas','Canceladas']].map(([k,l])=>`<button data-a="ag-f" data-f="agSit" data-v="${k}" aria-pressed="${ui.agSit===k}">${l}</button>`).join('')}</div>
+  <label class="check small"><input type="checkbox" data-c="ag-pac"${ui.agPac?' checked':''}> Mostrar diárias de pacote</label></div>
+  ${list.length?`<div class="tbl-wrap"><table><thead><tr><th>Pet</th><th>Tipo</th><th>Período</th><th class="num">Valor</th><th>Situação</th><th class="num">Ações</th></tr></thead><tbody>${list.map(r=>{const p=pet(r.petId)||{},tu=tutor(p.tutorId)||{};
+    return`<tr><td><div class="cell-pet">${av(p,1)}<div><button class="link" data-a="resd" data-id="${r.id}">${esc(p.nome||'Pet removido')}</button><span class="muted">${esc(tu.nome)}</span></div></div></td><td>${tipoChip(r)}</td><td>${periodo(r)}</td><td class="num">${r.pacote?'Pacote':brl(r.valor)}</td><td>${stChip(r.status)}</td><td>${resActions(r)}</td></tr>`}).join('')}</tbody></table></div>`:'<p class="empty">Nenhuma reserva com esses filtros.</p>'}</section>`;
+}
+function vEntradas(){
+  const d=ui.esDate,isT=d===T;
+  const cheg=S.reservas.filter(r=>r.inicio===d&&!r.checkin&&(r.status==='confirmada'||r.status==='a confirmar')).sort(byHora);
+  const sai=isT?S.reservas.filter(r=>r.status==='em andamento'&&(r.tipo==='creche'||r.fim<=T)):S.reservas.filter(r=>r.tipo==='hospedagem'&&r.fim===d&&r.status!=='cancelada');
+  const ficam=isT?S.reservas.filter(r=>r.status==='em andamento'&&r.tipo==='hospedagem'&&r.fim>T):[];
+  const dl=cap(parse(d).toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'}));
+  return head('Check-in e check-out do dia','Entradas e saídas')+
+  `<div class="weeknav"><button class="icon-btn" data-a="es-d" data-d="-1" aria-label="Dia anterior">${ic('left')}</button><button class="btn sm" data-a="es-d" data-d="0">Hoje</button><button class="icon-btn" data-a="es-d" data-d="1" aria-label="Próximo dia">${ic('right')}</button><strong>${esc(dl)}</strong></div>
+  <div class="cols-eq">
+  <section class="card"><div class="card-h"><h2>Chegadas</h2><p>${plural(cheg.length,'pet','pets')}</p></div>${cheg.length?`<ul class="list">${cheg.map(r=>resRow(r,`Chega às ${r.hora}`,d<=T?`<button class="btn sm primary" data-a="checkin" data-id="${r.id}">${ic('in',16)}Check-in</button>`:'')).join('')}</ul>`:'<p class="empty">Nenhuma chegada prevista.</p>'}</section>
+  <section class="card"><div class="card-h"><h2>Saídas</h2><p>${plural(sai.length,'pet','pets')}</p></div>${sai.length?`<ul class="list">${sai.map(r=>resRow(r,r.tipo==='creche'?`Entrou às ${r.checkin?hm(r.checkin):r.hora}`:`Saída prevista ${fmtD(r.fim)}`,isT?`<button class="btn sm" data-a="checkout" data-id="${r.id}">${ic('out',16)}Check-out</button>`:'')).join('')}</ul>`:'<p class="empty">Nenhuma saída prevista.</p>'}</section></div>
+  ${isT?`<section class="card"><div class="card-h"><h2>Hospedados que continuam</h2><p>${plural(ficam.length,'pet','pets')}</p></div>${ficam.length?`<ul class="list">${ficam.map(r=>resRow(r,`Sai ${wd(r.fim)} ${fmtD(r.fim)}`,'')).join('')}</ul>`:'<p class="empty">Nenhum hospedado continua para amanhã.</p>'}</section>`:''}`;
+}
+function vLembretes(){
+  const all=lembretes();ui.lem={};all.forEach(l=>ui.lem[l.k]=l);
+  const L=all.filter(l=>ui.lemTipo==='todos'||l.tipo===ui.lemTipo);
+  const n=t=>all.filter(l=>l.tipo===t).length;
+  return head('O sistema prepara a mensagem e a equipe envia pelo WhatsApp','Lembretes')+
+  `<div class="filters" role="group" aria-label="Tipo de lembrete">${[['todos','Todos',all.length],['vacina','Vacinas',n('vacina')],['confirmacao','Confirmações',n('confirmacao')],['checkin','Check-ins de amanhã',n('checkin')]].map(([k,l,c])=>`<button data-a="lem-f" data-v="${k}" aria-pressed="${ui.lemTipo===k}">${l} (${c})</button>`).join('')}</div>
+  ${L.length?`<div class="lem-grid">${L.map(lemCard).join('')}</div>`:'<p class="empty">Nenhum lembrete pendente.</p>'}
+  <p class="hint">Vacinas que vencem em até ${S.cfg.diasVacina} dias entram aqui. O prazo e os textos das mensagens ficam em Configurações.</p>`;
+}
+
+/* ================= Cadastros ================= */
+function tutRows(){const q=norm(ui.tutQ);const list=S.tutores.filter(t=>!q||norm([t.nome,t.whats,t.email].concat(S.pets.filter(p=>p.tutorId===t.id).map(p=>p.nome)).join(' ')).includes(q)).sort((a,b)=>a.nome.localeCompare(b.nome));
+  if(!list.length)return`<tr><td colspan="5"><p class="empty">Nenhum tutor encontrado.</p></td></tr>`;
+  return list.map(t=>{const ps=S.pets.filter(p=>p.tutorId===t.id);return`<tr><td><button class="link" data-a="tutor-v" data-id="${t.id}">${esc(t.nome)}</button>${t.obs?`<span class="muted">${esc(t.obs)}</span>`:''}</td><td class="tnum">${esc(t.whats)}</td><td>${esc(t.email)||'<span class="muted">Não informado</span>'}</td>
+  <td><div class="chips">${ps.map(p=>`<button class="chip acc" data-a="pet-v" data-id="${p.id}">${esc(p.nome)}</button>`).join('')||'<span class="muted small">Nenhum</span>'}</div></td>
+  <td><div class="ra">${ib('tutor-v','eye','Ver tutor',`data-id="${t.id}"`)}${can('whatsapp')?ib('wa-tutor','chat','Abrir conversa',`data-id="${t.id}"`):''}${ib('tutor-edit','edit','Editar tutor',`data-id="${t.id}"`)}${ib('tutor-del','trash','Excluir tutor',`data-id="${t.id}"`,'danger')}</div></td></tr>`}).join('')}
+function vTutores(){return head(`${plural(S.tutores.length,'tutor cadastrado','tutores cadastrados')}`,'Tutores',`<button class="btn primary" data-a="tutor-new">${ic('plus')}Novo tutor</button>`)+
+  `<section class="card"><div class="toolbar"><div class="search"><label for="q-tut" class="sr">Buscar tutor</label>${ic('search')}<input id="q-tut" type="search" placeholder="Buscar por nome, telefone, e-mail ou pet" value="${esc(ui.tutQ)}" data-i="tutQ" data-t="tut-body"></div></div>
+  <div class="tbl-wrap"><table><thead><tr><th>Tutor</th><th>WhatsApp</th><th>E-mail</th><th>Pets</th><th class="num">Ações</th></tr></thead><tbody id="tut-body">${tutRows()}</tbody></table></div></section>`}
+function petRows(){const q=norm(ui.petQ);const list=S.pets.filter(p=>{const tu=tutor(p.tutorId)||{};if(q&&!norm([p.nome,p.raca,tu.nome].join(' ')).includes(q))return false;const v=petVac(p.id).c;
+  if(ui.petVac==='vencidas'&&v!=='bad')return false;if(ui.petVac==='vencendo'&&v!=='warn')return false;if(ui.petVac==='emdia'&&v!=='ok')return false;if(ui.petPlano==='pacote'&&!p.plano)return false;if(ui.petPlano==='avulso'&&p.plano)return false;return true}).sort((a,b)=>a.nome.localeCompare(b.nome));
+  if(!list.length)return`<tr><td colspan="6"><p class="empty">Nenhum pet encontrado.</p></td></tr>`;
+  return list.map(p=>{const tu=tutor(p.tutorId)||{},pl=p.plano&&svc(p.plano);return`<tr><td><div class="cell-pet">${av(p,1)}<div><button class="link" data-a="pet-v" data-id="${p.id}">${esc(p.nome)}</button><span class="muted">${esc(p.especie)} · ${esc(p.raca)||'Raça não informada'}</span></div></div></td>
+  <td><button class="link" style="font-weight:500" data-a="tutor-v" data-id="${tu.id}">${esc(tu.nome)}</button></td><td>${idade(p.nascimento)}</td><td>${pl?`<span class="chip acc">${esc(pl.nome)}</span>`:'<span class="chip">Avulso</span>'}</td><td>${vacChip(p.id)}</td>
+  <td><div class="ra">${ib('pet-v','eye','Abrir ficha',`data-id="${p.id}"`)}${ib('pet-edit','edit','Editar pet',`data-id="${p.id}"`)}${can('tutores')?ib('pet-del','trash','Excluir pet',`data-id="${p.id}"`,'danger'):''}</div></td></tr>`}).join('')}
+function vPets(){return head(`${plural(S.pets.length,'pet cadastrado','pets cadastrados')}`,'Pets',can('tutores')?`<button class="btn primary" data-a="pet-new">${ic('plus')}Novo pet</button>`:'')+
+  `<section class="card"><div class="toolbar"><div class="search"><label for="q-pet" class="sr">Buscar pet</label>${ic('search')}<input id="q-pet" type="search" placeholder="Buscar por pet, raça ou tutor" value="${esc(ui.petQ)}" data-i="petQ" data-t="pet-body"></div>
+  <div class="filters" role="group" aria-label="Vacinas">${[['todos','Todos'],['vencidas','Vacina vencida'],['vencendo','Vencendo'],['emdia','Em dia']].map(([k,l])=>`<button data-a="pet-f" data-f="petVac" data-v="${k}" aria-pressed="${ui.petVac===k}">${l}</button>`).join('')}</div>
+  <select class="sel-sm" aria-label="Plano" data-c="pet-plano"><option value="todos"${ui.petPlano==='todos'?' selected':''}>Todos os planos</option><option value="pacote"${ui.petPlano==='pacote'?' selected':''}>Com pacote</option><option value="avulso"${ui.petPlano==='avulso'?' selected':''}>Avulsos</option></select></div>
+  <div class="tbl-wrap"><table><thead><tr><th>Pet</th><th>Tutor(a)</th><th>Idade</th><th>Plano</th><th>Vacinas</th><th class="num">Ações</th></tr></thead><tbody id="pet-body">${petRows()}</tbody></table></div></section>`}
+function vacRows(){const q=norm(ui.vacQ);const list=S.vacinas.filter(v=>{const p=pet(v.petId);if(!p)return false;const st=vacSt(v).c;if(ui.vacSit==='alerta'&&st==='ok')return false;if(ui.vacSit==='vencidas'&&st!=='bad')return false;if(ui.vacSit==='emdia'&&st!=='ok')return false;
+  return!q||norm(p.nome+' '+v.nome+' '+((tutor(p.tutorId)||{}).nome||'')).includes(q)}).sort((a,b)=>a.proxima.localeCompare(b.proxima));
+  if(!list.length)return`<tr><td colspan="7"><p class="empty">Nenhuma vacina com esses filtros.</p></td></tr>`;
+  return list.map(v=>{const p=pet(v.petId),tu=tutor(p.tutorId)||{},st=vacSt(v);return`<tr><td><b>${esc(v.nome)}</b></td><td><div class="cell-pet" style="min-width:140px">${av(p,1)}<button class="link" data-a="pet-v" data-id="${p.id}">${esc(p.nome)}</button></div></td><td>${esc(tu.nome)}</td><td class="tnum">${fmtDY(v.aplicada)}</td><td class="tnum">${fmtDY(v.proxima)}</td><td><span class="chip ${st.c}">${st.t}</span></td>
+  <td><div class="ra">${st.c!=='ok'?`<button class="btn sm" data-a="vac-dose" data-id="${v.id}">Dose de hoje</button>`:''}${st.c!=='ok'&&can('whatsapp')?ib('vac-wa','chat','Avisar tutor',`data-id="${v.id}"`):''}${ib('vac-edit','edit','Editar vacina',`data-id="${v.id}"`)}${ib('vac-del','trash','Excluir vacina',`data-id="${v.id}"`,'danger')}</div></td></tr>`}).join('')}
+function vVacinas(){const all=S.vacinas.filter(v=>pet(v.petId)),nb=all.filter(v=>vacSt(v).c==='bad').length,nw=all.filter(v=>vacSt(v).c==='warn').length;
+  return head('Cartão de vacinação de todos os pets','Vacinas',`<button class="btn primary" data-a="vac-new">${ic('plus')}Registrar vacina</button>`)+
+  `<section class="kpis"><div class="kpi"><span class="kpi-l">Vencidas</span><span class="kpi-v ${nb?'neg':''}">${nb}</span><span class="kpi-s">Pedir comprovante antes do próximo check-in</span></div><div class="kpi"><span class="kpi-l">Vencem em até ${S.cfg.diasVacina} dias</span><span class="kpi-v">${nw}</span><span class="kpi-s">Já aparecem em Lembretes</span></div><div class="kpi"><span class="kpi-l">Vacinas registradas</span><span class="kpi-v">${all.length}</span><span class="kpi-s">${plural(S.pets.length,'pet','pets')}</span></div></section>
+  <section class="card"><div class="toolbar"><div class="search"><label for="q-vac" class="sr">Buscar vacina</label>${ic('search')}<input id="q-vac" type="search" placeholder="Buscar por pet, vacina ou tutor" value="${esc(ui.vacQ)}" data-i="vacQ" data-t="vac-body"></div>
+  <div class="filters" role="group" aria-label="Situação">${[['alerta','Vencidas e vencendo'],['vencidas','Só vencidas'],['emdia','Em dia'],['todas','Todas']].map(([k,l])=>`<button data-a="vac-f" data-v="${k}" aria-pressed="${ui.vacSit===k}">${l}</button>`).join('')}</div></div>
+  <div class="tbl-wrap"><table><thead><tr><th>Vacina</th><th>Pet</th><th>Tutor(a)</th><th>Aplicada</th><th>Próxima dose</th><th>Situação</th><th class="num">Ações</th></tr></thead><tbody id="vac-body">${vacRows()}</tbody></table></div></section>`}
+function vServ(){
+  return head('Valores usados em orçamentos, reservas e no financeiro','Serviços e preços',can('configuracoes')?`<button class="btn primary" data-a="svc-new">${ic('plus')}Novo serviço</button>`:'')+
+  `<div class="alert info">${ic('info',18)}<span>Os valores abaixo são exemplos. Troque pelos preços da creche e eles passam a valer em todos os orçamentos e reservas novos.</span></div>
+  ${['creche','hospedagem','extra'].map(c=>{const ss=S.servicos.filter(s=>s.categoria===c);return`<section class="card"><div class="card-h"><h2>${CAT[c][0]}</h2><p>${plural(ss.length,'serviço','serviços')}</p></div>
+  ${ss.length?`<div class="tbl-wrap"><table><thead><tr><th>Serviço</th><th>Cobrança</th><th class="num">Valor</th><th>No financeiro</th><th class="num">Ações</th></tr></thead><tbody>${ss.map(s=>`<tr><td><button class="link" data-a="svc-edit" data-id="${s.id}">${esc(s.nome)}</button></td><td>${esc(cap(s.unidade))}</td><td class="num"><b>${brl(s.valor)}</b></td><td>${s.recorrente?'<span class="chip acc">Receita recorrente</span>':'<span class="chip">Receita variável</span>'}</td>
+  <td><div class="ra">${ib('svc-edit','edit','Editar serviço',`data-id="${s.id}"`)}${ib('svc-del','trash','Excluir serviço',`data-id="${s.id}"`,'danger')}</div></td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">Nenhum serviço nesta categoria.</p>'}</section>`}).join('')}`;
+}
+
+/* ================= Comercial ================= */
+function leadMatch(l){const q=norm(ui.leadQ);return!q||norm([l.nome,l.whats,l.petNome,l.interesse].join(' ')).includes(q)}
+function vLeads(){
+  const ls=S.leads.filter(leadMatch);
+  const board=ET.map(([k,l])=>{const xs=ls.filter(x=>x.etapa===k).sort((a,b)=>b.criado-a.criado);const sum=xs.reduce((a,x)=>a+leadCalc(x).total,0);
+    return`<div class="col"><div class="col-h"><b>${l}</b><span>${xs.length}${sum&&k!=='perdido'?' · '+brl(sum):''}</span></div>
+    ${xs.map(x=>{const c=leadCalc(x);return`<div class="lcard"><button class="lc-main" data-a="orc" data-id="${x.id}"><b>${esc(x.nome)}</b><span class="muted">${x.petNome?'Pet: '+esc(x.petNome)+(x.petRaca?', '+esc(x.petRaca):''):'Pet não informado'}</span><span class="small">${esc(x.interesse)}</span>
+    ${k==='perdido'&&x.motivo?`<span class="small muted">Motivo: ${esc(x.motivo)}</span>`:''}</button>
+    <div class="lc-foot"><span>${rel(x.criado)} · ${esc(x.origem)}</span><span class="ra">${c.total?`<strong>${brl(c.total)}</strong>`:''}${ib('lead-edit','edit','Editar lead',`data-id="${x.id}"`)}</span></div></div>`}).join('')||'<p class="muted small" style="padding:6px">Nenhum lead.</p>'}</div>`}).join('');
+  const list=ls.slice().sort((a,b)=>b.criado-a.criado);
+  return head('Contatos que chegam pelo WhatsApp, do primeiro contato ao fechamento','Leads',`<button class="btn primary" data-a="lead-new">${ic('plus')}Novo lead</button>`)+
+  `<div class="toolbar"><div class="tabs" role="group" aria-label="Visualização"><button data-a="leads-view" data-v="quadro" aria-pressed="${ui.leadsView==='quadro'}">${ic('board',16)}Quadro</button><button data-a="leads-view" data-v="lista" aria-pressed="${ui.leadsView==='lista'}">${ic('list',16)}Lista</button></div>
+  <div class="search"><label for="q-lead" class="sr">Buscar lead</label>${ic('search')}<input id="q-lead" type="search" placeholder="Buscar por nome, telefone ou pet" value="${esc(ui.leadQ)}" data-i="leadQ" data-r="1"></div></div>
+  ${ui.leadsView==='quadro'?`<div class="kb-scroll"><div class="kanban">${board}</div></div>`:
+  `<section class="card">${list.length?`<div class="tbl-wrap"><table><thead><tr><th>Lead</th><th>Pet</th><th>Interesse</th><th>Etapa</th><th class="num">Orçamento</th><th>Entrou</th><th class="num">Ações</th></tr></thead><tbody>${list.map(x=>{const c=leadCalc(x);
+    return`<tr><td><button class="link" data-a="orc" data-id="${x.id}">${esc(x.nome)}</button><span class="muted">${esc(x.whats)} · ${esc(x.origem)}</span></td><td>${esc(x.petNome)||'<span class="muted">Não informado</span>'}</td><td>${esc(x.interesse)}</td><td>${etChip(x.etapa)}</td><td class="num">${c.total?brl(c.total):'<span class="muted">Sem itens</span>'}</td><td class="small">${rel(x.criado)}</td>
+    <td><div class="ra">${ib('orc','doc','Abrir orçamento',`data-id="${x.id}"`)}${ib('lead-edit','edit','Editar lead',`data-id="${x.id}"`)}${ib('lead-del','trash','Excluir lead',`data-id="${x.id}"`,'danger')}</div></td></tr>`}).join('')}</tbody></table></div>`:'<p class="empty">Nenhum lead encontrado.</p>'}</section>`}`;
+}
+function vOrcs(){
+  const list=S.leads.filter(l=>l.itens&&l.itens.length&&(ui.orcEt==='todas'||l.etapa===ui.orcEt)).sort((a,b)=>b.criado-a.criado);
+  const tot=et=>S.leads.filter(l=>l.etapa===et).reduce((a,l)=>a+leadCalc(l).total,0);
+  return head('Orçamentos montados a partir dos serviços cadastrados','Orçamentos',`<button class="btn primary" data-a="lead-new">${ic('plus')}Novo lead</button>`)+
+  `<section class="kpis"><div class="kpi"><span class="kpi-l">Em negociação</span><span class="kpi-v">${brl(tot('orcamento'))}</span><span class="kpi-s">${plural(S.leads.filter(l=>l.etapa==='orcamento').length,'orçamento enviado','orçamentos enviados')}</span></div>
+  <div class="kpi"><span class="kpi-l">Fechados</span><span class="kpi-v pos">${brl(tot('fechado'))}</span><span class="kpi-s">Já lançados no financeiro</span></div>
+  <div class="kpi"><span class="kpi-l">Perdidos</span><span class="kpi-v">${brl(tot('perdido'))}</span><span class="kpi-s">${plural(S.leads.filter(l=>l.etapa==='perdido').length,'lead','leads')}</span></div></section>
+  <section class="card"><div class="filters" role="group" aria-label="Etapa">${[['todas','Todos'],['novo','Em montagem'],['orcamento','Enviados'],['fechado','Fechados'],['perdido','Perdidos']].map(([k,l])=>`<button data-a="orc-f" data-v="${k}" aria-pressed="${ui.orcEt===k}">${l}</button>`).join('')}</div>
+  ${list.length?`<div class="tbl-wrap"><table><thead><tr><th>Cliente</th><th>Serviços</th><th>Período</th><th class="num">Total</th><th>Etapa</th><th class="num">Ações</th></tr></thead><tbody>${list.map(l=>{const c=leadCalc(l);
+    return`<tr><td><button class="link" data-a="orc" data-id="${l.id}">${esc(l.nome)}</button><span class="muted">${esc(l.petNome)}</span></td><td>${c.its.map(i=>`${esc(i.svc.nome)} x${i.q}`).join('<br>')}</td><td class="tnum">${l.inicio?fmtD(l.inicio)+(l.fim?' a '+fmtD(l.fim):''):'<span class="muted">Sem data</span>'}</td><td class="num"><b>${brl(c.total)}</b>${c.desc?`<span class="muted">${+l.desconto}% de desconto</span>`:''}</td><td>${etChip(l.etapa)}</td>
+    <td><div class="ra">${ib('orc','edit','Abrir e editar orçamento',`data-id="${l.id}"`)}${ib('orc-copy','copy','Copiar orçamento',`data-id="${l.id}"`)}${can('whatsapp')?ib('orc-wa','send','Enviar no WhatsApp',`data-id="${l.id}"`):''}</div></td></tr>`}).join('')}</tbody></table></div>`:'<p class="empty">Nenhum orçamento com esse filtro. Abra um lead e adicione serviços para montar um.</p>'}</section>`;
+}
+function orcText(l){const c=leadCalc(l);const per=l.inicio&&l.fim?`\nPeríodo: ${fmtDY(l.inicio)} a ${fmtDY(l.fim)}`:l.inicio?`\nData: ${fmtDY(l.inicio)}`:'';
+  return`Olá, ${first(l.nome)}! Segue o orçamento${l.petNome?' para '+l.petNome:''}:\n\n${c.its.map(i=>`• ${i.svc.nome}: ${i.q} x ${brl(i.svc.valor)} = ${brl(i.sub)}`).join('\n')}${per}\n${c.desc?`Desconto de ${+l.desconto}%: - ${brl(c.desc)}\n`:''}Total: ${brl(c.total)}\nForma de pagamento: ${l.pagamento}\n\nQualquer dúvida, estou à disposição.`}
+function syncHospQty(l){if(l.inicio&&l.fim){const n=diffDays(l.inicio,l.fim);if(n>0)l.itens.forEach(i=>{const s=svc(i.s);if(s&&s.categoria==='hospedagem')i.q=n})}}
+function closeLead(l){
+  const c=leadCalc(l);if(!c.its.length||!c.total){toast('Adicione pelo menos um serviço ao orçamento antes de fechar.');return}
+  const hosp=c.its.find(i=>i.svc.categoria==='hospedagem'),creD=c.its.find(i=>i.svc.categoria==='creche'&&!i.svc.recorrente),pac=c.its.find(i=>i.svc.recorrente);
+  if(hosp&&!(l.inicio&&l.fim&&l.fim>l.inicio)){toast('Informe a entrada e a saída da hospedagem para fechar.');return}
+  let tu=(l.tutorId&&tutor(l.tutorId))||S.tutores.find(t=>t.whats===l.whats);
+  if(!tu){tu={id:uid('t'),nome:l.nome,whats:l.whats,email:'',obs:''};S.tutores.push(tu)}
+  let p=(l.petId&&pet(l.petId))||S.pets.find(x=>x.tutorId===tu.id&&norm(x.nome)===norm(l.petNome));
+  if(!p){p={id:uid('p'),tutorId:tu.id,nome:l.petNome||'Pet sem nome',especie:'Cão',raca:l.petRaca||'',nascimento:'',genero:'',porte:'',racao:'',plano:'',obs:'',foto:null,cor:S.pets.length%6};S.pets.push(p)}
+  if(pac)p.plano=pac.s;
+  const nat=pac?'recorrente':'variavel';
+  const x={id:uid('l'),tipo:'receber',descricao:`${c.its.map(i=>i.svc.nome).join(' + ')} · ${p.nome}`,categoria:pac?'Pacotes':hosp?'Hospedagem':'Creche',valor:c.total,vencimento:l.inicio||T,natureza:nat,status:'aberto',origem:'automatico',ref:l.id,pagamento:l.pagamento,obs:''};
+  S.lancamentos.push(x);
+  let made=false;const k=1-(+l.desconto||0)/100;
+  if(hosp){S.reservas.push({id:uid('r'),petId:p.id,tipo:'hospedagem',servicoId:hosp.s,inicio:l.inicio,fim:l.fim,hora:'09:00',valor:Math.round(hosp.sub*k*100)/100,desconto:+l.desconto||0,pagamento:l.pagamento,status:'confirmada',checkin:null,checkout:null,pacote:false,lancId:x.id,obs:''});made=true}
+  else if(creD&&l.inicio){S.reservas.push({id:uid('r'),petId:p.id,tipo:'creche',servicoId:creD.s,inicio:l.inicio,fim:l.inicio,hora:'08:00',valor:Math.round(creD.svc.valor*k*100)/100,desconto:+l.desconto||0,pagamento:l.pagamento,status:'confirmada',checkin:null,checkout:null,pacote:false,lancId:x.id,obs:''});made=true}
+  Object.assign(l,{etapa:'fechado',lancId:x.id,fechadoEm:T,tutorId:tu.id,petId:p.id});
+  save();render();
+  toast(`Fechado. ${brl(c.total)} lançado em contas a receber como receita ${nat==='recorrente'?'recorrente':'variável'}${made?(S.cfg.gcal?', reserva criada na agenda e no Google Agenda':' e reserva criada na agenda'):''}.`);
+}
+function convName(c){if(c.nome)return c.nome;const t=S.tutores.find(x=>x.whats===c.whats);return t?t.nome:c.whats}
+function convTags(c){const t=S.tutores.find(x=>x.whats===c.whats),l=S.leads.find(x=>x.whats===c.whats&&x.etapa!=='fechado'&&x.etapa!=='perdido');return`${t?'<span class="chip ok">Cliente</span>':''}${l?'<span class="chip warn">Lead</span>':''}${!t&&!l?'<span class="chip">Novo contato</span>':''}`}
+const lastTs=c=>c.msgs.length?c.msgs[c.msgs.length-1].ts:0;
+function waItems(){const q=norm(ui.waBusca);const cs=S.conversas.filter(c=>!q||norm(convName(c)+' '+c.whats+' '+c.msgs.map(m=>m.t).join(' ')).includes(q)).sort((a,b)=>lastTs(b)-lastTs(a));
+  if(!cs.length)return'<p class="muted small" style="padding:14px">Nenhuma conversa encontrada.</p>';
+  return cs.map(c=>{const m=c.msgs[c.msgs.length-1];const n=convName(c);return`<button class="wa-it" data-a="wa-open" data-id="${c.id}" aria-current="${c.id===ui.conv}"><span class="av av${n.length%6}" aria-hidden="true">${esc(n.replace(/[^A-Za-zÀ-ú]/g,'').charAt(0)||'#')}</span><span class="item-txt"><span class="top"><b>${esc(n)}</b>${m?`<time>${msgTime(m.ts)}</time>`:''}</span><span class="prev">${m?(m.de==='e'?'Você: ':'')+esc(m.t):'Sem mensagens'}</span><span class="chips" style="margin-top:4px">${convTags(c)}${c.naoLidas?`<span class="unread" aria-label="${c.naoLidas} não lidas">${c.naoLidas}</span>`:''}</span></span></button>`}).join('')}
+function vWhats(){
+  const cfg=S.cfg;
+  if(!cfg.waConectado)return head('Espelhamento pelo QR Code, igual ao WhatsApp Web','WhatsApp')+
+  `<section class="card"><div class="qr-card"><div class="qr-box"><canvas id="qr" width="440" height="440" role="img" aria-label="QR Code de conexão de exemplo"></canvas></div>
+  <div class="stack"><h2>Conecte o WhatsApp da creche</h2><ol class="steps"><li>Abra o WhatsApp no celular da creche.</li><li>Toque em Mais opções ou Configurações e depois em Aparelhos conectados.</li><li>Toque em Conectar um aparelho e aponte a câmera para este código.</li></ol>
+  <div class="alert warn">${ic('alert',18)}<span>Essa conexão não é a API oficial da Meta. Evite envios em massa para não arriscar o número.</span></div>
+  <div><button class="btn primary" data-a="wa-connect">${ic('check',16)}Simular leitura do QR Code</button></div></div></div></section>`;
+  if(!ui.conv&&window.matchMedia('(min-width:760px)').matches&&S.conversas.length){const cs=S.conversas.slice().sort((a,b)=>lastTs(b)-lastTs(a));ui.conv=cs[0].id;cs[0].naoLidas=0;save()}
+  const c=byId(S.conversas,ui.conv);
+  let thread='';
+  if(c){const n=convName(c),t=S.tutores.find(x=>x.whats===c.whats),l=S.leads.find(x=>x.whats===c.whats&&x.etapa!=='fechado'&&x.etapa!=='perdido')||S.leads.find(x=>x.whats===c.whats);
+    let lastD='';const ms=c.msgs.map(m=>{const d=iso(new Date(m.ts));let sep='';if(d!==lastD){lastD=d;sep=`<span class="day-sep">${d===T?'Hoje':d===addDays(T,-1)?'Ontem':fmtDY(d)}</span>`}return sep+`<div class="bub${m.de==='e'?' out':''}">${esc(m.t)}<time>${hm(m.ts)}</time></div>`}).join('');
+    const pets=t?S.pets.filter(p=>p.tutorId===t.id):[];
+    thread=`<section class="thread" aria-label="Conversa com ${esc(n)}"><div class="th-h"><button class="icon-btn only-m" data-a="wa-back" aria-label="Voltar para conversas">${ic('left')}</button><span class="av av${n.length%6}" aria-hidden="true">${esc(n.replace(/[^A-Za-zÀ-ú]/g,'').charAt(0)||'#')}</span><span class="item-txt"><b>${esc(n)}</b><span class="muted small">${esc(c.whats)}${pets.length?' · '+pets.map(p=>esc(p.nome)).join(', '):''}</span></span>
+    <div class="ra">${t?`<button class="btn sm" data-a="tutor-v" data-id="${t.id}">${ic('user',16)}Ver cadastro</button>`:''}${l?`<button class="btn sm" data-a="orc" data-id="${l.id}">${ic('funnel',16)}Ver lead</button>`:`<button class="btn sm primary" data-a="wa-newlead" data-id="${c.id}">${ic('plus',16)}Criar lead</button>`}</div></div>
+    <div class="msgs" id="msgs">${ms||'<p class="muted small" style="align-self:center">Nenhuma mensagem ainda.</p>'}</div>
+    <div class="composer"><label for="wa-text" class="sr">Mensagem</label><textarea id="wa-text" placeholder="Escreva uma mensagem" data-i="draft">${esc(ui.draft)}</textarea>
+    <div class="row"><label for="wa-tpl" class="sr">Usar modelo</label><select id="wa-tpl" data-c="wa-tpl"><option value="">Usar modelo de mensagem</option><option value="ola">Boas-vindas</option><option value="vacina">Lembrete de vacina</option><option value="confirmacao">Confirmação de reserva</option><option value="checkin">Lembrete de check-in</option></select>
+    <button class="btn primary" data-a="wa-send">${ic('send',16)}Enviar</button></div></div></section>`;
+  }else thread=`<section class="thread"><p class="empty" style="margin:auto">Escolha uma conversa.</p></section>`;
+  return head(`Espelhado pelo QR Code · ${esc(cfg.waNumero)}`,'WhatsApp',`<span class="chip ok"><span class="dot on"></span>Conectado</span>${can('integracoes')?'<button class="btn sm" data-a="wa-disconnect">Desconectar</button>':''}`)+
+  `<div class="wa${ui.conv?' has-conv':''}"><section class="wa-list" aria-label="Conversas"><div class="search"><label for="wa-busca" class="sr">Buscar conversa</label>${ic('search')}<input id="wa-busca" type="search" placeholder="Buscar conversa" value="${esc(ui.waBusca)}" data-i="waBusca" data-t="wa-items"></div><div class="wa-items" id="wa-items">${waItems()}</div></section>${thread}</div>`;
+}
+function waOpenFor(whats,nome,draft,meta){meta=meta||{};let c=S.conversas.find(x=>x.whats===whats);if(!c){c={id:uid('c'),nome:nome||'',whats,naoLidas:0,msgs:[]};S.conversas.push(c)}c.naoLidas=0;ui.conv=c.id;ui.draft=draft||'';ui.draftLem=meta.lem||null;ui.draftLead=meta.lead||null;ui.focusWa=true;save();closeAll();if(!S.cfg.waConectado)toast('Conecte o WhatsApp para conversar.');go('whatsapp')}
+function drawQR(cv){const n=29,x=cv.getContext('2d'),sz=cv.width,m=sz/n,css=getComputedStyle(document.documentElement);const ink=css.getPropertyValue('--qr-ink').trim()||'#0B1F3A',bg=css.getPropertyValue('--qr-bg').trim()||'#FFFFFF';x.fillStyle=bg;x.fillRect(0,0,sz,sz);let sd=11;const rnd=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};x.fillStyle=ink;
+  for(let i=0;i<n;i++)for(let j=0;j<n;j++){const f=(a,b)=>i>=a&&i<a+8&&j>=b&&j<b+8;if(f(0,0)||f(0,n-8)||f(n-8,0))continue;if(rnd()>.5)x.fillRect(Math.floor(j*m),Math.floor(i*m),Math.ceil(m),Math.ceil(m))}
+  [[0,0],[0,n-7],[n-7,0]].forEach(([r,c])=>{x.fillStyle=ink;x.fillRect(c*m,r*m,7*m,7*m);x.fillStyle=bg;x.fillRect((c+1)*m,(r+1)*m,5*m,5*m);x.fillStyle=ink;x.fillRect((c+2)*m,(r+2)*m,3*m,3*m)})}
+
+/* ================= Financeiro ================= */
+function monthLabel(ym){const [y,m]=ym.split('-').map(Number);return cap(MES[m-1])+' de '+y}
+function shiftMonth(ym,k){const [y,m]=ym.split('-').map(Number);const d=new Date(y,m-1+k,1);return d.getFullYear()+'-'+pad(d.getMonth()+1)}
+const monthNav=()=>`<div class="weeknav"><button class="icon-btn" data-a="fin-m" data-d="-1" aria-label="Mês anterior">${ic('left')}</button><strong style="min-width:150px;text-align:center">${monthLabel(ui.finMonth)}</strong><button class="icon-btn" data-a="fin-m" data-d="1" aria-label="Próximo mês">${ic('right')}</button>${ui.finMonth!==T.slice(0,7)?`<button class="btn sm" data-a="fin-m" data-d="0">Mês atual</button>`:''}</div>`;
+const monthItems=()=>S.lancamentos.filter(l=>l.vencimento&&l.vencimento.slice(0,7)===ui.finMonth);
+const isLate=l=>l.status==='aberto'&&l.vencimento<T;
+const sitChip=l=>l.status==='pago'?`<span class="chip ok">${l.tipo==='receber'?'Recebido':'Pago'}</span>`:isLate(l)?'<span class="chip bad">Atrasado</span>':'<span class="chip">Em aberto</span>';
+const baixaBtn=l=>l.status==='pago'?`<button class="btn sm ghost" data-a="fin-undo" data-id="${l.id}">Desfazer</button>`:`<button class="btn sm" data-a="fin-pay" data-id="${l.id}">${ic('check',16)}${l.tipo==='receber'?'Recebi':'Paguei'}</button>`;
+function vFin(){
+  const items=monthItems(),sum=f=>items.filter(f).reduce((a,l)=>a+(+l.valor||0),0);
+  const rec=sum(l=>l.tipo==='receber'),recOk=sum(l=>l.tipo==='receber'&&l.status==='pago'),des=sum(l=>l.tipo==='pagar'),desOk=sum(l=>l.tipo==='pagar'&&l.status==='pago');
+  const recR=sum(l=>l.tipo==='receber'&&l.natureza==='recorrente'),desF=sum(l=>l.tipo==='pagar'&&l.natureza==='fixa');
+  const atr=S.lancamentos.filter(isLate),saldo=rec-des;
+  const byCat=tp=>{const m={};items.filter(l=>l.tipo===tp).forEach(l=>m[l.categoria]=(m[l.categoria]||0)+l.valor);return Object.entries(m).sort((a,b)=>b[1]-a[1])};
+  const bars=(rows,cls)=>{const mx=Math.max(1,...rows.map(r=>r[1]));return rows.length?`<div class="hbars">${rows.map(([c,v])=>`<div class="hbar"><span>${esc(c)}</span><span class="bt" role="img" aria-label="${esc(c)}: ${brl(v)}"><i class="${cls}" style="width:${v/mx*100}%"></i></span><b>${brl(v)}</b></div>`).join('')}</div>`:'<p class="empty">Nada lançado neste mês.</p>'};
+  const prox=S.lancamentos.filter(l=>l.status==='aberto'&&l.vencimento>=T&&l.vencimento<=addDays(T,7)).sort((a,b)=>a.vencimento.localeCompare(b.vencimento));
+  const mini=xs=>xs.length?`<ul class="list">${xs.map(l=>`<li class="item"><button class="item-main" data-a="conta-edit" data-id="${l.id}"><span class="item-txt"><b>${esc(l.descricao)}</b><span class="muted">${fmtD(l.vencimento)} · ${l.tipo==='receber'?'a receber':'a pagar'}</span></span></button><span class="num ${l.tipo==='receber'?'t-creche':''}" style="font-weight:700">${l.tipo==='receber'?'+':'-'} ${brl(l.valor)}</span>${baixaBtn(l)}</li>`).join('')}</ul>`:'<p class="empty">Nada por aqui.</p>';
+  return head('Resultado do mês, categorias e vencimentos','Visão geral',`${monthNav()}<button class="btn primary" data-a="conta-new" data-t="receber">${ic('plus')}Nova conta</button>`)+
+  `<section class="kpis" aria-label="Resumo do mês">
+    <div class="kpi"><span class="kpi-l">Receitas do mês</span><span class="kpi-v">${brl(rec)}</span><div class="split-line"><span>Recebido</span><b>${brl(recOk)}</b></div><div class="split-line"><span>Recorrentes · Variáveis</span><b>${brl(recR)} · ${brl(rec-recR)}</b></div></div>
+    <div class="kpi"><span class="kpi-l">Despesas do mês</span><span class="kpi-v">${brl(des)}</span><div class="split-line"><span>Pago</span><b>${brl(desOk)}</b></div><div class="split-line"><span>Fixas · Variáveis</span><b>${brl(desF)} · ${brl(des-desF)}</b></div></div>
+    <div class="kpi"><span class="kpi-l">Saldo previsto</span><span class="kpi-v ${saldo>=0?'pos':'neg'}">${brl(saldo)}</span><div class="split-line"><span>Realizado até agora</span><b>${brl(recOk-desOk)}</b></div></div>
+    <div class="kpi"><span class="kpi-l">Em atraso (todos os meses)</span><span class="kpi-v ${atr.length?'neg':''}">${atr.length}</span><div class="split-line"><span>A receber</span><b>${brl(atr.filter(l=>l.tipo==='receber').reduce((a,l)=>a+l.valor,0))}</b></div><div class="split-line"><span>A pagar</span><b>${brl(atr.filter(l=>l.tipo==='pagar').reduce((a,l)=>a+l.valor,0))}</b></div></div></section>
+  <div class="cols-eq"><section class="card"><div class="card-h"><h2>Receitas por categoria</h2><button class="btn sm ghost" data-a="nav" data-v="receber">Ver contas a receber</button></div>${bars(byCat('receber'),'in')}</section>
+  <section class="card"><div class="card-h"><h2>Despesas por categoria</h2><button class="btn sm ghost" data-a="nav" data-v="pagar">Ver contas a pagar</button></div>${bars(byCat('pagar'),'out')}</section></div>
+  <div class="cols-eq"><section class="card"><div class="card-h"><h2>Em atraso</h2><p>${plural(atr.length,'conta','contas')}</p></div>${mini(atr.sort((a,b)=>a.vencimento.localeCompare(b.vencimento)))}</section>
+  <section class="card"><div class="card-h"><h2>Vence nos próximos 7 dias</h2><p>${plural(prox.length,'conta','contas')}</p></div>${mini(prox)}</section></div>`;
+}
+function contaRows(tp){const f=ui.fin[tp],q=norm(f.q);
+  const list=monthItems().filter(l=>l.tipo===tp&&(f.nat==='todas'||l.natureza===f.nat)&&(!f.cat||l.categoria===f.cat)&&(f.sit==='todos'||(f.sit==='atraso'?isLate(l):l.status===f.sit))&&(!q||norm(l.descricao+' '+l.categoria).includes(q))).sort((a,b)=>a.vencimento.localeCompare(b.vencimento)||a.descricao.localeCompare(b.descricao));
+  if(!list.length)return{rows:`<tr><td colspan="7"><p class="empty">Nenhuma conta com esses filtros em ${monthLabel(ui.finMonth).toLowerCase()}.</p></td></tr>`,foot:''};
+  const tot=list.reduce((a,l)=>a+l.valor,0),ok=list.filter(l=>l.status==='pago').reduce((a,l)=>a+l.valor,0);
+  return{rows:list.map(l=>{const n=NAT[l.natureza]||['',''];return`<tr><td class="tnum">${fmtD(l.vencimento)}</td><td><button class="link" data-a="conta-edit" data-id="${l.id}">${esc(l.descricao)}</button><span class="muted">${l.origem==='automatico'?'Lançado automaticamente':'Lançado manualmente'}${l.pagamento?' · '+esc(l.pagamento):''}</span></td><td>${esc(l.categoria)}</td><td><span class="chip ${n[1]}">${n[0]}</span></td><td class="num" style="font-weight:700">${brl(l.valor)}</td><td>${sitChip(l)}</td>
+    <td><div class="ra">${baixaBtn(l)}${ib('conta-edit','edit','Editar conta',`data-id="${l.id}"`)}${ib('conta-del','trash','Excluir conta',`data-id="${l.id}"`,'danger')}</div></td></tr>`}).join(''),
+    foot:`<tr><td colspan="4">Total do filtro · ${tp==='receber'?'recebido':'pago'} ${brl(ok)}</td><td class="num">${brl(tot)}</td><td colspan="2"></td></tr>`}}
+function vContas(tp){
+  const f=ui.fin[tp],r=contaRows(tp),items=monthItems().filter(l=>l.tipo===tp);
+  const prev=shiftMonth(ui.finMonth,-1),hasFix=items.some(l=>l.natureza!=='variavel'),prevFix=S.lancamentos.some(l=>l.tipo===tp&&l.vencimento.slice(0,7)===prev&&l.natureza!=='variavel');
+  const natOpts=tp==='receber'?[['todas','Todas'],['recorrente','Recorrentes'],['variavel','Variáveis']]:[['todas','Todas'],['fixa','Fixas'],['variavel','Variáveis']];
+  const total=items.reduce((a,l)=>a+l.valor,0),aberto=items.filter(l=>l.status==='aberto').reduce((a,l)=>a+l.valor,0),late=items.filter(isLate).reduce((a,l)=>a+l.valor,0);
+  return head(tp==='receber'?'Reservas confirmadas e orçamentos fechados entram aqui sozinhos':'Despesas fixas e variáveis da creche',tp==='receber'?'Contas a receber':'Contas a pagar',`${monthNav()}<button class="btn primary" data-a="conta-new" data-t="${tp}">${ic('plus')}Nova conta</button>`)+
+  `<section class="kpis"><div class="kpi"><span class="kpi-l">Total do mês</span><span class="kpi-v">${brl(total)}</span></div><div class="kpi"><span class="kpi-l">${tp==='receber'?'A receber':'A pagar'}</span><span class="kpi-v">${brl(aberto)}</span></div><div class="kpi"><span class="kpi-l">Em atraso</span><span class="kpi-v ${late?'neg':''}">${brl(late)}</span></div></section>
+  <section class="card"><div class="toolbar"><div class="search"><label for="q-${tp}" class="sr">Buscar conta</label>${ic('search')}<input id="q-${tp}" type="search" placeholder="Buscar descrição ou categoria" value="${esc(f.q)}" data-i="finQ" data-tp="${tp}"></div>
+  ${!hasFix&&prevFix?`<button class="btn sm" data-a="fin-repeat" data-t="${tp}">${ic('refresh',16)}Repetir ${tp==='receber'?'recorrentes':'fixas'} de ${MES[+prev.slice(5)-1]}</button>`:''}</div>
+  <div class="toolbar"><div class="filters" role="group" aria-label="Natureza">${natOpts.map(([k,l])=>`<button data-a="fin-f" data-tp="${tp}" data-f="nat" data-v="${k}" aria-pressed="${f.nat===k}">${l}</button>`).join('')}</div>
+  <div class="filters" role="group" aria-label="Situação">${[['todos','Todas'],['aberto','Em aberto'],['atraso','Atrasadas'],['pago',tp==='receber'?'Recebidas':'Pagas']].map(([k,l])=>`<button data-a="fin-f" data-tp="${tp}" data-f="sit" data-v="${k}" aria-pressed="${f.sit===k}">${l}</button>`).join('')}</div>
+  <select class="sel-sm" aria-label="Categoria" data-c="fin-cat" data-tp="${tp}"><option value="">Todas as categorias</option>${CATS[tp].map(c=>`<option${f.cat===c?' selected':''}>${c}</option>`).join('')}</select></div>
+  <div class="tbl-wrap"><table><thead><tr><th>Venc.</th><th>Descrição</th><th>Categoria</th><th>Natureza</th><th class="num">Valor</th><th>Situação</th><th class="num">Ações</th></tr></thead><tbody id="fin-body">${r.rows}</tbody><tfoot id="fin-foot">${r.foot}</tfoot></table></div></section>`;
+}
+
+/* ================= Sistema ================= */
+function vUsuarios(){
+  const areas=[['Painel, entradas e saídas, lembretes','painel'],['Agenda e reservas','agenda'],['Tutores, pets e vacinas','pets'],['Cadastro de tutores','tutores'],['Serviços e preços','servicos'],['Leads, orçamentos e WhatsApp','leads'],['Contas a receber','receber'],['Contas a pagar e visão geral','pagar'],['Usuários, integrações e configurações','usuarios']];
+  const has=(r,v)=>!ACC[r]||ACC[r].includes(v);
+  return head('Quem acessa o sistema e o que cada perfil vê','Usuários e perfis',`<button class="btn primary" data-a="user-new">${ic('plus')}Novo usuário</button>`)+
+  `<section class="card"><div class="tbl-wrap"><table><thead><tr><th>Nome</th><th>E-mail</th><th>Perfil</th><th>Situação</th><th class="num">Ações</th></tr></thead><tbody>${S.usuarios.map(u=>`<tr><td><button class="link" data-a="user-edit" data-id="${u.id}">${esc(u.nome)}</button></td><td>${esc(u.email)}</td><td><span class="chip ${u.perfil==='admin'?'acc':u.perfil==='recepcao'?'vio':''}">${ROLE[u.perfil]}</span></td><td>${u.ativo?'<span class="chip ok">Ativo</span>':'<span class="chip">Inativo</span>'}</td>
+  <td><div class="ra">${ib('user-edit','edit','Editar usuário',`data-id="${u.id}"`)}${ib('user-del','trash','Excluir usuário',`data-id="${u.id}"`,'danger')}</div></td></tr>`).join('')}</tbody></table></div></section>
+  <section class="card"><div class="card-h"><div><h2>O que cada perfil acessa</h2><p>Sugestão inicial. Ajustamos com a creche antes de liberar.</p></div></div>
+  <div class="tbl-wrap"><table class="matrix"><thead><tr><th>Área</th>${Object.keys(ROLE).map(r=>`<th>${ROLE[r]}</th>`).join('')}</tr></thead><tbody>${areas.map(([l,v])=>`<tr><td>${l}</td>${Object.keys(ROLE).map(r=>has(r,v)?`<td class="yes">${ic('check',18)}<span class="sr">Sim</span></td>`:`<td class="no">${ic('lock',16)}<span class="sr">Não</span></td>`).join('')}</tr>`).join('')}</tbody></table></div>
+  <div class="cols-eq">${Object.keys(ROLE).map(r=>`<div class="lem"><b>${ROLE[r]}</b><p class="muted small">${ROLE_DESC[r]}</p><div><button class="btn sm${S.cfg.verComo===r?' primary':''}" data-a="role" data-v="${r}">${S.cfg.verComo===r?ic('check',16)+'Vendo como '+ROLE[r]:'Ver o sistema como '+ROLE[r]}</button></div></div>`).join('')}</div></section>`;
+}
+function vIntegr(){const c=S.cfg;
+  return head('Conexões do sistema com outros serviços','Integrações')+
+  `<section class="card">
+  <div class="int"><span class="int-ic">${ic('chat',24)}</span><div><h3>WhatsApp</h3><p class="muted">${c.waConectado?'Conectado ao número '+esc(c.waNumero)+' pelo QR Code. As conversas aparecem em Comercial, WhatsApp.':'Desconectado. Leia o QR Code para espelhar as conversas.'}</p></div><div class="actions">${c.waConectado?'<span class="chip ok">Conectado</span><button class="btn sm" data-a="wa-disconnect">Desconectar</button>':'<button class="btn sm primary" data-a="nav" data-v="whatsapp">Conectar</button>'}</div></div>
+  <div class="int"><span class="int-ic">${ic('gcal',24)}</span><div><h3>Google Agenda</h3><p class="muted">${c.gcal?'Cada reserva confirmada vira um evento em '+esc(c.gcalConta)+'. Cancelou, o evento sai.':'Desligado. As reservas ficam só na agenda do sistema.'}</p></div><div class="actions">${c.gcal?'<span class="chip ok">Conectado</span>':''}<button class="btn sm${c.gcal?'':' primary'}" data-a="gcal">${c.gcal?'Desconectar':'Conectar'}</button></div></div>
+  <div class="int"><span class="int-ic">${ic('money',24)}</span><div><h3>Asaas</h3><p class="muted">Cobrança por Pix, boleto e cartão com baixa automática no financeiro.</p></div><div class="actions"><span class="chip vio">Próxima versão</span></div></div>
+  </section>`;
+}
+function vCfg(){const c=S.cfg;
+  return head('Marca, capacidade, lembretes e mensagens','Configurações')+
+  `<form class="stack" data-form="cfg">
+  <section class="card"><h2>Marca da creche</h2>
+    <div class="form-grid"><div class="field span2"><label for="cf-emp">Nome da creche</label><input id="cf-emp" name="empresa" value="${esc(c.empresa)}" required></div></div>
+    <div class="actions"><span class="brand-mark" style="width:56px;height:56px">${c.logo?`<img src="${c.logo}" alt="Logo atual">`:ic('paw',26)}</span><input type="file" id="cf-logo" class="sr" accept="image/*" data-c="logo"><label class="btn sm" for="cf-logo">${ic('camera',16)}${c.logo?'Trocar logo':'Enviar logo'}</label>${c.logo?'<button type="button" class="btn sm ghost" data-a="logo-rm">Remover logo</button>':''}</div>
+    <p class="hint">O nome e a logo aparecem no menu e nas mensagens. O sistema usa só a marca da creche.</p></section>
+  <section class="card"><h2>Capacidade e horário</h2><div class="form-grid">
+    <div class="field"><label for="cf-vc">Vagas de creche por dia</label><input id="cf-vc" name="vagasCreche" type="number" min="1" value="${c.vagasCreche}" required></div>
+    <div class="field"><label for="cf-bh">Baias de hospedagem</label><input id="cf-bh" name="baias" type="number" min="1" value="${c.baias}" required></div>
+    <div class="field"><label for="cf-ab">Abre às</label><input id="cf-ab" name="abre" type="time" value="${c.abre}"></div>
+    <div class="field"><label for="cf-fe">Fecha às</label><input id="cf-fe" name="fecha" type="time" value="${c.fecha}"></div></div></section>
+  <section class="card"><h2>Lembretes e modelos de mensagem</h2>
+    <div class="field" style="max-width:340px"><label for="cf-dv">Avisar vacina com quantos dias de antecedência</label><input id="cf-dv" name="diasVacina" type="number" min="1" max="120" value="${c.diasVacina}"></div>
+    <div class="field"><label for="cf-mv">Vacina vencendo</label><textarea id="cf-mv" name="m_vacina">${esc(c.modelos.vacina)}</textarea></div>
+    <div class="field"><label for="cf-mc">Confirmação de reserva</label><textarea id="cf-mc" name="m_confirmacao">${esc(c.modelos.confirmacao)}</textarea></div>
+    <div class="field"><label for="cf-mk">Lembrete de check-in</label><textarea id="cf-mk" name="m_checkin">${esc(c.modelos.checkin)}</textarea></div>
+    <p class="hint">Campos que o sistema preenche: {tutor}, {pet}, {vacina}, {situacao}, {data}, {servico}, {inicio}, {fim}, {hora}, {empresa}.</p></section>
+  <div><button class="btn primary" type="submit">${ic('check',16)}Salvar configurações</button></div></form>
+  <section class="card"><h2>Dados da demonstração</h2><p class="muted">Volta todos os cadastros, reservas, leads e contas para o exemplo inicial.</p><div><button class="btn danger" data-a="reset">${ic('refresh',16)}Restaurar dados de exemplo</button></div></section>`;
+}
+
+/* ================= pop-ups ================= */
+const top=()=>ui.stack[ui.stack.length-1];
+function openModal(m){if(!ui.stack.length)ui.lastFocus=document.activeElement;ui.stack.push(m);renderModals(true)}
+function closeTop(){ui.stack.pop();renderModals();if(!ui.stack.length&&ui.lastFocus&&document.body.contains(ui.lastFocus))ui.lastFocus.focus()}
+function closeAll(){ui.stack=[];renderModals()}
+function replaceTop(m){ui.stack[ui.stack.length-1]=m;renderModals(true)}
+function dlg(title,sub,body,foot,size){return`<div class="dlg${size?' '+size:''}" role="dialog" aria-modal="true" aria-labelledby="dlg-t${ui.stack.length}"><div class="dlg-h"><div><h2 id="dlg-t${ui.stack.length}">${title}</h2>${sub?`<p>${sub}</p>`:''}</div><button class="icon-btn" data-a="close" aria-label="Fechar">${ic('x')}</button></div>${body}${foot?`<div class="dlg-f">${foot}</div>`:''}</div>`}
+const cancelBtn='<button type="button" class="btn" data-a="close">Cancelar</button>';
+function confirmDlg(o){openModal(Object.assign({type:'confirm'},o))}
+function mConfirm(m){return dlg(m.title,'',`<p>${m.text}</p>`,`<button class="btn" data-a="close">Voltar</button><button class="btn ${m.danger===false?'primary':'danger solid'}" data-a="confirm-ok">${m.ok}</button>`,'sm')}
+const petOpts=sel=>S.pets.slice().sort((a,b)=>a.nome.localeCompare(b.nome)).map(p=>`<option value="${p.id}"${p.id===sel?' selected':''}>${esc(p.nome)} (${esc((tutor(p.tutorId)||{}).nome||'sem tutor')})</option>`).join('');
+const pagOpts=sel=>PAGS.map(o=>`<option${o===sel?' selected':''}>${o}</option>`).join('');
+
+/* Reserva */
+function resSvcOpts(d){const p=pet(d.petId);let o='';if(d.tipo==='creche'&&p&&p.plano&&svc(p.plano))o+=`<option value="pacote"${d.servicoId==='pacote'?' selected':''}>Coberto pelo ${esc(svc(p.plano).nome)}</option>`;
+  return o+S.servicos.filter(s=>s.categoria===d.tipo&&!s.recorrente).map(s=>`<option value="${s.id}"${s.id===d.servicoId?' selected':''}>${esc(s.nome)} · ${brl(s.valor)}${UN[s.unidade]||''}</option>`).join('')}
+function defaultSvc(d){const p=pet(d.petId);if(d.tipo==='creche'&&p&&p.plano&&svc(p.plano))return'pacote';const s=S.servicos.find(x=>x.categoria===d.tipo&&!x.recorrente);return s?s.id:''}
+function calcRes(d,ex){const p=pet(d.petId),n=d.tipo==='hospedagem'?Math.max(0,diffDays(d.inicio||T,d.fim||T)):1,s=d.servicoId==='pacote'?null:svc(d.servicoId),unit=s?s.valor:0,bruto=unit*n,desc=Math.round(bruto*(+d.desconto||0))/100,total=Math.max(0,bruto-desc),errs=[],warns=[];
+  if(!p)errs.push('Escolha o pet.');
+  if(!d.inicio)errs.push('Informe a data.');
+  if(d.tipo==='hospedagem'&&d.inicio&&n<1)errs.push('A saída precisa ser depois da entrada.');
+  if(d.tipo==='creche'&&d.inicio&&crecheOcc(d.inicio,ex)>=S.cfg.vagasCreche)errs.push(`Sem vagas de creche em ${fmtD(d.inicio)}: ${crecheOcc(d.inicio,ex)} de ${S.cfg.vagasCreche} ocupadas.`);
+  if(d.tipo==='hospedagem'&&d.inicio&&n>=1){for(let i=0;i<n;i++){const x=addDays(d.inicio,i);if(hospOcc(x,ex)>=S.cfg.baias){errs.push(`Sem baias livres na noite de ${fmtD(x)}.`);break}}}
+  if(p&&d.inicio){const dup=S.reservas.find(r=>r.id!==ex&&r.petId===p.id&&r.status!=='cancelada'&&r.tipo===d.tipo&&(d.tipo==='creche'?r.inicio===d.inicio:(r.inicio<d.fim&&d.inicio<r.fim)));if(dup)errs.push(`${p.nome} já tem ${d.tipo} nessa data.`)}
+  if(p){const pv=petVac(p.id);if(pv.c==='bad')warns.push(`Vacina vencida: ${pv.v.nome}. A reserva pode ser feita, mas o check-in vai pedir confirmação.`);else if(pv.c==='warn')warns.push(`${pv.v.nome}: ${pv.t.toLowerCase()}.`)}
+  return{n,unit,bruto,desc,total,errs,warns,s}}
+function resSumHTML(m){const d=m.d,c=calcRes(d,m.id);return`${c.errs.map(e=>`<div class="alert bad">${ic('alert',18)}<span>${esc(e)}</span></div>`).join('')}${c.warns.map(e=>`<div class="alert warn">${ic('syr',18)}<span>${esc(e)}</span></div>`).join('')}
+  <div class="sum">${d.servicoId==='pacote'?'<div class="line"><span>Coberto pelo pacote mensal</span><span class="tnum">'+brl(0)+'</span></div>':`<div class="line"><span>${c.s?esc(c.s.nome):'Serviço'}: ${c.n} x ${brl(c.unit)}</span><span class="tnum">${brl(c.bruto)}</span></div>${c.desc?`<div class="line"><span>Desconto de ${+d.desconto}%</span><span class="tnum">- ${brl(c.desc)}</span></div>`:''}`}
+  <div class="line tot"><span>Total</span><span class="tnum">${brl(c.total)}</span></div><span class="hint">${d.status==='confirmada'?(c.total?'Ao salvar, o valor fica em contas a receber'+(S.cfg.gcal?' e a reserva vai para o Google Agenda.':'.'):(S.cfg.gcal?'Ao salvar, a reserva vai para o Google Agenda.':'')):'Reserva a confirmar: entra no financeiro quando for confirmada.'}</span></div>`}
+function readResForm(f,m){const fd=new FormData(f),d=m.d;['petId','tipo','servicoId','inicio','fim','hora','desconto','pagamento','status','obs'].forEach(k=>{if(fd.has(k))d[k]=fd.get(k)});if(d.tipo==='creche')d.fim=d.inicio;return d}
+function mRes(m){const d=m.d,ed=!!m.id;
+  return dlg(ed?'Editar reserva':'Nova reserva','Creche diária ou hospedagem por período',`<form class="stack" data-form="reserva" id="res-form">
+  <div class="form-grid"><div class="field span2"><label for="rf-pet">Pet</label><select id="rf-pet" name="petId" required><option value="">Escolha o pet</option>${petOpts(d.petId)}</select></div>
+  <fieldset class="span2"><legend>Tipo</legend><div class="seg"><input type="radio" name="tipo" id="rf-t1" value="creche"${d.tipo==='creche'?' checked':''}><label for="rf-t1">Creche</label><input type="radio" name="tipo" id="rf-t2" value="hospedagem"${d.tipo==='hospedagem'?' checked':''}><label for="rf-t2">Hospedagem</label></div></fieldset>
+  <div class="field span2"><label for="rf-svc">Serviço</label><select id="rf-svc" name="servicoId">${resSvcOpts(d)}</select></div>
+  ${d.tipo==='creche'?`<div class="field"><label for="rf-ini">Data</label><input type="date" id="rf-ini" name="inicio" value="${d.inicio}" required></div>`:`<div class="field"><label for="rf-ini">Entrada</label><input type="date" id="rf-ini" name="inicio" value="${d.inicio}" required></div><div class="field"><label for="rf-fim">Saída</label><input type="date" id="rf-fim" name="fim" value="${d.fim}" required></div>`}
+  <div class="field"><label for="rf-h">Horário de chegada</label><input type="time" id="rf-h" name="hora" value="${d.hora}"></div>
+  <div class="field"><label for="rf-d">Desconto (%)</label><input type="number" id="rf-d" name="desconto" min="0" max="100" value="${d.desconto}"></div>
+  <div class="field"><label for="rf-pg">Forma de pagamento</label><select id="rf-pg" name="pagamento">${pagOpts(d.pagamento)}</select></div>
+  <fieldset class="span2"><legend>Situação</legend><div class="seg"><input type="radio" name="status" id="rf-s1" value="confirmada"${d.status==='confirmada'?' checked':''}><label for="rf-s1">Confirmada</label><input type="radio" name="status" id="rf-s2" value="a confirmar"${d.status==='a confirmar'?' checked':''}><label for="rf-s2">A confirmar com o tutor</label>${ed&&d.status==='em andamento'?'<input type="radio" name="status" id="rf-s3" value="em andamento" checked><label for="rf-s3">Na casa</label>':''}</div></fieldset>
+  <div class="field span2"><label for="rf-o">Observações da estadia</label><input id="rf-o" name="obs" value="${esc(d.obs||'')}" placeholder="Ex.: traz a própria ração, leva brinquedo"></div></div>
+  <div id="res-sum" class="stack" style="gap:10px">${resSumHTML(m)}</div></form>`,
+  `${cancelBtn}<button class="btn primary" type="submit" form="res-form">${ic('check',16)}${ed?'Salvar alterações':'Salvar reserva'}</button>`)}
+function mResD(m){const r=res(m.id);if(!r)return dlg('Reserva não encontrada','','<p class="empty">Essa reserva foi removida.</p>','');const p=pet(r.petId)||{},tu=tutor(p.tutorId)||{},l=r.lancId&&lanc(r.lancId),pv=petVac(p.id);
+  const acts=[];
+  if(r.status==='a confirmar'){if(can('whatsapp'))acts.push(`<button class="btn" data-a="res-msg" data-id="${r.id}">${ic('chat',16)}Pedir confirmação</button>`);acts.push(`<button class="btn primary" data-a="res-confirm" data-id="${r.id}">${ic('check',16)}Confirmar reserva</button>`)}
+  if((r.status==='confirmada'||r.status==='a confirmar')&&r.inicio<=T)acts.push(`<button class="btn primary" data-a="checkin" data-id="${r.id}">${ic('in',16)}Fazer check-in</button>`);
+  if(r.status==='em andamento')acts.push(`<button class="btn primary" data-a="checkout" data-id="${r.id}">${ic('out',16)}Fazer check-out</button>`);
+  const ed=r.status!=='concluida'&&r.status!=='cancelada'&&can('agenda');
+  return dlg(`${esc(p.nome||'Pet removido')} · ${r.tipo==='creche'?'Creche':'Hospedagem'}`,esc(tu.nome)+' · '+esc(tu.whats),`<div class="chips">${stChip(r.status)}${tipoChip(r)}${S.cfg.gcal&&r.status!=='cancelada'?`<span class="chip acc">${ic('gcal',13)}No Google Agenda</span>`:''}</div>
+  ${pv.c==='bad'?`<div class="alert bad">${ic('syr',18)}<span>Vacina vencida: ${esc(pv.v.nome)} (${fmtDY(pv.v.proxima)}).</span></div>`:''}
+  <dl class="kv"><dt>Período</dt><dd>${r.tipo==='creche'?`${wd(r.inicio)} ${fmtDY(r.inicio)} às ${r.hora}`:`${fmtDY(r.inicio)} a ${fmtDY(r.fim)} · ${plural(nights(r),'diária','diárias')} · chegada às ${r.hora}`}</dd>
+  <dt>Serviço</dt><dd>${esc(svcName(r))}</dd><dt>Valor</dt><dd>${r.pacote?'Coberto pelo pacote':brl(r.valor)+(r.desconto?` (com ${r.desconto}% de desconto)`:'')+' · '+esc(r.pagamento)}</dd>
+  ${r.checkin?`<dt>Check-in</dt><dd>${fmtD(iso(new Date(r.checkin)))} às ${hm(r.checkin)}</dd>`:''}${r.checkout?`<dt>Check-out</dt><dd>${fmtD(iso(new Date(r.checkout)))} às ${hm(r.checkout)}</dd>`:''}
+  ${can('receber')?`<dt>Financeiro</dt><dd>${l?`${brl(l.valor)} · ${l.status==='pago'?'recebido':'a receber em '+fmtD(l.vencimento)} <button class="btn sm ghost" data-a="conta-edit" data-id="${l.id}">Abrir conta</button>`:r.pacote?'Cobrado no pacote mensal':r.status==='a confirmar'?'Entra quando a reserva for confirmada':'Sem lançamento'}</dd>`:''}
+  ${r.obs?`<dt>Estadia</dt><dd>${esc(r.obs)}</dd>`:''}${p.obs?`<dt>Sobre o pet</dt><dd>${esc(p.obs)}</dd>`:''}</dl>`,
+  `<div class="left"><button class="btn" data-a="pet-v" data-id="${p.id}">${ic('paw',16)}Ficha do pet</button>${ed?`<button class="btn" data-a="res-edit" data-id="${r.id}">${ic('edit',16)}Editar</button>`:''}${(r.status==='a confirmar'||r.status==='confirmada')&&can('agenda')?`<button class="btn danger" data-a="res-cancel" data-id="${r.id}">Cancelar reserva</button>`:''}</div>${acts.join('')}`)}
+function mCkWarn(m){const r=res(m.id),p=pet(r.petId)||{},pv=petVac(p.id);
+  return dlg('Vacina vencida',`${esc(p.nome)} está com vacina em atraso`,`<div class="alert bad">${ic('syr',18)}<span>${esc(pv.v.nome)} venceu em ${fmtDY(pv.v.proxima)}. Peça o comprovante atualizado ao tutor antes de receber o pet.</span></div>`,
+  `<button class="btn" data-a="close">Voltar</button><button class="btn" data-a="pet-v" data-id="${p.id}">Atualizar vacina</button><button class="btn danger solid" data-a="checkin" data-id="${r.id}" data-force="1">Fazer check-in mesmo assim</button>`,'sm')}
+
+/* Tutor */
+function mTutor(m){const t=m.id?tutor(m.id):{nome:'',whats:'',email:'',obs:''};
+  return dlg(m.id?'Editar tutor':'Novo tutor','',`<form class="form-grid" data-form="tutor" id="tf"><div class="field span2"><label for="tf-n">Nome completo</label><input id="tf-n" name="nome" value="${esc(t.nome)}" required autocomplete="off"></div>
+  <div class="field"><label for="tf-w">WhatsApp</label><input id="tf-w" name="whats" value="${esc(t.whats)}" inputmode="tel" placeholder="(21) 90000-0000" required></div><div class="field"><label for="tf-e">E-mail</label><input id="tf-e" name="email" type="email" value="${esc(t.email)}"></div>
+  <div class="field span2"><label for="tf-o">Observações</label><textarea id="tf-o" name="obs">${esc(t.obs)}</textarea></div></form>`,
+  `${cancelBtn}<button class="btn primary" type="submit" form="tf">${ic('check',16)}Salvar tutor</button>`)}
+function mTutorV(m){const t=tutor(m.id);if(!t)return dlg('Tutor não encontrado','','<p class="empty">Esse cadastro foi removido.</p>','');const ps=S.pets.filter(p=>p.tutorId===t.id);
+  const rs=S.reservas.filter(r=>ps.some(p=>p.id===r.petId)&&!r.pacote&&r.status!=='cancelada').sort((a,b)=>b.inicio.localeCompare(a.inicio)).slice(0,6);
+  const fin=S.lancamentos.filter(l=>l.tipo==='receber'&&(rs.some(r=>r.lancId===l.id)||ps.some(p=>l.descricao.endsWith('· '+p.nome))));const aberto=fin.filter(l=>l.status==='aberto').reduce((a,l)=>a+l.valor,0);
+  return dlg(esc(t.nome),`${esc(t.whats)}${t.email?' · '+esc(t.email):''}`,`${t.obs?`<p class="obs">${esc(t.obs)}</p>`:''}
+  <div class="card-h"><h3>Pets</h3>${can('tutores')?`<button class="btn sm ghost" data-a="pet-new" data-tutor="${t.id}">${ic('plus',16)}Adicionar pet</button>`:''}</div>
+  ${ps.length?`<ul class="list">${ps.map(p=>`<li class="item"><button class="item-main" data-a="pet-v" data-id="${p.id}">${av(p)}<span class="item-txt"><b>${esc(p.nome)}</b><span class="muted">${esc(p.raca)} · ${idade(p.nascimento)}</span></span></button>${vacChip(p.id)}${ib('pet-edit','edit','Editar '+p.nome,`data-id="${p.id}"`)}</li>`).join('')}</ul>`:'<p class="empty">Nenhum pet cadastrado.</p>'}
+  <h3>Últimas reservas</h3>${rs.length?`<ul class="tl">${rs.map(r=>`<li><span class="mk ${r.tipo==='creche'?'creche':'hosp'}"></span><div class="grow"><b>${esc((pet(r.petId)||{}).nome)} · ${r.tipo==='creche'?'Creche':'Hospedagem'}</b><span>${periodo(r)} · ${(ST[r.status]||['',''])[1]}</span></div>${ib('resd','eye','Ver reserva',`data-id="${r.id}"`)}</li>`).join('')}</ul>`:'<p class="empty">Sem reservas ainda.</p>'}
+  ${can('receber')&&aberto?`<div class="alert info">${ic('wallet',18)}<span>${brl(aberto)} em aberto com esse tutor.</span></div>`:''}`,
+  `<div class="left">${can('tutores')?`<button class="btn danger" data-a="tutor-del" data-id="${t.id}">Excluir</button><button class="btn" data-a="tutor-edit" data-id="${t.id}">${ic('edit',16)}Editar</button>`:''}</div>${can('whatsapp')?`<button class="btn" data-a="wa-tutor" data-id="${t.id}">${ic('chat',16)}Abrir conversa</button>`:''}${can('agenda')&&ps.length?`<button class="btn primary" data-a="res-new" data-pet="${ps[0].id}">${ic('plus',16)}Nova reserva</button>`:''}`,'lg')}
+
+/* Pet */
+function mPet(m){const p=m.id?pet(m.id):{tutorId:m.tutorId||'',nome:'',especie:'Cão',raca:'',nascimento:'',genero:'',porte:'',racao:'',plano:'',obs:''};
+  const sel=(opts,v)=>opts.map(o=>`<option${o===v?' selected':''}>${o}</option>`).join('');
+  return dlg(m.id?'Editar pet':'Novo pet','',`<form class="form-grid" data-form="pet" id="pf">
+  <div class="field span2"><label for="pf-t">Tutor(a)</label><select id="pf-t" name="tutorId" required><option value="">Escolha o tutor</option>${S.tutores.slice().sort((a,b)=>a.nome.localeCompare(b.nome)).map(t=>`<option value="${t.id}"${t.id===p.tutorId?' selected':''}>${esc(t.nome)}</option>`).join('')}</select>${can('tutores')?'<button type="button" class="btn sm ghost" style="align-self:flex-start" data-a="tutor-new">'+ic('plus',16)+'Cadastrar tutor novo</button>':''}</div>
+  <div class="field"><label for="pf-n">Nome do pet</label><input id="pf-n" name="nome" value="${esc(p.nome)}" required></div>
+  <div class="field"><label for="pf-e">Espécie</label><select id="pf-e" name="especie">${sel(['Cão','Gato'],p.especie)}</select></div>
+  <div class="field"><label for="pf-r">Raça</label><input id="pf-r" name="raca" value="${esc(p.raca)}" placeholder="Ex.: Shih-tzu"></div>
+  <div class="field"><label for="pf-b">Data de nascimento</label><input id="pf-b" name="nascimento" type="date" value="${p.nascimento||''}"></div>
+  <div class="field"><label for="pf-g">Gênero</label><select id="pf-g" name="genero"><option value="">Escolha</option>${sel(['Macho','Fêmea'],p.genero)}</select></div>
+  <div class="field"><label for="pf-p">Porte</label><select id="pf-p" name="porte"><option value="">Escolha</option>${sel(['Pequeno','Médio','Grande'],p.porte)}</select></div>
+  <div class="field span2"><label for="pf-ra">Ração que come</label><input id="pf-ra" name="racao" value="${esc(p.racao)}" placeholder="Marca, linha e quantas vezes ao dia"></div>
+  <div class="field span2"><label for="pf-pl">Plano</label><select id="pf-pl" name="plano"><option value="">Avulso</option>${S.servicos.filter(s=>s.recorrente).map(s=>`<option value="${s.id}"${s.id===p.plano?' selected':''}>${esc(s.nome)} · ${brl(s.valor)}/mês</option>`).join('')}</select></div>
+  <div class="field span2"><label for="pf-o">Observações</label><textarea id="pf-o" name="obs" placeholder="Alergias, remédios, comportamento">${esc(p.obs)}</textarea></div></form>`,
+  `${cancelBtn}<button class="btn primary" type="submit" form="pf">${ic('check',16)}Salvar pet</button>`)}
+function mPetV(m){const p=pet(m.id);if(!p)return dlg('Pet não encontrado','','<p class="empty">Esse cadastro foi removido.</p>','');
+  const tu=tutor(p.tutorId)||{},vs=S.vacinas.filter(v=>v.petId===p.id).sort((a,b)=>a.proxima.localeCompare(b.proxima));
+  const hist=S.reservas.filter(r=>r.petId===p.id&&r.status!=='cancelada').sort((a,b)=>b.inicio.localeCompare(a.inicio));
+  const plano=p.plano&&svc(p.plano),outros=S.pets.filter(x=>x.tutorId===p.tutorId&&x.id!==p.id),atual=S.reservas.find(r=>r.petId===p.id&&r.status==='em andamento');
+  return dlg(esc(p.nome),`${esc(p.especie)} · ${esc(p.raca)||'Raça não informada'}`,`<div class="pet-hero">
+    <div class="photo-col"><div class="photo av${(p.cor||0)%6}">${p.foto?`<img src="${p.foto}" alt="Foto de ${esc(p.nome)}">`:`${ic('camera',30)}<span>Sem foto</span>`}</div>
+    <input type="file" id="foto-${p.id}" class="sr" accept="image/*" data-c="foto" data-id="${p.id}"><label class="btn sm" for="foto-${p.id}">${ic('camera',16)}${p.foto?'Trocar foto':'Adicionar foto'}</label></div>
+    <div class="stack" style="gap:14px"><div class="chips">${atual?(atual.tipo==='hospedagem'?`<span class="chip hosp">Hospedado até ${fmtD(atual.fim)}</span>`:'<span class="chip creche">Na creche agora</span>'):''}${vacChip(p.id)}</div>
+      <div class="facts"><div class="fact"><span>Idade</span><b>${idade(p.nascimento)}</b></div><div class="fact"><span>Gênero</span><b>${esc(p.genero)||'Não informado'}</b></div>
+        <div class="fact"><span>Porte</span><b>${esc(p.porte)||'Não informado'}</b></div><div class="fact"><span>Plano</span><b>${plano?esc(plano.nome):'Avulso'}</b></div>
+        <div class="fact" style="grid-column:1/-1"><span>Ração</span><b>${esc(p.racao)||'Não informada'}</b></div></div>
+      ${p.obs?`<p class="obs"><b>Observações:</b> ${esc(p.obs)}</p>`:''}</div>
+    <aside class="tutor-box"><span class="lbl">Tutor(a)</span><div><button class="link" style="font-size:16px" data-a="tutor-v" data-id="${tu.id}">${esc(tu.nome)}</button><br><span class="muted">${esc(tu.whats)}</span></div>
+      ${outros.length?`<div><span class="lbl">Outros pets</span><div class="chips" style="margin-top:6px">${outros.map(o=>`<button class="chip acc" data-a="pet-v" data-id="${o.id}">${esc(o.nome)}</button>`).join('')}</div></div>`:''}
+      ${can('whatsapp')?`<button class="btn sm" data-a="wa-tutor" data-id="${tu.id}">${ic('chat',16)}Abrir conversa</button>`:''}</aside></div>
+  <section class="vac" aria-labelledby="h-vac-${p.id}"><div class="vac-h"><div><h3 id="h-vac-${p.id}">Cartão de vacinação</h3><p>${esc(p.nome)} · Tutor(a) ${esc(tu.nome)}</p></div>
+    <div class="actions"><button class="btn sm" data-a="share-vac" data-id="${p.id}">${ic('copy',16)}Copiar cartão</button><button class="btn sm primary" data-a="vac-new" data-pet="${p.id}">${ic('plus',16)}Adicionar vacina</button></div></div>
+    <div class="vac-body">${vs.length?`<div class="tbl-wrap"><table><thead><tr><th>Vacina</th><th>Aplicada</th><th>Próxima dose</th><th>Situação</th><th class="num">Ações</th></tr></thead><tbody>${vs.map(v=>{const st=vacSt(v);return`<tr><td><b>${esc(v.nome)}</b></td><td class="tnum">${fmtDY(v.aplicada)}</td><td class="tnum">${fmtDY(v.proxima)}</td><td><span class="chip ${st.c}">${st.t}</span></td>
+    <td><div class="ra">${st.c!=='ok'?`<button class="btn sm" data-a="vac-dose" data-id="${v.id}">Dose de hoje</button>`:''}${ib('vac-edit','edit','Editar vacina',`data-id="${v.id}"`)}${ib('vac-del','trash','Excluir vacina',`data-id="${v.id}"`,'danger')}</div></td></tr>`}).join('')}</tbody></table></div>`:'<p class="empty" style="margin-top:12px">Nenhuma vacina cadastrada.</p>'}</div></section>
+  <div class="card-h"><h3>Histórico</h3><p>${plural(hist.length,'registro','registros')}</p></div>
+  ${hist.length?`<ul class="tl">${hist.slice(0,8).map(r=>`<li><span class="mk ${r.tipo==='creche'?'creche':'hosp'}"></span><div class="grow"><b>${r.tipo==='creche'?esc(svcName(r)):'Hospedagem, '+plural(nights(r),'diária','diárias')}</b><span>${r.tipo==='creche'?fmtDY(r.inicio):fmtD(r.inicio)+' a '+fmtDY(r.fim)} · ${(ST[r.status]||['',r.status])[1]}${r.valor?' · '+brl(r.valor):''}</span></div>${ib('resd','eye','Ver reserva',`data-id="${r.id}"`)}</li>`).join('')}</ul>`:'<p class="empty">Sem estadias ainda.</p>'}`,
+  `<div class="left">${can('tutores')?`<button class="btn danger" data-a="pet-del" data-id="${p.id}">Excluir pet</button>`:''}<button class="btn" data-a="pet-edit" data-id="${p.id}">${ic('edit',16)}Editar pet</button></div>${can('agenda')?`<button class="btn primary" data-a="res-new" data-pet="${p.id}">${ic('plus',16)}Nova reserva</button>`:''}`,'lg')}
+
+/* Vacina */
+const VACS=['V10 (polivalente)','V8 (polivalente)','Antirrábica','Gripe canina','Giárdia','Leishmaniose','V4 felina','V5 felina'];
+function mVac(m){const v=m.id?byId(S.vacinas,m.id):{petId:m.pet||'',nome:'V10 (polivalente)',aplicada:T,proxima:addDays(T,365)};const known=VACS.includes(v.nome);
+  return dlg(m.id?'Editar vacina':'Registrar vacina',m.pet||m.id?esc((pet(v.petId)||{}).nome):'',`<form class="form-grid" data-form="vacina" id="vf">
+  ${m.pet||m.id?`<input type="hidden" name="petId" value="${v.petId}">`:`<div class="field span2"><label for="vf-pet">Pet</label><select id="vf-pet" name="petId" required><option value="">Escolha o pet</option>${petOpts(v.petId)}</select></div>`}
+  <div class="field"><label for="vf-n">Vacina</label><select id="vf-n" name="nome">${VACS.map(x=>`<option${x===v.nome?' selected':''}>${x}</option>`).join('')}<option value="Outra"${known?'':' selected'}>Outra</option></select></div>
+  <div class="field"><label for="vf-o">Se for outra, qual?</label><input id="vf-o" name="outra" value="${known?'':esc(v.nome)}"></div>
+  <div class="field"><label for="vf-a">Aplicada em</label><input id="vf-a" type="date" name="aplicada" value="${v.aplicada}" required></div>
+  <div class="field"><label for="vf-p">Próxima dose</label><input id="vf-p" type="date" name="proxima" value="${v.proxima}" required></div></form>`,
+  `${cancelBtn}<button class="btn primary" type="submit" form="vf">${ic('check',16)}Salvar vacina</button>`)}
+
+/* Lead e orçamento */
+function mLead(m){const l=m.id?lead(m.id):Object.assign({nome:'',whats:'',petNome:'',petRaca:'',interesse:'',origem:'WhatsApp',etapa:'novo'},m.pre||{});
+  return dlg(m.id?'Editar lead':'Novo lead','Contato interessado em creche ou hospedagem',`<form class="form-grid" data-form="lead" id="lf">
+  <div class="field"><label for="lf-n">Nome</label><input id="lf-n" name="nome" value="${esc(l.nome)}" required></div><div class="field"><label for="lf-w">WhatsApp</label><input id="lf-w" name="whats" value="${esc(l.whats)}" inputmode="tel" required></div>
+  <div class="field"><label for="lf-p">Nome do pet</label><input id="lf-p" name="petNome" value="${esc(l.petNome)}"></div><div class="field"><label for="lf-r">Raça</label><input id="lf-r" name="petRaca" value="${esc(l.petRaca)}"></div>
+  <div class="field span2"><label for="lf-i">Interesse</label><input id="lf-i" name="interesse" value="${esc(l.interesse)}" placeholder="Ex.: hospedagem de 22 a 27/12"></div>
+  <div class="field"><label for="lf-or">Origem</label><select id="lf-or" name="origem">${['WhatsApp','Instagram','Indicação','Google','Passou na porta','Outro'].map(o=>`<option${o===l.origem?' selected':''}>${o}</option>`).join('')}</select></div>
+  ${m.id&&l.etapa!=='fechado'?`<div class="field"><label for="lf-et">Etapa</label><select id="lf-et" name="etapa">${ET.filter(e=>e[0]!=='fechado').map(e=>`<option value="${e[0]}"${e[0]===l.etapa?' selected':''}>${e[1]}</option>`).join('')}</select></div>`:''}
+  ${m.id&&l.etapa==='perdido'?`<div class="field span2"><label for="lf-mo">Motivo da perda</label><input id="lf-mo" name="motivo" value="${esc(l.motivo)}"></div>`:''}</form>`,
+  `${m.id?`<div class="left"><button class="btn danger" data-a="lead-del" data-id="${m.id}">Excluir lead</button></div>`:''}${cancelBtn}<button class="btn primary" type="submit" form="lf">${ic('check',16)}${m.id?'Salvar alterações':'Criar lead'}</button>`)}
+function svcOptions(sel){return['creche','hospedagem','extra'].map(c=>{const ss=S.servicos.filter(s=>s.categoria===c);return ss.length?`<optgroup label="${CAT[c][0]}">${ss.map(s=>`<option value="${s.id}"${s.id===sel?' selected':''}>${esc(s.nome)} · ${brl(s.valor)}${UN[s.unidade]||''}</option>`).join('')}</optgroup>`:''}).join('')}
+function mOrc(m){const l=lead(m.id);if(!l)return dlg('Lead não encontrado','','<p class="empty">Esse lead foi removido.</p>','');
+  const c=leadCalc(l),ro=l.etapa==='fechado'||l.etapa==='perdido',dis=ro?' disabled':'',x=l.lancId&&lanc(l.lancId);
+  let acts;
+  if(l.etapa==='fechado')acts=`<div class="alert ok">${ic('check',18)}<span>Fechado em ${fmtDY(l.fechadoEm)}.${x?` ${brl(x.valor)} em contas a receber como receita ${x.natureza==='recorrente'?'recorrente':'variável'}.`:''}</span></div>${x&&can('receber')?`<button class="btn" data-a="conta-edit" data-id="${x.id}">${ic('wallet',16)}Abrir conta a receber</button>`:''}`;
+  else if(l.etapa==='perdido')acts=`<div class="alert bad">${ic('info',18)}<span>Perdido. Motivo: ${esc(l.motivo||'não informado')}.</span></div><button class="btn" data-a="lead-reopen" data-id="${l.id}">${ic('refresh',16)}Reabrir lead</button>`;
+  else if(m.lose)acts=`<div class="field"><label for="lp-mot">Por que não fechou?</label><select id="lp-mot">${['Achou o preço alto','Sem vaga na data','Escolheu outro lugar','Desistiu','Não respondeu'].map(o=>`<option>${o}</option>`).join('')}</select></div><div class="two-btns"><button class="btn" data-a="lose-cancel">Voltar</button><button class="btn danger solid" data-a="lose-ok" data-id="${l.id}">Marcar como perdido</button></div>`;
+  else acts=`<div class="two-btns"><button class="btn" data-a="orc-copy" data-id="${l.id}">${ic('copy',16)}Copiar</button>${can('whatsapp')?`<button class="btn" data-a="orc-wa" data-id="${l.id}">${ic('send',16)}WhatsApp</button>`:''}</div><button class="btn primary" data-a="lead-close" data-id="${l.id}">${ic('check',16)}Marcar como fechado</button><button class="btn ghost" data-a="lead-lose">Marcar como perdido</button>
+  <p class="hint">Ao fechar, o valor vai para contas a receber e, se tiver data, a reserva vai para a agenda${S.cfg.gcal?' e para o Google Agenda':''}.</p>`;
+  return dlg(`Orçamento · ${esc(l.nome)}`,`${esc(l.whats)} · ${esc(l.origem)} · entrou ${rel(l.criado)}`,`<div class="orc-grid"><div class="stack" style="gap:16px">
+  <div class="chips">${etChip(l.etapa)}${l.petNome?`<span class="chip">${ic('paw',13)}${esc(l.petNome)}${l.petRaca?', '+esc(l.petRaca):''}</span>`:''}<span class="chip">${esc(l.interesse)}</span>${ro?'':`<button class="btn sm ghost" data-a="lead-edit" data-id="${l.id}">${ic('edit',16)}Editar dados</button>`}</div>
+  <div class="field"><span class="lbl">Serviços</span><div class="li-list">${c.its.map((it,i)=>`<div class="li"><select id="li-s${i}" aria-label="Serviço ${i+1}" data-c="li-svc" data-i="${i}"${dis}>${svcOptions(it.s)}</select><input id="li-q${i}" type="number" min="1" step="1" aria-label="Quantidade" value="${it.q}" data-c="li-q" data-i="${i}"${dis}><span class="num">${brl(it.sub)}</span>${ro?'<span></span>':ib('li-del','x','Remover serviço',`data-i="${i}"`)}</div>`).join('')||'<p class="muted small">Nenhum serviço no orçamento ainda.</p>'}</div>
+  ${ro?'':`<div><button class="btn sm" data-a="li-add">${ic('plus',16)}Adicionar serviço</button></div>`}</div>
+  <div class="form-grid three"><div class="field"><label for="lp-ini">Entrada</label><input type="date" id="lp-ini" value="${l.inicio||''}" data-c="lead-dt" data-f="inicio"${dis}></div><div class="field"><label for="lp-fim">Saída</label><input type="date" id="lp-fim" value="${l.fim||''}" data-c="lead-dt" data-f="fim"${dis}></div>
+  <div class="field"><label for="lp-desc">Desconto (%)</label><input type="number" id="lp-desc" min="0" max="100" step="1" value="${+l.desconto||0}" data-c="lead-desc"${dis}></div></div>
+  <fieldset><legend>Forma de pagamento</legend><div class="seg">${PAGS.map((o,i)=>`<input type="radio" name="lp-pag" id="lp-pag${i}" value="${o}" data-c="lead-pag"${l.pagamento===o?' checked':''}${dis}><label for="lp-pag${i}">${o}</label>`).join('')}</div></fieldset></div>
+  <div class="stack" style="gap:12px"><div class="totals"><div><span>Subtotal</span><span class="tnum">${brl(c.bruto)}</span></div>${c.desc?`<div><span>Desconto de ${+l.desconto}%</span><span class="tnum">- ${brl(c.desc)}</span></div>`:''}<div class="tot"><span>Total</span><span class="tnum">${brl(c.total)}</span></div></div>
+  <div class="stack-btns">${acts}</div></div></div>`,'','lg')}
+
+/* Conta */
+function mConta(m){let l=m.id?lanc(m.id):{tipo:m.tipo||'receber',descricao:'',categoria:'',valor:'',vencimento:ui.finMonth===T.slice(0,7)?T:ui.finMonth+'-05',natureza:(m.tipo||'receber')==='pagar'?'fixa':'variavel',status:'aberto',pagamento:'',obs:'',origem:'manual'};
+  const tp=m.tipoSel||l.tipo;
+  if(m.pre&&m.tipoSel)l=Object.assign({},l,m.pre,{tipo:tp,categoria:CATS[tp][0],natureza:tp==='pagar'?'fixa':'variavel'});
+  return dlg(m.id?'Editar conta':'Nova conta',m.id&&l.origem==='automatico'?'Lançada automaticamente por reserva ou orçamento fechado':'',`<form class="form-grid" data-form="conta" id="cf">
+  <fieldset class="span2"><legend>Tipo</legend><div class="seg"><input type="radio" name="tipo" id="cf-t1" value="receber" data-c="conta-tipo"${tp==='receber'?' checked':''}><label for="cf-t1">A receber</label><input type="radio" name="tipo" id="cf-t2" value="pagar" data-c="conta-tipo"${tp==='pagar'?' checked':''}><label for="cf-t2">A pagar</label></div></fieldset>
+  <div class="field span2"><label for="cf-d">Descrição</label><input id="cf-d" name="descricao" value="${esc(l.descricao)}" required></div>
+  <div class="field"><label for="cf-c">Categoria</label><select id="cf-c" name="categoria">${CATS[tp].map(c=>`<option${c===l.categoria?' selected':''}>${c}</option>`).join('')}</select></div>
+  <div class="field"><label for="cf-v">Valor (R$)</label><input id="cf-v" name="valor" type="number" min="0.01" step="0.01" value="${l.valor}" required></div>
+  <div class="field"><label for="cf-dt">Vencimento</label><input id="cf-dt" name="vencimento" type="date" value="${l.vencimento}" required></div>
+  <div class="field"><label for="cf-n">Natureza</label><select id="cf-n" name="natureza">${(tp==='receber'?[['variavel','Variável'],['recorrente','Recorrente (todo mês)']]:[['fixa','Fixa (todo mês)'],['variavel','Variável']]).map(([k,x])=>`<option value="${k}"${k===l.natureza?' selected':''}>${x}</option>`).join('')}</select></div>
+  <div class="field"><label for="cf-pg">Forma de pagamento</label><select id="cf-pg" name="pagamento"><option value="">Não definida</option>${pagOpts(l.pagamento)}</select></div>
+  <label class="check" style="align-self:end;min-height:42px"><input type="checkbox" name="pago"${l.status==='pago'?' checked':''}> ${tp==='receber'?'Já foi recebido':'Já foi pago'}</label>
+  <div class="field span2"><label for="cf-o">Observações</label><input id="cf-o" name="obs" value="${esc(l.obs||'')}"></div></form>`,
+  `${m.id?`<div class="left"><button class="btn danger" data-a="conta-del" data-id="${m.id}">Excluir conta</button></div>`:''}${cancelBtn}<button class="btn primary" type="submit" form="cf">${ic('check',16)}Salvar conta</button>`)}
+function mServ(m){const s=m.id?svc(m.id):{nome:'',categoria:'creche',unidade:'diária',valor:'',recorrente:false};
+  return dlg(m.id?'Editar serviço':'Novo serviço','',`<form class="form-grid" data-form="servico" id="sf"><div class="field span2"><label for="sf-n">Nome</label><input id="sf-n" name="nome" value="${esc(s.nome)}" required></div>
+  <div class="field"><label for="sf-c">Categoria</label><select id="sf-c" name="categoria">${Object.keys(CAT).map(k=>`<option value="${k}"${k===s.categoria?' selected':''}>${CAT[k][0]}</option>`).join('')}</select></div>
+  <div class="field"><label for="sf-u">Cobrança</label><select id="sf-u" name="unidade">${Object.keys(UN).map(k=>`<option value="${k}"${k===s.unidade?' selected':''}>${cap(k)}</option>`).join('')}</select></div>
+  <div class="field"><label for="sf-v">Valor (R$)</label><input id="sf-v" name="valor" type="number" min="0" step="0.01" value="${s.valor}" required></div>
+  <label class="check" style="align-self:end;min-height:42px"><input type="checkbox" name="recorrente"${s.recorrente?' checked':''}> Cobrança recorrente mensal</label></form>`,
+  `${m.id?`<div class="left"><button class="btn danger" data-a="svc-del" data-id="${m.id}">Excluir serviço</button></div>`:''}${cancelBtn}<button class="btn primary" type="submit" form="sf">${ic('check',16)}Salvar serviço</button>`)}
+function mUser(m){const u=m.id?byId(S.usuarios,m.id):{nome:'',email:'',perfil:'recepcao',ativo:true};
+  return dlg(m.id?'Editar usuário':'Novo usuário','',`<form class="form-grid" data-form="user" id="uf"><div class="field span2"><label for="uf-n">Nome</label><input id="uf-n" name="nome" value="${esc(u.nome)}" required></div>
+  <div class="field span2"><label for="uf-e">E-mail de acesso</label><input id="uf-e" name="email" type="email" value="${esc(u.email)}" required></div>
+  <fieldset class="span2"><legend>Perfil</legend>${Object.keys(ROLE).map(r=>`<label class="check" style="align-items:flex-start;font-weight:500"><input type="radio" name="perfil" value="${r}"${u.perfil===r?' checked':''} style="width:20px;height:20px;min-height:0;margin-top:2px;accent-color:var(--accent)"><span><b>${ROLE[r]}</b><br><span class="muted small">${ROLE_DESC[r]}</span></span></label>`).join('')}</fieldset>
+  <label class="check span2"><input type="checkbox" name="ativo"${u.ativo?' checked':''}> Acesso ativo</label></form>`,
+  `${cancelBtn}<button class="btn primary" type="submit" form="uf">${ic('check',16)}Salvar usuário</button>`)}
+function mCopy(m){return dlg('Copie a mensagem','O navegador não deixou copiar sozinho. Selecione o texto e copie.',`<label for="copy-ta" class="sr">Mensagem</label><textarea id="copy-ta" readonly style="min-height:180px">${esc(m.text)}</textarea>`,`<button class="btn primary" data-a="close">Pronto</button>`,'sm')}
+const MODALS={res:mRes,resd:mResD,ckwarn:mCkWarn,tutor:mTutor,tutorv:mTutorV,pet:mPet,petv:mPetV,vac:mVac,lead:mLead,orc:mOrc,conta:mConta,svc:mServ,user:mUser,copy:mCopy,confirm:mConfirm};
+function renderModals(fresh){
+  const scr=[...$modal.querySelectorAll('.dlg')].map(d=>d.scrollTop),fid=document.activeElement&&$modal.contains(document.activeElement)?document.activeElement.id:null;
+  const snap=[...$modal.querySelectorAll('.ov')].map(ov=>[...ov.querySelectorAll('form [id]')].map(el=>[el.id,el.type==='checkbox'||el.type==='radio'?el.checked:el.value,el.type]));
+  $modal.innerHTML=ui.stack.map((m,i)=>`<div class="ov" data-ov="${i}" style="z-index:${60+i}"${i<ui.stack.length-1?' aria-hidden="true"':''}>${MODALS[m.type](m)}</div>`).join('');
+  const ovs=$modal.querySelectorAll('.ov');ovs.forEach((ov,i)=>{if(!snap[i]||(i===ovs.length-1&&!ui.keepTop&&!fresh))return;if(i===ovs.length-1&&fresh)return;snap[i].forEach(([id,v,t])=>{const el=ov.querySelector('#'+CSS.escape(id));if(!el||el.type==='file')return;if(t==='checkbox'||t==='radio')el.checked=v;else el.value=v})});
+  const ds=$modal.querySelectorAll('.dlg');ds.forEach((d,i)=>{if(!fresh||i<ds.length-1)d.scrollTop=scr[i]||0});
+  if(!ui.stack.length)return;
+  const last=ds[ds.length-1];
+  if(fresh){const ta=last.querySelector('#copy-ta');if(ta){ta.focus();ta.select();return}const f=last.querySelector('form input:not([type=radio]):not([type=checkbox]):not([type=hidden]):not([disabled]),form select,form textarea');if(f)f.focus();else{last.setAttribute('tabindex','-1');last.focus()}}
+  else if(fid){const el=document.getElementById(fid);if(el)el.focus()}
+}
+
+/* ================= render ================= */
+const VIEWS={painel:vPainel,agenda:vAgenda,entradas:vEntradas,lembretes:vLembretes,tutores:vTutores,pets:vPets,vacinas:vVacinas,servicos:vServ,leads:vLeads,orcamentos:vOrcs,whatsapp:vWhats,financeiro:vFin,receber:()=>vContas('receber'),pagar:()=>vContas('pagar'),usuarios:vUsuarios,integracoes:vIntegr,configuracoes:vCfg};
+function render(){
+  if(!can(ui.view))ui.view='painel';
+  const same=ui.last===ui.view,st=$main.scrollTop,wy=window.scrollY;
+  const all=lembretes();ui.lem={};all.forEach(l=>ui.lem[l.k]=l);
+  $side.innerHTML=sideHTML();$side.classList.toggle('open',ui.menu);
+  $wrap.innerHTML=demo()+VIEWS[ui.view]();
+  if(same){$main.scrollTop=st;window.scrollTo(0,wy)}else{$main.scrollTop=0;window.scrollTo(0,0)}
+  ui.last=ui.view;
+  const qr=document.getElementById('qr');if(qr)drawQR(qr);
+  const ms=document.getElementById('msgs');if(ms)ms.scrollTop=ms.scrollHeight;
+  if(ui.focusWa){ui.focusWa=false;const t=document.getElementById('wa-text');if(t){t.focus();t.setSelectionRange(t.value.length,t.value.length)}}
+  renderModals();
+}
+function rerenderKeep(){setTimeout(()=>{const id=document.activeElement&&document.activeElement.id;render();if(id){const el=document.getElementById(id);if(el)el.focus()}},0)}
+
+/* ================= ações ================= */
+function openResNew(petId){const d={petId:petId||'',tipo:'creche',servicoId:'',inicio:T,fim:addDays(T,1),hora:'08:00',desconto:0,pagamento:'Pix',status:'confirmada',obs:''};d.servicoId=defaultSvc(d);openModal({type:'res',d})}
+function lancFromRes(r){const p=pet(r.petId)||{},n=nights(r);const l={id:uid('l'),tipo:'receber',descricao:r.tipo==='hospedagem'?`Hospedagem ${plural(n,'diária','diárias')} · ${p.nome}`:`${svcName(r)} · ${p.nome}`,categoria:r.tipo==='hospedagem'?'Hospedagem':'Creche',valor:r.valor,vencimento:r.inicio,natureza:'variavel',status:'aberto',origem:'automatico',ref:r.id,pagamento:r.pagamento,obs:''};S.lancamentos.push(l);r.lancId=l.id;return l}
+function syncLanc(r){const l=r.lancId&&lanc(r.lancId);
+  if(r.status==='a confirmar'||r.status==='cancelada'||r.valor<=0||r.pacote){if(l&&l.status==='aberto'){S.lancamentos=S.lancamentos.filter(x=>x.id!==l.id);r.lancId=null;return'removido'}return''}
+  if(!l){lancFromRes(r);return'criado'}
+  if(l.status==='aberto'&&l.ref===r.id){const p=pet(r.petId)||{},n=nights(r);Object.assign(l,{valor:r.valor,vencimento:r.inicio,pagamento:r.pagamento,descricao:r.tipo==='hospedagem'?`Hospedagem ${plural(n,'diária','diárias')} · ${p.nome}`:`${svcName(r)} · ${p.nome}`});return'atualizado'}
+  return''}
+function doCheckin(r){const p=pet(r.petId)||{};if(r.status==='a confirmar'){r.status='confirmada';syncLanc(r)}r.checkin=Date.now();r.status='em andamento';save();closeAll();render();toast(`Check-in de ${p.nome} feito às ${hm(r.checkin)}.`)}
+function delPetFull(p){S.vacinas=S.vacinas.filter(v=>v.petId!==p.id);S.reservas=S.reservas.filter(r=>!(r.petId===p.id&&(r.status==='a confirmar'||r.status==='confirmada')));S.pets=S.pets.filter(x=>x.id!==p.id)}
+const A={
+  nav:(b,e)=>{e.preventDefault();closeAll();go(b.dataset.v)},
+  grp:b=>{const g=b.dataset.g;ui.closed[g]=b.getAttribute('aria-expanded')==='true';try{localStorage.setItem(KEY+'-menu',JSON.stringify(ui.closed))}catch(e){}$side.innerHTML=sideHTML();const nb=$side.querySelector(`.grp-h[data-g="${g}"]`);if(nb)nb.focus()},
+  menu:()=>{ui.menu=!ui.menu;$side.innerHTML=sideHTML();$side.classList.toggle('open',ui.menu);const m=$side.querySelector('.menu-btn');if(m)m.focus()},
+  close:()=>closeTop(),
+  'confirm-ok':()=>{const m=top();ui.stack.pop();m.fn();save();render()},
+  role:b=>{S.cfg.verComo=b.dataset.v;save();render();toast(`Agora você está vendo o sistema como ${ROLE[b.dataset.v]}.`)},
+  /* reservas */
+  'res-new':b=>openResNew(b.dataset.pet),
+  resd:b=>openModal({type:'resd',id:b.dataset.id}),
+  'res-edit':b=>{const r=res(b.dataset.id);const m={type:'res',id:r.id,d:{petId:r.petId,tipo:r.tipo,servicoId:r.servicoId,inicio:r.inicio,fim:r.fim,hora:r.hora,desconto:r.desconto||0,pagamento:r.pagamento,status:r.status,obs:r.obs||''}};if(top()&&top().type==='resd'&&top().id===r.id)replaceTop(m);else openModal(m)},
+  checkin:b=>{const r=res(b.dataset.id);if(!r)return;if(petVac(r.petId).c==='bad'&&!b.dataset.force){openModal({type:'ckwarn',id:r.id});return}doCheckin(r)},
+  checkout:b=>{const r=res(b.dataset.id);if(!r)return;const p=pet(r.petId)||{};r.checkout=Date.now();r.status='concluida';save();closeAll();render();toast(`Check-out de ${p.nome} feito às ${hm(r.checkout)}.`)},
+  'res-confirm':b=>{const r=res(b.dataset.id);r.status='confirmada';const s=syncLanc(r);save();closeAll();render();toast(`Reserva confirmada${s==='criado'?'. Valor lançado em contas a receber':''}${S.cfg.gcal?' e enviada ao Google Agenda':''}.`)},
+  'res-msg':b=>{const r=res(b.dataset.id),p=pet(r.petId)||{},tu=tutor(p.tutorId)||{};waOpenFor(tu.whats,tu.nome,fill(S.cfg.modelos.confirmacao,resCtx(r)),{lem:'conf-'+r.id})},
+  'res-cancel':b=>{const r=res(b.dataset.id),p=pet(r.petId)||{},l=r.lancId&&lanc(r.lancId);confirmDlg({title:'Cancelar reserva?',text:`A reserva de ${esc(p.nome)} (${periodo(r)}) será cancelada.${l&&l.status==='aberto'?' O valor em aberto sai de contas a receber.':''}${l&&l.status==='pago'?' O valor já foi recebido: ajuste em contas a receber se houver devolução.':''}`,ok:'Cancelar reserva',
+    fn:()=>{r.status='cancelada';syncLanc(r);ui.stack=ui.stack.filter(m=>!(m.id===r.id));toast('Reserva cancelada.')}})},
+  'lem-copy':b=>{const l=ui.lem[b.dataset.k];if(l)copy(l.msg)},
+  'lem-wa':b=>{const l=ui.lem[b.dataset.k];if(!l)return;const tu=tutor(l.tutorId)||{};waOpenFor(tu.whats,tu.nome,l.msg,{lem:l.k})},
+  'lem-ok':b=>{S.enviados.push(b.dataset.k);save();render();toast('Lembrete marcado como enviado.')},
+  'lem-f':b=>{ui.lemTipo=b.dataset.v;render()},
+  wk:b=>{const d=+b.dataset.d;ui.week=d?addDays(ui.week||weekStart(T),d):weekStart(T);render()},
+  'es-d':b=>{const d=+b.dataset.d;ui.esDate=d?addDays(ui.esDate,d):T;render()},
+  'ag-f':b=>{ui[b.dataset.f]=b.dataset.v;render()},
+  /* tutores */
+  'tutor-new':()=>openModal({type:'tutor'}),
+  'tutor-v':b=>{if(!tutor(b.dataset.id))return;openModal({type:'tutorv',id:b.dataset.id})},
+  'tutor-edit':b=>openModal({type:'tutor',id:b.dataset.id}),
+  'tutor-del':b=>{const t=tutor(b.dataset.id),ps=S.pets.filter(p=>p.tutorId===t.id);if(ps.length){toast(`${t.nome} tem ${plural(ps.length,'pet cadastrado','pets cadastrados')}. Exclua ou transfira os pets antes.`);return}
+    confirmDlg({title:'Excluir tutor?',text:`O cadastro de ${esc(t.nome)} será excluído.`,ok:'Excluir tutor',fn:()=>{S.tutores=S.tutores.filter(x=>x.id!==t.id);ui.stack=ui.stack.filter(m=>m.id!==t.id);toast('Tutor excluído.')}})},
+  'wa-tutor':b=>{const t=tutor(b.dataset.id);if(t)waOpenFor(t.whats,t.nome,'')},
+  /* pets */
+  'pet-new':b=>openModal({type:'pet',tutorId:b.dataset.tutor||''}),
+  'pet-v':b=>{if(!pet(b.dataset.id))return;const t=top();if(t&&t.type==='petv'&&t.id===b.dataset.id)return;openModal({type:'petv',id:b.dataset.id})},
+  'pet-edit':b=>openModal({type:'pet',id:b.dataset.id}),
+  'pet-del':b=>{const p=pet(b.dataset.id);const fut=S.reservas.filter(r=>r.petId===p.id&&r.status==='em andamento');if(fut.length){toast(`${p.nome} está na casa agora. Faça o check-out antes de excluir.`);return}
+    confirmDlg({title:'Excluir pet?',text:`A ficha de ${esc(p.nome)}, as vacinas e as reservas futuras serão excluídas. O histórico financeiro continua.`,ok:'Excluir pet',fn:()=>{delPetFull(p);ui.stack=ui.stack.filter(m=>m.id!==p.id);toast(`${p.nome} excluído.`)}})},
+  'pet-f':b=>{ui[b.dataset.f]=b.dataset.v;render()},
+  /* vacinas */
+  'vac-new':b=>openModal({type:'vac',pet:b.dataset.pet||''}),
+  'vac-edit':b=>openModal({type:'vac',id:b.dataset.id}),
+  'vac-dose':b=>{const v=byId(S.vacinas,b.dataset.id);v.aplicada=T;v.proxima=addDays(T,365);save();render();toast(`${v.nome} registrada hoje. Próxima dose em ${fmtDY(v.proxima)}.`)},
+  'vac-del':b=>{const v=byId(S.vacinas,b.dataset.id),p=pet(v.petId)||{};confirmDlg({title:'Excluir vacina?',text:`${esc(v.nome)} sai do cartão de ${esc(p.nome)}.`,ok:'Excluir vacina',fn:()=>{S.vacinas=S.vacinas.filter(x=>x.id!==v.id);toast('Vacina excluída.')}})},
+  'vac-wa':b=>{const v=byId(S.vacinas,b.dataset.id),p=pet(v.petId),tu=tutor(p.tutorId)||{},d=diffDays(T,v.proxima);waOpenFor(tu.whats,tu.nome,fill(S.cfg.modelos.vacina,{tutor:first(tu.nome),empresa:S.cfg.empresa,vacina:v.nome,pet:p.nome,situacao:d<0?'venceu em':'vence em',data:fmtDY(v.proxima)}),{lem:`vac-${v.id}-${v.proxima}`})},
+  'vac-f':b=>{ui.vacSit=b.dataset.v;render()},
+  'share-vac':b=>{const p=pet(b.dataset.id),tu=tutor(p.tutorId)||{};const vs=S.vacinas.filter(v=>v.petId===p.id).sort((a,c)=>a.proxima.localeCompare(c.proxima));
+    copy(`Cartão de vacinação de ${p.nome} (${p.raca})\nTutor(a): ${tu.nome}\n\n${vs.map(v=>`${v.nome}: aplicada em ${fmtDY(v.aplicada)}, próxima dose em ${fmtDY(v.proxima)} (${vacSt(v).t.toLowerCase()})`).join('\n')}\n\n${S.cfg.empresa}`,'Cartão de vacinação copiado.')},
+  /* serviços */
+  'svc-new':()=>openModal({type:'svc'}),
+  'svc-edit':b=>openModal({type:'svc',id:b.dataset.id}),
+  'svc-del':b=>{const s=svc(b.dataset.id);confirmDlg({title:'Excluir serviço?',text:`${esc(s.nome)} deixa de aparecer em orçamentos e reservas novos. O que já foi lançado mantém o valor.`,ok:'Excluir serviço',fn:()=>{S.servicos=S.servicos.filter(x=>x.id!==s.id);ui.stack=ui.stack.filter(m=>m.id!==s.id);toast('Serviço excluído.')}})},
+  /* leads */
+  'lead-new':()=>openModal({type:'lead'}),
+  'lead-edit':b=>openModal({type:'lead',id:b.dataset.id}),
+  'lead-del':b=>{const l=lead(b.dataset.id);confirmDlg({title:'Excluir lead?',text:`O lead de ${esc(l.nome)} será excluído.${l.etapa==='fechado'?' A conta a receber e a reserva continuam.':''}`,ok:'Excluir lead',fn:()=>{S.leads=S.leads.filter(x=>x.id!==l.id);ui.stack=ui.stack.filter(m=>m.id!==l.id);toast('Lead excluído.')}})},
+  'leads-view':b=>{ui.leadsView=b.dataset.v;render()},
+  orc:b=>{if(!lead(b.dataset.id))return;openModal({type:'orc',id:b.dataset.id})},
+  'orc-f':b=>{ui.orcEt=b.dataset.v;render()},
+  'li-add':()=>{const l=lead(top().id);const s=S.servicos[0];if(!s)return;l.itens.push({s:s.id,q:1});syncHospQty(l);save();render()},
+  'li-del':b=>{const l=lead(top().id);l.itens.splice(+b.dataset.i,1);save();render()},
+  'orc-copy':b=>{const l=lead(b.dataset.id);if(!leadCalc(l).its.length){toast('Adicione um serviço ao orçamento primeiro.');return}copy(orcText(l),'Orçamento copiado.')},
+  'orc-wa':b=>{const l=lead(b.dataset.id);if(!leadCalc(l).its.length){toast('Adicione um serviço ao orçamento primeiro.');return}waOpenFor(l.whats,l.nome,orcText(l),{lead:l.id})},
+  'lead-close':b=>{const l=lead(b.dataset.id),c=leadCalc(l);if(!c.its.length){toast('Adicione pelo menos um serviço ao orçamento antes de fechar.');return}
+    confirmDlg({title:'Fechar negócio?',text:`${brl(c.total)} vai para contas a receber${c.its.some(i=>i.svc.categoria==='hospedagem')||l.inicio?' e a reserva entra na agenda':''}. ${esc(l.nome)} vira cliente cadastrado.`,ok:'Fechar negócio',danger:false,fn:()=>{closeLead(l)}})},
+  'lead-lose':()=>{top().lose=true;renderModals()},
+  'lose-cancel':()=>{top().lose=false;renderModals()},
+  'lose-ok':b=>{const l=lead(b.dataset.id),m=document.getElementById('lp-mot');l.etapa='perdido';l.motivo=m?m.value:'';top().lose=false;save();render();toast('Lead movido para Perdido.')},
+  'lead-reopen':b=>{const l=lead(b.dataset.id);l.etapa='novo';l.motivo='';save();render();toast('Lead reaberto em Novo.')},
+  /* whatsapp */
+  'wa-open':b=>{ui.conv=b.dataset.id;const c=byId(S.conversas,ui.conv);if(c)c.naoLidas=0;ui.draft='';ui.draftLem=null;ui.draftLead=null;save();render()},
+  'wa-back':()=>{ui.conv=null;render()},
+  'wa-send':()=>{const t=document.getElementById('wa-text'),txt=(t?t.value:'').trim();if(!txt){toast('Escreva uma mensagem antes de enviar.');return}const c=byId(S.conversas,ui.conv);c.msgs.push({de:'e',t:txt,ts:Date.now()});
+    let extra='';if(ui.draftLem){S.enviados.push(ui.draftLem);extra=' Lembrete marcado como enviado.'}if(ui.draftLead){const l=lead(ui.draftLead);if(l&&l.etapa==='novo'){l.etapa='orcamento';extra=' Lead movido para Orçamento enviado.'}}
+    ui.draft='';ui.draftLem=null;ui.draftLead=null;save();render();toast('Mensagem registrada na conversa.'+extra)},
+  'wa-newlead':b=>{const c=byId(S.conversas,b.dataset.id),last=c.msgs.filter(m=>m.de==='c').pop();openModal({type:'lead',pre:{nome:c.nome,whats:c.whats,interesse:last?last.t.slice(0,90):''}})},
+  'wa-connect':()=>{S.cfg.waConectado=true;save();render();toast('WhatsApp conectado. As conversas aparecem aqui.')},
+  'wa-disconnect':()=>confirmDlg({title:'Desconectar o WhatsApp?',text:'As conversas param de aparecer no sistema até você ler o QR Code de novo.',ok:'Desconectar',fn:()=>{S.cfg.waConectado=false;ui.conv=null;toast('WhatsApp desconectado.')}}),
+  /* financeiro */
+  'fin-m':b=>{const d=+b.dataset.d;ui.finMonth=d?shiftMonth(ui.finMonth,d):T.slice(0,7);render()},
+  'fin-f':b=>{ui.fin[b.dataset.tp][b.dataset.f]=b.dataset.v;render()},
+  'fin-pay':b=>{const l=lanc(b.dataset.id);l.status='pago';save();render();toast(`${l.descricao}: ${l.tipo==='receber'?'recebido':'pago'}.`)},
+  'fin-undo':b=>{const l=lanc(b.dataset.id);l.status='aberto';save();render();toast('Voltou para em aberto.')},
+  'conta-new':b=>openModal({type:'conta',tipo:b.dataset.t||'receber'}),
+  'conta-edit':b=>{if(!lanc(b.dataset.id))return;if(!can(lanc(b.dataset.id).tipo)){toast('Seu perfil não tem acesso a essa conta.');return}openModal({type:'conta',id:b.dataset.id})},
+  'conta-del':b=>{const l=lanc(b.dataset.id);confirmDlg({title:'Excluir conta?',text:`${esc(l.descricao)} (${brl(l.valor)}) será excluída.${l.origem==='automatico'?' Ela foi lançada por uma reserva ou orçamento; a reserva continua na agenda.':''}`,ok:'Excluir conta',fn:()=>{S.lancamentos=S.lancamentos.filter(x=>x.id!==l.id);S.reservas.forEach(r=>{if(r.lancId===l.id)r.lancId=null});S.leads.forEach(x=>{if(x.lancId===l.id)x.lancId=null});ui.stack=ui.stack.filter(m=>m.id!==l.id);toast('Conta excluída.')}})},
+  'fin-repeat':b=>{const tp=b.dataset.t,prev=shiftMonth(ui.finMonth,-1);const [y,m]=ui.finMonth.split('-').map(Number),last=new Date(y,m,0).getDate();let n=0;
+    S.lancamentos.filter(l=>l.tipo===tp&&l.vencimento.slice(0,7)===prev&&l.natureza!=='variavel').forEach(l=>{n++;S.lancamentos.push(Object.assign({},l,{id:uid('l'),status:'aberto',origem:'manual',ref:null,vencimento:`${ui.finMonth}-${pad(Math.min(+l.vencimento.slice(8),last))}`}))});save();render();toast(`${plural(n,'conta repetida','contas repetidas')} para ${monthLabel(ui.finMonth).toLowerCase()}.`)},
+  /* sistema */
+  'user-new':()=>openModal({type:'user'}),
+  'user-edit':b=>openModal({type:'user',id:b.dataset.id}),
+  'user-del':b=>{const u=byId(S.usuarios,b.dataset.id);if(u.perfil==='admin'&&S.usuarios.filter(x=>x.perfil==='admin'&&x.ativo).length<=1){toast('É preciso ter pelo menos um administrador ativo.');return}
+    confirmDlg({title:'Excluir usuário?',text:`${esc(u.nome)} perde o acesso ao sistema.`,ok:'Excluir usuário',fn:()=>{S.usuarios=S.usuarios.filter(x=>x.id!==u.id);toast('Usuário excluído.')}})},
+  gcal:()=>{if(S.cfg.gcal)confirmDlg({title:'Desconectar o Google Agenda?',text:'As próximas reservas não vão mais para a agenda do Google.',ok:'Desconectar',fn:()=>{S.cfg.gcal=false;toast('Google Agenda desconectado.')}});else{S.cfg.gcal=true;save();render();toast('Google Agenda conectado.')}},
+  'logo-rm':()=>{S.cfg.logo=null;save();render();toast('Logo removida.')},
+  reset:()=>confirmDlg({title:'Restaurar dados de exemplo?',text:'Todos os cadastros, reservas, leads e contas voltam para o exemplo inicial. O que você mudou será perdido.',ok:'Restaurar',fn:()=>{S=seed();Object.assign(ui,{stack:[],conv:null,draft:'',draftLem:null,draftLead:null,week:null,esDate:T,finMonth:T.slice(0,7)});location.hash='painel';ui.view='painel';toast('Dados de exemplo restaurados.')}})
+};
+const F={
+  reserva:(f,fd,m)=>{const d=readResForm(f,m),c=calcRes(d,m.id);if(c.errs.length){toast(c.errs[0]);return}
+    if(m.id){const r=res(m.id);const was=r.status;Object.assign(r,{petId:d.petId,tipo:d.tipo,servicoId:d.servicoId,inicio:d.inicio,fim:d.tipo==='creche'?d.inicio:d.fim,hora:d.hora||'08:00',valor:c.total,desconto:+d.desconto||0,pagamento:d.pagamento,status:d.status,pacote:d.servicoId==='pacote',obs:d.obs||''});
+      const s=syncLanc(r);save();closeTop();render();toast(`Reserva atualizada${s==='atualizado'?'. Conta a receber ajustada':s==='criado'?'. Valor lançado em contas a receber':s==='removido'?'. Lançamento em aberto removido do financeiro':''}.`);return}
+    const r={id:uid('r'),petId:d.petId,tipo:d.tipo,servicoId:d.servicoId,inicio:d.inicio,fim:d.tipo==='creche'?d.inicio:d.fim,hora:d.hora||'08:00',valor:c.total,desconto:+d.desconto||0,pagamento:d.pagamento,status:d.status,checkin:null,checkout:null,pacote:d.servicoId==='pacote',lancId:null,obs:d.obs||''};
+    S.reservas.push(r);syncLanc(r);save();closeTop();render();
+    toast(r.status==='confirmada'?`Reserva de ${pet(r.petId).nome} criada${r.lancId?', valor em contas a receber':''}${S.cfg.gcal?' e evento no Google Agenda':''}.`:'Reserva criada como a confirmar. O lembrete aparece no painel.')},
+  tutor:(f,fd,m)=>{const o={nome:fd.get('nome').trim(),whats:fd.get('whats').trim(),email:fd.get('email').trim(),obs:fd.get('obs').trim()};
+    let nid=null;if(m.id)Object.assign(tutor(m.id),o);else{const t=Object.assign({id:uid('t')},o);S.tutores.push(t);nid=t.id;const below=ui.stack[ui.stack.length-2];if(below&&below.type==='pet'&&!below.id)below.tutorId=t.id}
+    save();ui.keepTop=true;closeTop();render();ui.keepTop=false;const sel=document.getElementById('pf-t');if(sel&&nid)sel.value=nid;toast(m.id?'Tutor atualizado.':'Tutor cadastrado.')},
+  pet:(f,fd,m)=>{const o={};['tutorId','nome','especie','raca','nascimento','genero','porte','racao','plano','obs'].forEach(k=>o[k]=String(fd.get(k)||'').trim());
+    let id=m.id;if(id)Object.assign(pet(id),o);else{id=uid('p');S.pets.push(Object.assign({id,foto:null,cor:S.pets.length%6},o))}save();
+    if(m.id){closeTop();render();toast(`${o.nome} atualizado.`)}else{replaceTop({type:'petv',id});render();toast(`${o.nome} cadastrado. Adicione as vacinas no cartão.`)}},
+  vacina:(f,fd,m)=>{let n=fd.get('nome');if(n==='Outra')n=String(fd.get('outra')||'').trim();if(!n){toast('Escreva o nome da vacina.');return}const pr=fd.get('proxima'),ap=fd.get('aplicada'),pid=fd.get('petId');if(!pid){toast('Escolha o pet.');return}if(pr<=ap){toast('A próxima dose precisa ser depois da aplicação.');return}
+    if(m.id)Object.assign(byId(S.vacinas,m.id),{nome:n,aplicada:ap,proxima:pr});else S.vacinas.push({id:uid('v'),petId:pid,nome:n,aplicada:ap,proxima:pr});save();closeTop();render();toast(m.id?'Vacina atualizada.':`${n} registrada no cartão.`)},
+  lead:(f,fd,m)=>{const o={nome:fd.get('nome').trim(),whats:fd.get('whats').trim(),petNome:fd.get('petNome').trim(),petRaca:fd.get('petRaca').trim(),interesse:fd.get('interesse').trim()||'A definir',origem:fd.get('origem')};
+    if(fd.has('etapa'))o.etapa=fd.get('etapa');if(fd.has('motivo'))o.motivo=fd.get('motivo').trim();
+    if(m.id){Object.assign(lead(m.id),o);save();closeTop();render();toast('Lead atualizado.');return}
+    const l=Object.assign({id:uid('ld'),etapa:'novo',criado:Date.now(),itens:[],desconto:0,pagamento:'Pix',inicio:'',fim:'',motivo:'',tutorId:null,petId:null,lancId:null,fechadoEm:null},o);
+    const t=S.tutores.find(x=>x.whats===l.whats);if(t)l.tutorId=t.id;S.leads.push(l);const c=S.conversas.find(x=>x.whats===l.whats);if(c&&!c.nome)c.nome=l.nome;save();replaceTop({type:'orc',id:l.id});render();toast(`Lead de ${l.nome} criado. Monte o orçamento.`)},
+  conta:(f,fd,m)=>{const v=parseFloat(fd.get('valor'));if(!(v>0)){toast('Informe um valor maior que zero.');return}
+    const o={tipo:fd.get('tipo'),descricao:fd.get('descricao').trim(),categoria:fd.get('categoria'),valor:Math.round(v*100)/100,vencimento:fd.get('vencimento'),natureza:fd.get('natureza'),status:fd.get('pago')?'pago':'aberto',pagamento:fd.get('pagamento'),obs:fd.get('obs').trim()};
+    if(m.id){Object.assign(lanc(m.id),o);S.reservas.forEach(r=>{if(r.lancId===m.id&&r.valor!==o.valor&&!r.pacote)r.valor=o.valor})}else S.lancamentos.push(Object.assign({id:uid('l'),origem:'manual',ref:null},o));
+    save();closeTop();render();toast(m.id?'Conta atualizada.':'Conta lançada.')},
+  servico:(f,fd,m)=>{const o={nome:fd.get('nome').trim(),categoria:fd.get('categoria'),unidade:fd.get('unidade'),valor:Math.round(parseFloat(fd.get('valor')||0)*100)/100,recorrente:!!fd.get('recorrente')};
+    if(m.id)Object.assign(svc(m.id),o);else S.servicos.push(Object.assign({id:uid('s')},o));save();closeTop();render();toast(`${o.nome} salvo.`)},
+  user:(f,fd,m)=>{const o={nome:fd.get('nome').trim(),email:fd.get('email').trim(),perfil:fd.get('perfil')||'recepcao',ativo:!!fd.get('ativo')};
+    if(m.id){const u=byId(S.usuarios,m.id);if(u.perfil==='admin'&&(o.perfil!=='admin'||!o.ativo)&&S.usuarios.filter(x=>x.perfil==='admin'&&x.ativo&&x.id!==u.id).length===0){toast('É preciso ter pelo menos um administrador ativo.');return}Object.assign(u,o)}else S.usuarios.push(Object.assign({id:uid('u')},o));save();closeTop();render();toast('Usuário salvo.')},
+  cfg:(f,fd)=>{const c=S.cfg;c.empresa=fd.get('empresa').trim();c.vagasCreche=Math.max(1,parseInt(fd.get('vagasCreche'),10)||1);c.baias=Math.max(1,parseInt(fd.get('baias'),10)||1);c.abre=fd.get('abre');c.fecha=fd.get('fecha');c.diasVacina=Math.max(1,parseInt(fd.get('diasVacina'),10)||30);
+    c.modelos.vacina=fd.get('m_vacina');c.modelos.confirmacao=fd.get('m_confirmacao');c.modelos.checkin=fd.get('m_checkin');save();render();toast('Configurações salvas.')}
+};
+function readImg(file,max,cb){const fr=new FileReader();fr.onload=()=>{const img=new Image();img.onload=()=>{const k=Math.min(1,max/Math.max(img.width,img.height)),cv=document.createElement('canvas');cv.width=Math.round(img.width*k);cv.height=Math.round(img.height*k);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);cb(cv.toDataURL('image/jpeg',.84))};img.onerror=()=>toast('Não consegui ler essa imagem. Tente um arquivo JPG ou PNG.');img.src=fr.result};fr.readAsDataURL(file)}
+const CH={
+  role:el=>{S.cfg.verComo=el.value;save();closeAll();render();toast(`Agora você está vendo o sistema como ${ROLE[el.value]}.`)},
+  foto:el=>{const file=el.files&&el.files[0];if(!file)return;readImg(file,360,u=>{const p=pet(el.dataset.id);p.foto=u;save();render();toast(`Foto de ${p.nome} atualizada.`)})},
+  logo:el=>{const file=el.files&&el.files[0];if(!file)return;readImg(file,200,u=>{S.cfg.logo=u;save();render();toast('Logo atualizada.')})},
+  'ag-pac':el=>{ui.agPac=el.checked;render()},
+  'pet-plano':el=>{ui.petPlano=el.value;render()},
+  'fin-cat':el=>{ui.fin[el.dataset.tp].cat=el.value;render()},
+  'lead-desc':el=>{const l=lead(top().id);l.desconto=Math.min(100,Math.max(0,parseFloat(el.value)||0));save();rerenderKeep()},
+  'lead-dt':el=>{const l=lead(top().id);l[el.dataset.f]=el.value;syncHospQty(l);save();rerenderKeep()},
+  'lead-pag':el=>{const l=lead(top().id);l.pagamento=el.value;save()},
+  'li-svc':el=>{const l=lead(top().id);l.itens[+el.dataset.i].s=el.value;syncHospQty(l);save();rerenderKeep()},
+  'li-q':el=>{const l=lead(top().id);l.itens[+el.dataset.i].q=Math.max(1,parseInt(el.value,10)||1);save();rerenderKeep()},
+  'wa-tpl':el=>{const k=el.value;if(!k)return;const c=byId(S.conversas,ui.conv),t=S.tutores.find(x=>x.whats===c.whats),ps=t?S.pets.filter(p=>p.tutorId===t.id):[],p=ps[0];
+    const r=p&&S.reservas.filter(x=>x.petId===p.id&&x.inicio>=T&&x.status!=='cancelada').sort((a,b)=>a.inicio.localeCompare(b.inicio))[0];
+    const v=p&&S.vacinas.filter(x=>x.petId===p.id).sort((a,b)=>a.proxima.localeCompare(b.proxima))[0];
+    const base={tutor:first(convName(c)),pet:p?p.nome:'{pet}',empresa:S.cfg.empresa};
+    let txt;if(k==='ola')txt=`Olá, ${first(convName(c))}! Aqui é da ${S.cfg.empresa}. Como posso ajudar?`;
+    else if(k==='vacina')txt=fill(S.cfg.modelos.vacina,Object.assign({},base,v?{vacina:v.nome,situacao:diffDays(T,v.proxima)<0?'venceu em':'vence em',data:fmtDY(v.proxima)}:{}));
+    else txt=fill(S.cfg.modelos[k],r?resCtx(r):base);
+    const ta=document.getElementById('wa-text');ta.value=txt;ui.draft=txt;el.value='';ta.focus()},
+  'conta-tipo':el=>{const m=top(),f=document.getElementById('cf');if(f){const fd=new FormData(f);m.pre={descricao:fd.get('descricao'),valor:fd.get('valor'),vencimento:fd.get('vencimento'),pagamento:fd.get('pagamento'),obs:fd.get('obs'),status:fd.get('pago')?'pago':'aberto'}}m.tipoSel=el.value;renderModals()}
+};
+const IN={
+  tutQ:el=>{ui.tutQ=el.value;document.getElementById('tut-body').innerHTML=tutRows()},
+  petQ:el=>{ui.petQ=el.value;document.getElementById('pet-body').innerHTML=petRows()},
+  vacQ:el=>{ui.vacQ=el.value;document.getElementById('vac-body').innerHTML=vacRows()},
+  leadQ:el=>{ui.leadQ=el.value;const pos=el.selectionStart;render();const n=document.getElementById('q-lead');if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}},
+  waBusca:el=>{ui.waBusca=el.value;document.getElementById('wa-items').innerHTML=waItems()},
+  finQ:el=>{const tp=el.dataset.tp;ui.fin[tp].q=el.value;const r=contaRows(tp);document.getElementById('fin-body').innerHTML=r.rows;document.getElementById('fin-foot').innerHTML=r.foot},
+  draft:el=>{ui.draft=el.value}
+};
+document.addEventListener('click',e=>{
+  const ov=e.target.closest&&e.target.classList.contains('ov');if(ov){if(+e.target.dataset.ov===ui.stack.length-1)closeTop();return}
+  const b=e.target.closest('[data-a]');if(!b)return;const fn=A[b.dataset.a];if(fn){if(b.tagName==='A')e.preventDefault();fn(b,e)}
+});
+document.addEventListener('change',e=>{const el=e.target;
+  const rf=el.closest('form[data-form="reserva"]');
+  if(rf){const m=top(),d=readResForm(rf,m);
+    if(el.name==='tipo'||el.name==='petId'){d.servicoId=defaultSvc(d);if(d.tipo==='hospedagem'&&(!d.fim||d.fim<=d.inicio))d.fim=addDays(d.inicio,1);renderModals();const again=document.querySelector(`#modal [name="${el.name}"]${el.type==='radio'?`[value="${el.value}"]`:''}`);if(again)again.focus();return}
+    if(el.name==='inicio'&&d.tipo==='hospedagem'&&d.fim<=d.inicio){d.fim=addDays(d.inicio,1);const fe=document.getElementById('rf-fim');if(fe)fe.value=d.fim}
+    document.getElementById('res-sum').innerHTML=resSumHTML(m);return}
+  const k=el.dataset.c;if(k&&CH[k])CH[k](el)});
+document.addEventListener('input',e=>{const el=e.target;const rf=el.closest('form[data-form="reserva"]');if(rf&&el.type!=='radio'&&el.tagName!=='SELECT'){const m=top();readResForm(rf,m);document.getElementById('res-sum').innerHTML=resSumHTML(m);return}const k=el.dataset.i;if(k&&IN[k])IN[k](el)});
+document.addEventListener('submit',e=>{const f=e.target,k=f.dataset.form;if(!k||!F[k])return;e.preventDefault();F[k](f,new FormData(f),top()||{})});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(ui.stack.length)closeTop();else if(ui.menu){ui.menu=false;render()}}});
+window.addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(VIEWS[v]){ui.view=v;ui.menu=false;render()}});
+
+load();
+const h0=location.hash.slice(1);ui.view=VIEWS[h0]?h0:'painel';
+render();
+})();
+</script>
+
+</body>
+</html>
