@@ -511,6 +511,18 @@ legend{padding:0;margin-bottom:8px}
 .replying{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:10px;background:var(--surface-2);border-left:3px solid var(--accent);font-size:13px}
 .replying div{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .typing{align-self:flex-start;font-size:12.5px;color:var(--muted);font-style:italic}
+/* v3.1: itens do orçamento com data na linha, leads arrastáveis, WhatsApp em tela cheia */
+.li-x{display:flex;flex-direction:column;gap:8px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.li-when{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.mini{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);font-weight:600}
+.mini input{min-height:38px;padding:6px 10px;font-size:14px;width:auto;min-width:150px}
+.li-when .small{padding-bottom:10px}
+.lcard[draggable="true"]{cursor:grab}
+.lcard.dragging{opacity:.45}
+.col.drop-on{outline:2px dashed var(--accent);outline-offset:-2px;background:var(--accent-soft,rgba(29,95,209,.08))}
+.wrap.full{max-width:none}
+.wrap.full .wa{height:calc(100dvh - 190px);min-height:520px}
+@media (max-width:820px){.wrap.full .wa{height:auto}}
 </style>
 </head>
 <body>
@@ -629,6 +641,16 @@ const UN={'diária':'/diária','pacote mensal':'/mês','por atendimento':'','por
 const RACOES=['Royal Canin','Premier Pet','Golden (PremieR)','Hill\'s Science Diet','Purina Pro Plan','Purina Dog Chow','Purina Cat Chow','N&D (Farmina)','Pedigree','Whiskas','GranPlus','Guabi Natural','Biofresh','Quatree','Special Dog','Magnus','Fórmula Natural','Origens','Equilíbrio','Cibau','Naturalis','Comida natural ou caseira'];
 const VACS=['V8 (polivalente)','V10 (polivalente)','Antirrábica','Gripe canina','Giárdia','Leishmaniose','V3 felina','V4 felina','V5 felina'];
 const PAGS=['Pix','Cartão de crédito','Cartão de débito','Dinheiro','Transferência'];
+const MOTIVOS=['Achou o preço alto','Sem vaga na data','Escolheu outro lugar','Distância ou localização','Desistiu do serviço','Parou de responder','Vacinas do pet em atraso','Pet não se adaptou','Outro motivo'];
+const isCred=p=>p==='Cartão de crédito';
+function parcTxt(pag,parc,total){const n=+parc||1;if(!isCred(pag))return pag||'';return n>1?`${pag} em ${n}x de ${brl(Math.round(total/n*100)/100)}`:`${pag} à vista`}
+function parcOpts(total){return Array.from({length:12},(_,i)=>[String(i+1),i?`${i+1}x de ${brl(Math.round(total/(i+1)*100)/100)}`:`À vista ${brl(total)}`])}
+function motivoTxt(d){return d.motivo==='Outro motivo'?(String(d.motivoOutro||'').trim()||'Outro motivo'):d.motivo}
+/* quando cada item do orçamento acontece: periodo (entrada e saída), data (dia e hora), inicio (começo do pacote) ou nenhum */
+function itemModo(i){if(i.tipo!=='svc')return'';const s=svc(i.id);if(!s||s.cat==='extra')return'';if(s.recorrente)return'inicio';if(s.cat==='hospedagem')return'periodo';return'data'}
+function itemQ(i){if(itemModo(i)==='periodo'&&i.data&&i.fim&&i.fim>i.data)return diffDays(i.data,i.fim);return +i.q||0}
+function migOrc(o){(o.itens||[]).forEach(i=>{if('data' in i)return;const md=itemModo(i);i.data=md?(o.inicio||''):'';i.fim=md==='periodo'?(o.fim||''):'';i.hora=md==='data'?(o.hora||''):''});if(o.parcelas==null)o.parcelas='1';return o}
+function orcFirst(o){const ds=(o.itens||[]).map(i=>i.data).filter(Boolean).sort();return ds[0]||''}
 const CATS_FIN={receber:['Creche','Hospedagem','Pacotes','Banho e tosa','Saúde','Adestramento','Transporte','Passeio','Produtos','Outros'],pagar:['Aluguel','Folha','Ração e insumos','Produtos para revenda','Contas de consumo','Serviços','Impostos','Manutenção','Outros']};
 const NAT={fixa:['Fixa','vio'],variavel:['Variável',''],recorrente:['Recorrente','acc']};
 const ORIGENS=['WhatsApp','Instagram','Indicação','Google','Passou na porta','Orçamento','Outro'];
@@ -756,7 +778,7 @@ function seed(){
   A({id:'aF1',petId:'p7',cat:'creche',servicoId:'s1',inicio:T,hora:'08:30',valor:80,status:'em andamento',checkin:tsAt(T,8,31),lancId:'lF1'});
   A({id:'aN1',petId:'p8',cat:'creche',servicoId:'s2',inicio:T,hora:'13:00',valor:55,lancId:'lN1'});
   A({id:'aT1',petId:'p1',cat:'hospedagem',servicoId:'s4',inicio:addDays(T,-1),fim:addDays(T,2),hora:'09:00',valor:390,status:'em andamento',checkin:tsAt(addDays(T,-1),9,10),lancId:'lT1',ident:true,detalhes:{racao_propria:true,itens:'Caminha azul e bolinha'}});
-  A({id:'aL1',petId:'p4',cat:'hospedagem',servicoId:'s4',inicio:addDays(T,-2),fim:T,hora:'10:00',valor:290,status:'em andamento',checkin:tsAt(addDays(T,-2),10,5),lancId:'lL1',ident:true,extras:[{tipo:'svc',id:'s5',q:2}]});
+  A({orcId:'o3',parcelas:'2',id:'aL1',petId:'p4',cat:'hospedagem',servicoId:'s4',inicio:addDays(T,-2),fim:T,hora:'10:00',valor:290,status:'em andamento',checkin:tsAt(addDays(T,-2),10,5),lancId:'lL1',ident:true,extras:[{tipo:'svc',id:'s5',q:2}]});
   A({id:'aB1',petId:'p5',cat:'estetica',servicoId:'s7',inicio:T,hora:'10:00',dur:60,valor:60,status:'concluido',checkin:tsAt(T,9,58),checkout:tsAt(T,11,5),lancId:'lB1',detalhes:{pelagem:'Longa',tosa:'Higiênica',perfume:'Não',leva_traz:false}});
   A({id:'aP1',petId:'p6',cat:'estetica',servicoId:'s10',inicio:T,hora:'14:00',dur:90,valor:115,lancId:'lP4',detalhes:{pelagem:'Dupla',tosa:'Higiênica',perfume:'Sim',leva_traz:true},extras:[{tipo:'svc',id:'s17',q:1}]});
   A({id:'aT2',petId:'p1',cat:'saude',servicoId:'s13',inicio:addDays(T,1),hora:'15:00',dur:60,valor:250,lancId:'lT2',detalhes:{local:'A domicílio',endereco:'Rua Exemplo, 100, apto 201',motivo:'Coceira nas orelhas'}});
@@ -775,7 +797,7 @@ function seed(){
   L({id:'lP2',tipo:'receber',descricao:'Pacote creche 20 diárias · Paçoca',categoria:'Pacotes',valor:1250,vencimento:dm(5),natureza:'recorrente',status:pg(dm(5)),origem:'automatico',pagamento:'Cartão de crédito',tutorId:'t2'});
   L({id:'lP3',tipo:'receber',descricao:'Pacote creche 12 diárias · Pipoca',categoria:'Pacotes',valor:820,vencimento:addDays(T,3),natureza:'recorrente',origem:'automatico',pagamento:'Pix',tutorId:'t5'});
   L({id:'lT1',tipo:'receber',descricao:'Hospedagem 3 diárias · Thor',categoria:'Hospedagem',valor:390,vencimento:addDays(T,-1),status:'pago',origem:'automatico',ref:'aT1',pagamento:'Pix',tutorId:'t1'});
-  L({id:'lL1',tipo:'receber',descricao:'Hospedagem 2 diárias + medicação · Luna',categoria:'Hospedagem',valor:290,vencimento:T,origem:'automatico',ref:'aL1',pagamento:'Cartão de crédito',tutorId:'t3'});
+  L({id:'lL1',tipo:'receber',descricao:'Hospedagem 2 diárias + medicação · Luna',categoria:'Hospedagem',valor:290,vencimento:T,origem:'automatico',ref:'aL1',pagamento:'Cartão de crédito',parcelas:'2',tutorId:'t3'});
   L({id:'lF1',tipo:'receber',descricao:'Creche diária · Fred',categoria:'Creche',valor:80,vencimento:T,status:'pago',origem:'automatico',ref:'aF1',pagamento:'Dinheiro',tutorId:'t6'});
   L({id:'lN1',tipo:'receber',descricao:'Creche meio período · Nina',categoria:'Creche',valor:55,vencimento:T,origem:'automatico',ref:'aN1',pagamento:'Pix',tutorId:'t6'});
   L({id:'lN2',tipo:'receber',descricao:'Hospedagem 3 diárias · Nina',categoria:'Hospedagem',valor:390,vencimento:addDays(T,1),origem:'automatico',ref:'aN2',pagamento:'Pix',tutorId:'t6'});
@@ -798,7 +820,7 @@ function seed(){
   const O=o=>s.orcs.push(Object.assign({desconto:0,pagamento:'Pix',inicio:'',fim:'',hora:'',validade:addDays(T,7),obs:'',status:'enviado',tutorId:null,petId:null,motivo:''},o));
   O({id:'o1',num:101,leadId:'l4',cliente:{nome:'Diego Souza',whats:'(21) 90000-0104',email:''},pet:{nome:'Bento',especie:'Cão',raca:'Lhasa Apso',porte:'Pequeno'},tutorId:'t4',petId:'p5',itens:[{tipo:'svc',id:'s4',q:5},{tipo:'svc',id:'s5',q:5}],inicio:addDays(T,20),fim:addDays(T,25),hora:'09:00',desconto:10,criado:now-2*D});
   O({id:'o2',num:102,leadId:'l5',cliente:{nome:'Marina Lopes',whats:'(21) 90000-0205',email:''},pet:{nome:'Toby',especie:'Cão',raca:'Yorkshire',porte:'Pequeno'},itens:[{tipo:'svc',id:'s3',q:1},{tipo:'prod',id:'pr3',q:2}],pagamento:'Cartão de crédito',criado:now-3*D});
-  O({id:'o3',num:100,leadId:'l6',cliente:{nome:'Carla Mendes',whats:'(21) 90000-0103',email:'carla.exemplo@email.com'},pet:{nome:'Luna',especie:'Cão',raca:'Border Collie',porte:'Médio'},tutorId:'t3',petId:'p4',itens:[{tipo:'svc',id:'s4',q:2},{tipo:'svc',id:'s5',q:2}],inicio:addDays(T,-2),fim:T,hora:'10:00',pagamento:'Cartão de crédito',status:'aprovado',criado:now-5*D});
+  O({id:'o3',num:100,leadId:'l6',cliente:{nome:'Carla Mendes',whats:'(21) 90000-0103',email:'carla.exemplo@email.com'},pet:{nome:'Luna',especie:'Cão',raca:'Border Collie',porte:'Médio'},tutorId:'t3',petId:'p4',itens:[{tipo:'svc',id:'s4',q:2},{tipo:'svc',id:'s5',q:2}],inicio:addDays(T,-2),fim:T,hora:'10:00',pagamento:'Cartão de crédito',parcelas:'2',status:'aprovado',criado:now-5*D,fechado:now-4*D});
   O({id:'o4',num:99,leadId:'l7',cliente:{nome:'Marcos Lima',whats:'(21) 90000-0207',email:''},pet:{nome:'Rex',especie:'Cão',raca:'Pastor Alemão',porte:'Grande'},itens:[{tipo:'svc',id:'s1',q:4}],status:'recusado',motivo:'Achou o preço alto',criado:now-6*D});
   s.seq=1000;
   const C=(id,nome,whats,unread,msgs)=>s.conversas.push({id,nome,whats,naoLidas:unread,msgs:msgs.map((x,i)=>Object.assign({id:id+'m'+i,reply:null,reacao:'',status:'lido'},x))});
@@ -816,14 +838,14 @@ function shiftData(delta){
   S.ags.forEach(r=>{r.inicio=f(r.inicio);r.fim=f(r.fim);r.checkin=g(r.checkin);r.checkout=g(r.checkout)});
   S.lancamentos.forEach(l=>l.vencimento=f(l.vencimento));
   S.leads.forEach(l=>{l.criado=g(l.criado)});
-  S.orcs.forEach(o=>{o.inicio=f(o.inicio);o.fim=f(o.fim);o.validade=f(o.validade);o.criado=g(o.criado)});
+  S.orcs.forEach(o=>{o.inicio=f(o.inicio);o.fim=f(o.fim);o.validade=f(o.validade);o.criado=g(o.criado);o.fechado=g(o.fechado);(o.itens||[]).forEach(i=>{i.data=f(i.data);i.fim=f(i.fim)})});
   S.conversas.forEach(c=>c.msgs.forEach(m=>m.ts=g(m.ts)));
   S.enviados=[];S.seedDate=T;
 }
 let warnedQuota=false;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){if(!warnedQuota){warnedQuota=true;toast('O navegador não deixou guardar as alterações. Elas valem até você fechar a página.')}}}
 function load(){let d=null;try{d=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){d=null}
-  if(d&&d.v===3&&d.cfg){S=d;const delta=diffDays(S.seedDate,T);if(delta){shiftData(delta);save()}}else S=seed()}
+  if(d&&d.v===3&&d.cfg){S=d;const delta=diffDays(S.seedDate,T);if(delta){shiftData(delta);save()}}else S=seed();S.orcs.forEach(migOrc)}
 
 /* ================= consultas ================= */
 const byId=(a,id)=>a.find(x=>x.id===id);
@@ -851,7 +873,7 @@ function svcName(a){if(a.servicoId==='pacote'){const p=pet(a.petId);const s=p&&s
 const nights=a=>a.cat==='hospedagem'?Math.max(0,diffDays(a.inicio,a.fim)):1;
 function periodo(a){if(a.cat==='hospedagem')return`${fmtD(a.inicio)} a ${fmtD(a.fim)} · ${plural(nights(a),'diária','diárias')}`;return`${wd(a.inicio)} ${fmtD(a.inicio)} às ${a.hora}`}
 function agCalc(a){const s=svc(a.servicoId),n=a.cat==='hospedagem'?Math.max(0,diffDays(a.inicio||T,a.fim||T)):1,base=a.servicoId==='pacote'?0:(s?s.valor:0)*n,ex=(a.extras||[]).reduce((t,e)=>t+itemVal(e)*(+e.q||0),0),bruto=base+ex,desc=Math.round(bruto*(+a.desconto||0))/100;return{s,n,base,ex,bruto,desc,total:Math.max(0,Math.round((bruto-desc)*100)/100)}}
-function orcCalc(o){const its=(o.itens||[]).map(i=>({...i,nome:itemNome(i),unit:itemVal(i),sub:itemVal(i)*(+i.q||0)}));const bruto=its.reduce((a,b)=>a+b.sub,0),desc=Math.round(bruto*(+o.desconto||0))/100;return{its,bruto,desc,total:Math.max(0,Math.round((bruto-desc)*100)/100)}}
+function orcCalc(o){const its=(o.itens||[]).map(i=>{const q=itemQ(i);return{...i,q,nome:itemNome(i),unit:itemVal(i),sub:itemVal(i)*q}});const bruto=its.reduce((a,b)=>a+b.sub,0),desc=Math.round(bruto*(+o.desconto||0))/100;return{its,bruto,desc,total:Math.max(0,Math.round((bruto-desc)*100)/100)}}
 function racaoTxt(p){const r=p.racao||{};const m=r.marca==='Outra'?r.outra:r.marca;if(!m)return'Não informada';return`${m}${r.vezes?`, ${r.vezes}x ao dia`:''}${r.qtd?`, ${r.qtd} por refeição`:''}${r.obs?` (${r.obs})`:''}`}
 const empEnd=()=>{const e=S.cfg.empresa;return[e.endereco,e.bairro,e.cidade].filter(Boolean).join(', ')};
 function ctx(o){o=o||{};const e=S.cfg.empresa,tu=o.tutor||(o.pet&&tutor(o.pet.tutorId))||{},p=o.pet||{},a=o.ag,v=o.vac,l=o.lanc;
@@ -895,12 +917,12 @@ const MENU=[
   {k:'painel',l:'Painel do dia',i:'home'},
   {g:'Operação',items:[['agenda','Agenda','cal'],['entradas','Entradas e saídas','in'],['lembretes','Lembretes','bell']]},
   {g:'Cadastros',items:[['tutores','Tutores','user'],['pets','Pets','paw'],['vacinas','Vacinas','syr'],['servicos','Serviços','tag'],['produtos','Produtos e medicações','box']]},
-  {g:'Comercial',items:[['leads','Leads','funnel'],['orcamentos','Orçamentos','doc'],['whatsapp','WhatsApp','chat']]},
+  {g:'Comercial',items:[['leads','Leads','funnel'],['orcamentos','Vendas','cart'],['whatsapp','WhatsApp','chat']]},
   {g:'Financeiro',items:[['financeiro','Visão geral','chart'],['receber','Contas a receber','down'],['pagar','Contas a pagar','up']]},
   {g:'Sistema',items:[['usuarios','Usuários e perfis','users'],['integracoes','Integrações','plug'],['configuracoes','Configurações','gear']]}
 ];
 const ui={view:'painel',last:null,closed:{},stack:[],conv:null,draft:'',draftLem:null,draftOrc:null,reply:null,pop:null,msgOpen:null,week:null,esDate:T,lemF:'todos',
-  agCat:'todas',agSit:'proximas',agPac:false,tutQ:'',petQ:'',petVac:'todos',petId:'todos',vacQ:'',vacSit:'alerta',prodQ:'',prodTipo:'todos',leadsView:'quadro',leadQ:'',orcSt:'todos',waBusca:'',cfgTab:'empresa',
+  agCat:'todas',agSit:'proximas',agPac:false,tutQ:'',petQ:'',petVac:'todos',petId:'todos',vacQ:'',vacSit:'alerta',prodQ:'',prodTipo:'todos',leadsView:'quadro',leadQ:'',orcSt:'abertos',waBusca:'',cfgTab:'empresa',
   finMonth:T.slice(0,7),fin:{receber:{nat:'todas',sit:'todos',q:'',cat:''},pagar:{nat:'todas',sit:'todos',q:'',cat:''}},menu:false,lem:{}};
 try{const c=JSON.parse(localStorage.getItem(KEY+'-menu')||'null');if(c)ui.closed=c}catch(e){}
 const $side=document.getElementById('side'),$main=document.getElementById('main'),$wrap=document.getElementById('wrap'),$modal=document.getElementById('modal'),$toasts=document.getElementById('toasts');
@@ -1063,7 +1085,7 @@ function vProdutos(){const q=norm(ui.prodQ),list=S.produtos.filter(p=>(ui.prodTi
 /* ================= Comercial ================= */
 const ET=[['novo','Novo','warn'],['orcamento','Orçamento enviado','acc'],['fechado','Fechado','ok'],['perdido','Perdido','bad']];
 const etChip=e=>{const x=ET.find(y=>y[0]===e)||['',e,''];return`<span class="chip ${x[2]}">${x[1]}</span>`};
-const OST={rascunho:['Rascunho',''],enviado:['Enviado','acc'],aprovado:['Aprovado','ok'],recusado:['Recusado','bad']};
+const OST={rascunho:['Rascunho',''],enviado:['Orçamento enviado','acc'],aprovado:['Venda fechada','ok'],recusado:['Perdido','bad']};
 const oChip=o=>{const x=OST[o.status]||[o.status,''];const exp=o.status==='enviado'&&o.validade&&o.validade<T;return`<span class="chip ${exp?'warn':x[1]}">${exp?'Vencido':x[0]}</span>`};
 const leadOrcs=l=>S.orcs.filter(o=>o.leadId===l.id);
 const leadTotal=l=>{const os=leadOrcs(l).filter(o=>o.status!=='recusado');const o=os.sort((a,b)=>b.criado-a.criado)[0];return o?orcCalc(o).total:0};
@@ -1071,11 +1093,11 @@ function leadMatch(l){const q=norm(ui.leadQ);return!q||norm([l.nome,l.whats,l.pe
 function vLeads(){
   const ls=S.leads.filter(leadMatch);
   const board=ET.map(([k,l])=>{const xs=ls.filter(x=>x.etapa===k).sort((a,b)=>b.criado-a.criado);const sum=xs.reduce((a,x)=>a+leadTotal(x),0);
-    return`<div class="col"><div class="col-h"><b>${l}</b><span>${xs.length}${sum&&k!=='perdido'?' · '+brl(sum):''}</span></div>
-    ${xs.map(x=>{const t=leadTotal(x),no=leadOrcs(x).length;return`<div class="lcard"><button class="lc-main" data-a="lead-v" data-id="${x.id}"><b>${esc(x.nome)}</b><span class="muted">${x.petNome?'Pet: '+esc(x.petNome)+(x.petRaca?', '+esc(x.petRaca):''):'Pet não informado'}</span><span class="small">${esc(x.interesse)}</span>${k==='perdido'&&x.motivo?`<span class="small muted">Motivo: ${esc(x.motivo)}</span>`:''}</button>
+    return`<div class="col" data-drop="${k}"><div class="col-h"><b>${l}</b><span>${xs.length}${sum&&k!=='perdido'?' · '+brl(sum):''}</span></div>
+    ${xs.map(x=>{const t=leadTotal(x),no=leadOrcs(x).length;return`<div class="lcard" draggable="true" data-drag="${x.id}"><button class="lc-main" data-a="lead-v" data-id="${x.id}"><b>${esc(x.nome)}</b><span class="muted">${x.petNome?'Pet: '+esc(x.petNome)+(x.petRaca?', '+esc(x.petRaca):''):'Pet não informado'}</span><span class="small">${esc(x.interesse)}</span>${k==='perdido'&&x.motivo?`<span class="small muted">Motivo: ${esc(x.motivo)}</span>`:''}</button>
     <div class="lc-foot"><span>${rel(x.criado)} · ${esc(x.origem)}${no?` · ${plural(no,'orçamento','orçamentos')}`:''}</span><span class="ra">${t?`<strong>${brl(t)}</strong>`:''}${ib('lead-edit','edit','Editar lead',`data-id="${x.id}"`)}</span></div></div>`}).join('')||'<p class="muted small" style="padding:6px">Nenhum lead.</p>'}</div>`}).join('');
   const list=ls.slice().sort((a,b)=>b.criado-a.criado);
-  return head('Funil de quem entrou em contato. Orçamentos criados entram aqui sozinhos.','Leads',`<button class="btn" data-a="orc-new">${ic('doc')}Novo orçamento</button><button class="btn primary" data-a="lead-new">${ic('plus')}Novo lead</button>`)+
+  return head('Funil de quem entrou em contato. Arraste o card para mudar de etapa. Orçamentos criados entram aqui sozinhos.','Leads',`<button class="btn" data-a="orc-new">${ic('doc')}Novo orçamento</button><button class="btn primary" data-a="lead-new">${ic('plus')}Novo lead</button>`)+
   `<div class="toolbar"><div class="tabs" role="group" aria-label="Visualização"><button data-a="leads-view" data-v="quadro" aria-pressed="${ui.leadsView==='quadro'}">${ic('board',16)}Quadro</button><button data-a="leads-view" data-v="lista" aria-pressed="${ui.leadsView==='lista'}">${ic('list',16)}Lista</button></div>
   <div class="search"><label for="q-lead" class="sr">Buscar lead</label>${ic('search')}<input id="q-lead" type="search" placeholder="Buscar por nome, telefone ou pet" value="${esc(ui.leadQ)}" data-i="leadQ" data-r="1"></div></div>
   ${ui.leadsView==='quadro'?`<div class="kb-scroll"><div class="kanban">${board}</div></div>`:
@@ -1083,20 +1105,27 @@ function vLeads(){
     return`<tr><td><button class="link" data-a="lead-v" data-id="${x.id}">${esc(x.nome)}</button><span class="muted">${esc(x.whats)} · ${esc(x.origem)}</span></td><td>${esc(x.petNome)||'<span class="muted">Não informado</span>'}</td><td>${esc(x.interesse)}</td><td>${etChip(x.etapa)}</td><td class="num">${t?brl(t):'<span class="muted">Sem orçamento</span>'}</td><td class="small">${rel(x.criado)}</td>
     <td><div class="ra">${ib('lead-v','eye','Abrir lead',`data-id="${x.id}"`)}${ib('lead-edit','edit','Editar lead',`data-id="${x.id}"`)}${ib('lead-del','trash','Excluir lead',`data-id="${x.id}"`,'danger')}</div></td></tr>`}).join('')}</tbody></table></div>`:'<p class="empty">Nenhum lead encontrado.</p>'}</section>`}`;
 }
+function orcPay(o){const a=S.ags.find(x=>x.orcId===o.id&&x.lancId),l=S.lancamentos.find(x=>x.ref===o.id)||(a&&lanc(a.lancId));if(!l)return'<span class="muted small">Sem conta</span>';return l.status==='pago'?'<span class="chip ok">Recebido</span>':`<span class="chip warn">A receber</span>`}
 function vOrcs(){
-  const list=S.orcs.filter(o=>ui.orcSt==='todos'||o.status===ui.orcSt).sort((a,b)=>b.criado-a.criado);
-  const tot=st=>S.orcs.filter(o=>o.status===st).reduce((a,o)=>a+orcCalc(o).total,0),n=st=>S.orcs.filter(o=>o.status===st).length;
-  return head('Monte o orçamento com cliente, pet e serviços. O lead entra no funil sozinho.','Orçamentos',`<button class="btn primary" data-a="orc-new">${ic('plus')}Novo orçamento</button>`)+
-  `<section class="kpis"><div class="kpi"><span class="kpi-l">Em negociação</span><span class="kpi-v">${brl(tot('enviado'))}</span><span class="kpi-s">${plural(n('enviado'),'orçamento enviado','orçamentos enviados')}</span></div>
-  <div class="kpi"><span class="kpi-l">Aprovados</span><span class="kpi-v pos">${brl(tot('aprovado'))}</span><span class="kpi-s">Já lançados no financeiro</span></div>
-  <div class="kpi"><span class="kpi-l">Recusados</span><span class="kpi-v">${brl(tot('recusado'))}</span><span class="kpi-s">${plural(n('recusado'),'orçamento','orçamentos')}</span></div></section>
-  <section class="card">${filt('orc-f','',[['todos','Todos'],['rascunho','Rascunhos'],['enviado','Enviados'],['aprovado','Aprovados'],['recusado','Recusados']],ui.orcSt)}
-  ${list.length?`<div class="tbl-wrap"><table><thead><tr><th>Nº</th><th>Cliente e pet</th><th>Itens</th><th>Data</th><th class="num">Total</th><th>Situação</th><th class="num">Ações</th></tr></thead><tbody>${list.map(o=>{const c=orcCalc(o);
-    return`<tr><td class="tnum">#${o.num}</td><td><button class="link" data-a="orc" data-id="${o.id}">${esc(o.cliente.nome)}</button><span class="muted">${esc(o.pet.nome)}${o.pet.raca?', '+esc(o.pet.raca):''}</span></td><td class="small">${c.its.map(i=>`${esc(i.nome)} x${i.q}`).join('<br>')}</td><td class="tnum">${o.inicio?fmtD(o.inicio)+(o.fim?' a '+fmtD(o.fim):''):'<span class="muted">Sem data</span>'}</td><td class="num"><b>${brl(c.total)}</b>${c.desc?`<span class="muted">${+o.desconto}% de desconto</span>`:''}</td><td>${oChip(o)}</td>
-    <td><div class="ra">${ib('orc','edit','Abrir orçamento',`data-id="${o.id}"`)}${ib('orc-copy','copy','Copiar orçamento',`data-id="${o.id}"`)}${can('whatsapp')?ib('orc-wa','send','Enviar no WhatsApp',`data-id="${o.id}"`):''}</div></td></tr>`}).join('')}</tbody></table></div>`:'<p class="empty">Nenhum orçamento com esse filtro.</p>'}</section>`;
+  const grp={abertos:o=>o.status==='rascunho'||o.status==='enviado',fechados:o=>o.status==='aprovado',perdidos:o=>o.status==='recusado',todos:()=>true};
+  const list=S.orcs.filter(grp[ui.orcSt]||grp.todos).sort((a,b)=>(b.fechado||b.criado)-(a.fechado||a.criado));
+  const sum=f=>S.orcs.filter(f).reduce((a,o)=>a+orcCalc(o).total,0),n=f=>S.orcs.filter(f).length,mes=T.slice(0,7);
+  const noMes=o=>o.status==='aprovado'&&iso(new Date(o.fechado||o.criado)).slice(0,7)===mes;
+  const nf=n(grp.fechados),np=n(grp.perdidos),conv=nf+np?Math.round(nf/(nf+np)*100):0;
+  const fechadas=ui.orcSt==='fechados';
+  return head('Orçamentos em negociação, vendas fechadas e perdidas. Orçamento aprovado vira venda.','Vendas',`<button class="btn" data-a="orc-new" data-direta="1">${ic('cart')}Venda direta</button><button class="btn primary" data-a="orc-new">${ic('plus')}Novo orçamento</button>`)+
+  `<section class="kpis"><div class="kpi"><span class="kpi-l">Em negociação</span><span class="kpi-v">${brl(sum(grp.abertos))}</span><span class="kpi-s">${plural(n(grp.abertos),'orçamento em aberto','orçamentos em aberto')}</span></div>
+  <div class="kpi"><span class="kpi-l">Vendido em ${monthLabel(mes).toLowerCase()}</span><span class="kpi-v pos">${brl(sum(noMes))}</span><span class="kpi-s">${plural(n(noMes),'venda fechada','vendas fechadas')}</span></div>
+  <div class="kpi"><span class="kpi-l">Perdidos</span><span class="kpi-v">${brl(sum(grp.perdidos))}</span><span class="kpi-s">${plural(np,'orçamento','orçamentos')}</span></div>
+  <div class="kpi"><span class="kpi-l">Conversão</span><span class="kpi-v">${conv}%</span><span class="kpi-s">${nf} de ${nf+np} decididos</span></div></section>
+  <section class="card">${filt('orc-f','',[['abertos',`Orçamentos (${n(grp.abertos)})`],['fechados',`Vendas fechadas (${nf})`],['perdidos',`Perdidos (${np})`],['todos','Todos']],ui.orcSt)}
+  ${list.length?`<div class="tbl-wrap"><table><thead><tr><th>Nº</th><th>Cliente e pet</th><th>Itens</th><th>Data</th><th class="num">Total</th><th>${fechadas?'Pagamento':'Situação'}</th><th class="num">Ações</th></tr></thead><tbody>${list.map(o=>{const c=orcCalc(o),d0=orcFirst(o);
+    return`<tr><td class="tnum">#${o.num}</td><td><button class="link" data-a="orc" data-id="${o.id}">${esc(o.cliente.nome)}</button><span class="muted">${esc(o.pet.nome)}${o.pet.raca?', '+esc(o.pet.raca):''}</span></td><td class="small">${c.its.map(i=>`${esc(i.nome)} x${i.q}`).join('<br>')}</td><td class="tnum">${d0?fmtD(d0):'<span class="muted">Sem data</span>'}</td><td class="num"><b>${brl(c.total)}</b>${isCred(o.pagamento)&&+o.parcelas>1?`<span class="muted">${o.parcelas}x no crédito</span>`:c.desc?`<span class="muted">${+o.desconto}% de desconto</span>`:''}</td><td>${fechadas?orcPay(o):oChip(o)}${o.status==='recusado'&&o.motivo?`<span class="muted small">${esc(o.motivo)}</span>`:''}</td>
+    <td><div class="ra">${ib('orc','edit','Abrir',`data-id="${o.id}"`)}${ib('orc-copy','copy','Copiar texto',`data-id="${o.id}"`)}${can('whatsapp')?ib('orc-wa','send','Enviar no WhatsApp',`data-id="${o.id}"`):''}</div></td></tr>`}).join('')}</tbody></table></div>`:`<p class="empty">${ui.orcSt==='fechados'?'Nenhuma venda fechada ainda.':ui.orcSt==='perdidos'?'Nenhum orçamento perdido.':'Nenhum orçamento em aberto.'}</p>`}</section>`;
 }
-function orcText(o){const c=orcCalc(o),e=S.cfg.empresa;const per=o.inicio&&o.fim?`\n📅 ${fmtDY(o.inicio)} a ${fmtDY(o.fim)}`:o.inicio?`\n📅 ${fmtDY(o.inicio)}${o.hora?' às '+o.hora:''}`:'';
-  return`Olá, ${first(o.cliente.nome)}! Segue o orçamento nº ${o.num}${o.pet.nome?' para '+o.pet.nome:''}:\n\n${c.its.map(i=>`• ${i.nome}: ${i.q} x ${brl(i.unit)} = ${brl(i.sub)}`).join('\n')}${per}\n${c.desc?`_Desconto de ${+o.desconto}%: - ${brl(c.desc)}_\n`:''}\n*Total: ${brl(c.total)}*\nPagamento: ${o.pagamento}${o.validade?`\nVálido até ${fmtDY(o.validade)}`:''}${o.obs?`\n\n${o.obs}`:''}\n\n${e.nome}`}
+function itemQuando(i){const md=itemModo(i);if(md==='periodo'&&i.data&&i.fim)return`${fmtD(i.data)} a ${fmtD(i.fim)}${i.hora?`, chegada às ${i.hora}`:""}`;if(md==='data'&&i.data)return`${fmtD(i.data)}${i.hora?' às '+i.hora:''}`;if(md==='inicio'&&i.data)return`início em ${fmtD(i.data)}`;return''}
+function orcText(o){const c=orcCalc(o),e=S.cfg.empresa;
+  return`Olá, ${first(o.cliente.nome)}! Segue o orçamento nº ${o.num}${o.pet.nome?' para '+o.pet.nome:''}:\n\n${c.its.map(i=>{const w=itemQuando(i);return`• ${i.nome}: ${i.q} x ${brl(i.unit)} = ${brl(i.sub)}${w?`\n   📅 ${w}`:''}`}).join('\n')}\n${c.desc?`_Desconto de ${+o.desconto}%: - ${brl(c.desc)}_\n`:''}\n*Total: ${brl(c.total)}*\nPagamento: ${parcTxt(o.pagamento,o.parcelas,c.total)}${o.validade?`\nVálido até ${fmtDY(o.validade)}`:''}${o.obs?`\n\n${o.obs}`:''}\n\n${e.nome}`}
 
 
 /* ================= WhatsApp ================= */
@@ -1135,7 +1164,7 @@ function vWhats(){
   if(c){const n=convName(c),t=S.tutores.find(x=>x.whats===c.whats),l=S.leads.find(x=>x.whats===c.whats&&x.etapa!=='fechado'&&x.etapa!=='perdido')||S.leads.find(x=>x.whats===c.whats);
     let lastD='';const ms=c.msgs.map(m=>{const d=iso(new Date(m.ts));let sep='';if(d!==lastD){lastD=d;sep=`<span class="day-sep">${d===T?'Hoje':d===addDays(T,-1)?'Ontem':fmtDY(d)}</span>`}return sep+bubble(c,m)}).join('');
     const pets=t?S.pets.filter(p=>p.tutorId===t.id):[],rm=ui.reply&&c.msgs.find(m=>m.id===ui.reply);
-    thread=`<section class="thread" aria-label="Conversa com ${esc(n)}"><div class="th-h"><button class="icon-btn only-m" data-a="wa-back" aria-label="Voltar para conversas">${ic('left')}</button><span class="av av${n.length%6}" aria-hidden="true">${esc(n.replace(/[^A-Za-zÀ-ú]/g,'').charAt(0)||'#')}</span><span class="item-txt"><b>${esc(n)}</b><span class="muted small">${esc(c.whats)}${pets.length?' · '+pets.map(p=>esc(p.nome)).join(', '):''}</span></span>
+    thread=`<section class="thread" aria-label="Conversa com ${esc(n)}"><div class="th-h"><button class="icon-btn only-m" data-a="wa-back" aria-label="Voltar para conversas">${ic('left')}</button><span class="av av${n.length%6}" aria-hidden="true">${esc(n.replace(/[^A-Za-zÀ-ú]/g,'').charAt(0)||'#')}</span><span class="item-txt"><b>${esc(n)}</b><span class="muted small">${n===c.whats?'Contato sem nome':esc(c.whats)}${pets.length?' · '+pets.map(p=>esc(p.nome)).join(', '):''}</span></span>
     <div class="ra">${t?`<button class="btn sm" data-a="tutor-v" data-id="${t.id}">${ic('user',16)}Cadastro</button>`:''}${can('agenda')&&pets.length?`<button class="btn sm" data-a="ag-new" data-pet="${pets[0].id}">${ic('cal',16)}Agendar</button>`:''}<button class="btn sm" data-a="orc-new" data-conv="${c.id}">${ic('doc',16)}Orçamento</button>${l?`<button class="btn sm" data-a="lead-v" data-id="${l.id}">${ic('funnel',16)}Lead</button>`:`<button class="btn sm primary" data-a="wa-newlead" data-id="${c.id}">${ic('plus',16)}Criar lead</button>`}</div></div>
     <div class="msgs" id="msgs">${ms||'<p class="muted small" style="align-self:center">Nenhuma mensagem ainda.</p>'}</div>
     <div class="composer">
@@ -1301,8 +1330,16 @@ const tutorOpts=()=>S.tutores.slice().sort((a,b)=>a.nome.localeCompare(b.nome)).
 function itemOptsHTML(sel,cats){const groups=[];(cats||Object.keys(CATS)).filter(catOn).forEach(c=>{const ss=S.servicos.filter(s=>s.cat===c);if(ss.length)groups.push([CATS[c].nome,ss.map(s=>['svc:'+s.id,`${s.nome} · ${brl(s.valor)}${UN[s.unidade]||''}`])])});
   const pr=S.produtos.filter(p=>p.tipo==='produto'),md=S.produtos.filter(p=>p.tipo==='medicacao');if(pr.length)groups.push(['Produtos',pr.map(p=>['prod:'+p.id,`${p.nome} · ${brl(p.valor)}`])]);if(md.length)groups.push(['Medicações',md.map(p=>['prod:'+p.id,`${p.nome} · ${brl(p.valor)}`])]);
   return groups.map(([g,xs])=>`<optgroup label="${esc(g)}">${xs.map(([v,l])=>`<option value="${v}"${v===sel?' selected':''}>${esc(l)}</option>`).join('')}</optgroup>`).join('')}
-function itemRows(m,arr,path,cats,ro){const rows=getPath(m.d,path)||[];
-  return`<div class="li-list">${rows.map((e,i)=>`<div class="li"><select id="it${ui.stack.indexOf(m)}-${path}-${i}" aria-label="Item ${i+1}" data-c="item-set" data-path="${path}" data-i="${i}"${ro?' disabled':''}>${itemOptsHTML(e.tipo+':'+e.id,cats)}</select><input id="iq${ui.stack.indexOf(m)}-${path}-${i}" type="number" min="1" step="1" aria-label="Quantidade" value="${e.q}" data-p="${path}.${i}.q" data-sum="1"${ro?' disabled':''}><span class="num">${brl(itemVal(e)*(+e.q||0))}</span>${ro?'<span></span>':ib('item-del','x','Remover item',`data-path="${path}" data-i="${i}"`)}</div>`).join('')||'<p class="muted small">Nenhum item.</p>'}</div>${ro?'':`<div><button type="button" class="btn sm" data-a="item-add" data-path="${path}" data-cats="${(cats||[]).join(',')}">${ic('plus',16)}Adicionar item</button></div>`}`}
+function itemWhen(m,e,path,i,ro){const md=itemModo(e);if(!md)return'';const k=ui.stack.indexOf(m),b=`${path}.${i}`,dis=ro?' disabled':'';
+  const inp=(lab,f,t,extra)=>`<label class="mini"><span>${lab}</span><input type="${t}" id="iw${k}-${path}-${i}-${f}" data-p="${b}.${f}" value="${esc(e[f]||'')}"${extra||''}${dis}></label>`;
+  if(md==='periodo')return`<div class="li-when">${inp('Entrada','data','date',' data-rr="1"')}${inp('Saída','fim','date',` data-rr="1"${e.data?` min="${addDays(e.data,1)}"`:''}`)}${inp('Chegada','hora','time',' data-sum="1"')}${e.data&&e.fim&&e.fim>e.data?`<span class="muted small">${plural(diffDays(e.data,e.fim),'diária','diárias')}</span>`:'<span class="muted small">Informe entrada e saída</span>'}</div>`;
+  if(md==='data')return`<div class="li-when">${inp('Dia','data','date',' data-sum="1"')}${inp('Horário','hora','time',' data-sum="1"')}</div>`;
+  return`<div class="li-when">${inp('Início do pacote','data','date',' data-sum="1"')}</div>`}
+function itemRows(m,arr,path,cats,ro,when){const rows=getPath(m.d,path)||[];
+  return`<div class="li-list">${rows.map((e,i)=>{const auto=when&&itemModo(e)==='periodo'&&e.data&&e.fim&&e.fim>e.data,q=auto?diffDays(e.data,e.fim):e.q;
+    return`<div class="li-x"><div class="li"><select id="it${ui.stack.indexOf(m)}-${path}-${i}" aria-label="Item ${i+1}" data-c="item-set" data-path="${path}" data-i="${i}"${ro?' disabled':''}>${itemOptsHTML(e.tipo+':'+e.id,cats)}</select><input id="iq${ui.stack.indexOf(m)}-${path}-${i}" type="number" min="1" step="1" aria-label="Quantidade" value="${q}" data-p="${path}.${i}.q" data-sum="1"${ro||auto?' disabled':''}${auto?' title="Calculado pelas datas"':''}><span class="num">${brl(itemVal(e)*(+q||0))}</span>${ro?'<span></span>':ib('item-del','x','Remover item',`data-path="${path}" data-i="${i}"`)}</div>${when?itemWhen(m,e,path,i,ro):''}</div>`}).join('')||'<p class="muted small">Nenhum item.</p>'}</div>${ro?'':`<div><button type="button" class="btn sm" data-a="item-add" data-path="${path}" data-cats="${(cats||[]).join(',')}">${ic('plus',16)}Adicionar item</button></div>`}`}
+function motivoFields(m,o){o=o||{};return`${fi(m,o.label||'Motivo da perda','motivo',Object.assign({t:'select',opts:MOTIVOS,blank:'Escolha o motivo',rr:1},o.f||{}))}${m.d.motivo==='Outro motivo'?fi(m,'Qual foi o motivo?','motivoOutro',Object.assign({req:1,ph:'Escreva o motivo'},o.f||{})):''}`}
+function pagFields(m,total,o){o=o||{};return`${fi(m,o.label||'Forma de pagamento','pagamento',Object.assign({t:'select',opts:PAGS,rr:1},o.blank?{blank:o.blank}:{},o.dis?{dis:1}:{}))}${isCred(m.d.pagamento)?fi(m,'Parcelas','parcelas',Object.assign({t:'select',opts:parcOpts(total),sum:1},o.dis?{dis:1}:{})):''}`}
 function petAlerts(p,cat){if(!p)return'';const pv=petVac(p.id),out=[];
   if(pv.c==='bad')out.push(`<div class="alert bad">${ic('syr',18)}<span>Vacina vencida: ${esc(pv.v.nome)} (${fmtDY(pv.v.proxima)}).</span></div>`);else if(pv.c==='warn')out.push(`<div class="alert warn">${ic('syr',18)}<span>${esc(pv.v.nome)}: ${pv.t.toLowerCase()}.</span></div>`);
   if(p.alergias)out.push(`<div class="alert warn">${ic('alert',18)}<span>Alergia: ${esc(p.alergias)}</span></div>`);
@@ -1323,7 +1360,7 @@ function agCheck(d,ex){const p=pet(d.petId),errs=[],k=CATS[d.cat]||{};
 function agSumHTML(m){const d=m.d,c=agCalc(d),errs=agCheck(d,m.id);return`${errs.map(e=>`<div class="alert bad">${ic('alert',18)}<span>${esc(e)}</span></div>`).join('')}
   <div class="sum">${d.servicoId==='pacote'?'<div class="line"><span>Coberto pelo pacote mensal</span><span class="tnum">'+brl(0)+'</span></div>':`<div class="line"><span>${c.s?esc(c.s.nome):'Serviço'}${c.n>1?`: ${c.n} x ${brl(c.s?c.s.valor:0)}`:''}</span><span class="tnum">${brl(c.base)}</span></div>`}
   ${(d.extras||[]).map(e=>`<div class="line"><span>${esc(itemNome(e))} x${e.q}</span><span class="tnum">${brl(itemVal(e)*(+e.q||0))}</span></div>`).join('')}${c.desc?`<div class="line"><span>Desconto de ${+d.desconto}%</span><span class="tnum">- ${brl(c.desc)}</span></div>`:''}
-  <div class="line tot"><span>Total</span><span class="tnum">${brl(c.total)}</span></div><span class="hint">${d.status==='confirmado'?(c.total?'Ao salvar, o valor fica em contas a receber'+(S.cfg.gcal?' e o horário vai para o Google Agenda.':'.'):''):'A confirmar: entra no financeiro quando for confirmado.'}</span></div>`}
+  <div class="line tot"><span>Total</span><span class="tnum">${brl(c.total)}</span></div>${isCred(d.pagamento)&&c.total?`<div class="line"><span class="muted">${esc(parcTxt(d.pagamento,d.parcelas,c.total))}</span><span></span></div>`:''}<span class="hint">${d.status==='confirmado'?(c.total?'Ao salvar, o valor fica em contas a receber'+(S.cfg.gcal?' e o horário vai para o Google Agenda.':'.'):''):'A confirmar: entra no financeiro quando for confirmado.'}</span></div>`}
 function mAg(m){const d=m.d,k=CATS[d.cat]||{},p=pet(d.petId),cats=catsAg();
   return dlg(m.id?'Editar agendamento':'Novo agendamento','Escolha o pet, o serviço e o horário',`<form class="stack" data-form="ag" id="ag-form">
   <div class="form-grid"><div class="field span2"><label for="ag-pet">Pet</label><div class="actions" style="flex-wrap:nowrap"><select id="ag-pet" data-p="petId" data-rr="1" required style="flex:1"><option value="">Escolha o pet</option>${petOpts().map(([v,l])=>`<option value="${v}"${v===d.petId?' selected':''}>${esc(l)}</option>`).join('')}</select>${can('tutores')?`<button type="button" class="btn sm ghost" data-a="pet-new" data-from="ag">${ic('plus',16)}Pet novo</button>`:''}</div></div></div>
@@ -1334,7 +1371,7 @@ function mAg(m){const d=m.d,k=CATS[d.cat]||{},p=pet(d.petId),cats=catsAg();
   ${fi(m,k.modo==='hora'?'Horário':'Horário de chegada','hora',{t:'time'})}${k.modo==='hora'?fi(m,'Duração (min)','dur',{t:'number',min:5,step:5}):''}</div>
   ${k.campos&&k.campos.length?`<div class="sec"><h3>${ic(k.ic,18)}Detalhes de ${esc(k.nome.toLowerCase())}</h3><div class="form-grid">${k.campos.map(f=>f.t==='check'?fi(m,f.l,'detalhes.'+f.k,{t:'check',cls:'span2'}):f.t==='select'?fi(m,f.l,'detalhes.'+f.k,{t:'select',opts:f.o,blank:'Escolha'}):fi(m,f.l,'detalhes.'+f.k,{cls:f.l.length>30?'span2':''})).join('')}</div></div>`:''}
   ${catOn('extra')||S.produtos.length?`<div class="sec"><h3>${ic('plus',18)}Adicionais, produtos e medicações</h3>${itemRows(m,null,'extras',['extra'])}</div>`:''}
-  <div class="form-grid three">${fi(m,'Desconto (%)','desconto',{t:'number',min:0,max:100,sum:1})}${fi(m,'Forma de pagamento','pagamento',{t:'select',opts:PAGS})}${m.d.status==='em andamento'?'':segP(m,'Situação','status',[['confirmado','Confirmado'],['a confirmar','A confirmar']],{sum:1})}</div>
+  <div class="form-grid four">${fi(m,'Desconto (%)','desconto',{t:'number',min:0,max:100,sum:1})}${pagFields(m,agCalc(m.d).total)}${m.d.status==='em andamento'?'':segP(m,'Situação','status',[['confirmado','Confirmado'],['a confirmar','A confirmar']],{sum:1})}</div>
   ${fi(m,'Observações deste agendamento','obs',{t:'textarea',rows:2,ph:'Ex.: chega mais tarde, buscar com a vizinha'})}
   <div id="ag-sum" class="stack" style="gap:10px">${agSumHTML(m)}</div></form>`,
   `${cancelBtn}${saveBtn('ag-form',m.id?'Salvar alterações':'Salvar agendamento')}`,'lg')}
@@ -1440,7 +1477,7 @@ function mVac(m){return dlg(m.id?'Editar vacina':'Registrar vacina','',`<form cl
 /* Lead e orçamento */
 function mLead(m){return dlg(m.id?'Editar lead':'Novo lead','Contato interessado nos serviços',`<form class="form-grid" data-form="lead" id="lf">
   ${fi(m,'Nome','nome',{req:1})}${fi(m,'WhatsApp','whats',{req:1,im:'tel'})}${fi(m,'E-mail','email',{t:'email'})}${fi(m,'Origem','origem',{t:'select',opts:ORIGENS})}${fi(m,'Nome do pet','petNome')}${fi(m,'Raça','petRaca')}${fi(m,'Interesse','interesse',{cls:'span2',ph:'Ex.: banho toda semana'})}
-  ${m.id?fi(m,'Etapa','etapa',{t:'select',opts:ET.map(e=>[e[0],e[1]])}):''}${m.id&&m.d.etapa==='perdido'?fi(m,'Motivo da perda','motivo'):''}</form>`,
+  ${m.id?fi(m,'Etapa','etapa',{t:'select',opts:ET.map(e=>[e[0],e[1]]),rr:1}):''}${m.id&&m.d.etapa==='perdido'?motivoFields(m):''}</form>`,
   `${m.id?`<div class="left"><button type="button" class="btn danger" data-a="lead-del" data-id="${m.id}">Excluir lead</button></div>`:''}${cancelBtn}${saveBtn('lf',m.id?'Salvar alterações':'Criar lead')}`)}
 function mLeadV(m){const l=lead(m.id);if(!l)return dlg('Lead não encontrado','','<p class="empty">Esse lead foi removido.</p>','');const os=leadOrcs(l).sort((a,b)=>b.criado-a.criado),tu=S.tutores.find(t=>t.whats===l.whats);
   return dlg(esc(l.nome),`${esc(l.whats)} · ${esc(l.origem)} · entrou ${rel(l.criado)}`,`<div class="chips">${etChip(l.etapa)}${tu?'<span class="chip ok">Já é cliente</span>':''}</div>
@@ -1448,32 +1485,33 @@ function mLeadV(m){const l=lead(m.id);if(!l)return dlg('Lead não encontrado',''
   <div class="card-h"><h3>Orçamentos</h3><button class="btn sm ghost" data-a="orc-new" data-lead="${l.id}">${ic('plus',16)}Novo orçamento</button></div>
   ${os.length?`<ul class="tl">${os.map(o=>`<li><div class="grow"><b>#${o.num} · ${brl(orcCalc(o).total)}</b><span>${orcCalc(o).its.map(i=>i.nome).join(', ')}</span></div>${oChip(o)}${ib('orc','eye','Abrir orçamento',`data-id="${o.id}"`)}</li>`).join('')}</ul>`:'<p class="empty">Nenhum orçamento ainda.</p>'}`,
   `<div class="left"><button class="btn danger" data-a="lead-del" data-id="${l.id}">Excluir</button><button class="btn" data-a="lead-edit" data-id="${l.id}">${ic('edit',16)}Editar</button>${l.etapa==='perdido'?`<button class="btn" data-a="lead-reopen" data-id="${l.id}">Reabrir</button>`:''}</div>${can('whatsapp')?`<button class="btn" data-a="lead-conv" data-id="${l.id}">${ic('chat',16)}Conversa</button>`:''}<button class="btn primary" data-a="orc-new" data-lead="${l.id}">${ic('doc',16)}Montar orçamento</button>`)}
+function mLost(m){const l=lead(m.id);return dlg('Lead perdido',`${esc(l.nome)} vai para Perdido`,`<form class="form-grid" data-form="lost" id="lostf">${motivoFields(m,{label:'Por que não fechou?',f:{cls:'span2'}})}</form>`,`${cancelBtn}${saveBtn('lostf','Marcar como perdido')}`)}
 function mOrc(m){const d=m.d,c=orcCalc(d),ro=d.status==='aprovado'||d.status==='recusado',dis=ro?{dis:1}:{},o=m.id&&orc(m.id);
   const tu=d.tutorId&&tutor(d.tutorId),pets=tu?S.pets.filter(p=>p.tutorId===tu.id):[];
   let acts;
-  if(d.status==='aprovado'){const x=o&&S.lancamentos.find(l=>l.ref===o.id);acts=`<div class="alert ok">${ic('check',18)}<span>Aprovado. ${brl(c.total)} está em contas a receber${S.ags.some(a=>a.orcId===m.id)?' e os horários entraram na agenda':''}.</span></div>${x&&can('receber')?`<button class="btn" data-a="conta-edit" data-id="${x.id}">${ic('wallet',16)}Abrir conta a receber</button>`:''}`}
-  else if(d.status==='recusado')acts=`<div class="alert bad">${ic('info',18)}<span>Recusado. Motivo: ${esc(d.motivo||'não informado')}.</span></div><button class="btn" data-a="orc-reopen">${ic('refresh',16)}Reabrir orçamento</button>`;
-  else if(m.lose)acts=`${fi(m,'Por que não fechou?','motivo',{t:'select',opts:['Achou o preço alto','Sem vaga na data','Escolheu outro lugar','Desistiu','Não respondeu']})}<div class="two-btns"><button class="btn" data-a="orc-lose-x">Voltar</button><button class="btn danger solid" data-a="orc-lose-ok">Marcar como recusado</button></div>`;
+  if(d.status==='aprovado'){const x=o&&S.lancamentos.find(l=>l.ref===o.id);acts=`<div class="alert ok">${ic('check',18)}<span>Venda fechada${d.fechado?' '+rel(d.fechado):''}. ${brl(c.total)} está em contas a receber${S.ags.some(a=>a.orcId===m.id)?' e os horários entraram na agenda':''}.</span></div>${x&&can('receber')?`<button class="btn" data-a="conta-edit" data-id="${x.id}">${ic('wallet',16)}Abrir conta a receber</button>`:''}`}
+  else if(d.status==='recusado')acts=`<div class="alert bad">${ic('info',18)}<span>Perdido. Motivo: ${esc(d.motivo||'não informado')}.</span></div><button class="btn" data-a="orc-reopen">${ic('refresh',16)}Reabrir orçamento</button>`;
+  else if(m.lose)acts=`${motivoFields(m,{label:'Por que não fechou?'})}<div class="two-btns"><button class="btn" data-a="orc-lose-x">Voltar</button><button class="btn danger solid" data-a="orc-lose-ok">Marcar como recusado</button></div>`;
+  else if(m.direta)acts=`<button class="btn primary" data-a="orc-sell">${ic('check',16)}Fechar venda</button><button class="btn" data-a="orc-copy-d">${ic('copy',16)}Copiar texto</button><p class="hint">A venda vai direto para contas a receber e os serviços com data entram na agenda. Não passa pelo funil de leads.</p>`;
   else acts=`<button class="btn primary" data-a="orc-save">${ic('check',16)}${m.id?'Salvar alterações':'Salvar orçamento'}</button>${can('whatsapp')?`<button class="btn" data-a="orc-save-wa">${ic('send',16)}Salvar e enviar no WhatsApp</button>`:''}<button class="btn" data-a="orc-copy-d">${ic('copy',16)}Copiar texto</button>
-  ${m.id?`<button class="btn" data-a="orc-approve" style="border-color:var(--ok);color:var(--ok-ink)">${ic('check',16)}Cliente aprovou</button><button class="btn ghost" data-a="orc-lose">Cliente recusou</button>`:''}
-  <p class="hint">Ao salvar, ${d.leadId?'o lead do funil vai para Orçamento enviado':'o cliente entra no funil de leads em Orçamento enviado'}. Ao aprovar, o valor vai para contas a receber e os horários para a agenda.</p>`;
-  return dlg(m.id?`Orçamento #${d.num}`:'Novo orçamento',m.id?`Criado ${rel(d.criado)}`:'Preencha cliente, pet e serviços',`<div class="orc-grid"><div class="stack" style="gap:16px">
+  ${m.id?`<button class="btn" data-a="orc-approve" style="border-color:var(--ok);color:var(--ok-ink)">${ic('check',16)}Cliente aprovou</button><button class="btn ghost" data-a="orc-lose">Cliente não fechou</button>`:''}
+  <p class="hint">Ao salvar, ${d.leadId?'o lead do funil vai para Orçamento enviado':'o cliente entra no funil de leads em Orçamento enviado'}. Ao aprovar, vira venda: o valor vai para contas a receber e os serviços com data entram na agenda.</p>`;
+  return dlg(m.direta?'Venda direta':d.status==='aprovado'?`Venda #${d.num}`:m.id?`Orçamento #${d.num}`:'Novo orçamento',m.direta?'Cliente, pet e o que foi vendido':m.id?`Criado ${rel(d.criado)}`:'Preencha cliente, pet e serviços. A data de cada serviço fica na própria linha.',`<div class="orc-grid"><div class="stack" style="gap:16px">
   <div class="sec"><h3>${ic('user',18)}Cliente</h3>${ro?'':`<div class="field"><label for="orc-tut">Cliente já cadastrado</label><select id="orc-tut" data-c="orc-tutor"><option value="">Cliente novo</option>${tutorOpts().map(([v,l])=>`<option value="${v}"${v===d.tutorId?' selected':''}>${esc(l)}</option>`).join('')}</select></div>`}
     <div class="form-grid three">${fi(m,'Nome','cliente.nome',Object.assign({req:1},dis))}${fi(m,'WhatsApp','cliente.whats',Object.assign({req:1,im:'tel'},dis))}${fi(m,'E-mail','cliente.email',Object.assign({t:'email'},dis))}</div></div>
   <div class="sec"><h3>${ic('paw',18)}Pet</h3>${pets.length&&!ro?`<div class="field"><label for="orc-pet">Pet já cadastrado</label><select id="orc-pet" data-c="orc-pet"><option value="">Pet novo</option>${pets.map(p=>`<option value="${p.id}"${p.id===d.petId?' selected':''}>${esc(p.nome)}</option>`).join('')}</select></div>`:''}
     <div class="form-grid four">${fi(m,'Nome do pet','pet.nome',dis)}${fi(m,'Espécie','pet.especie',Object.assign({t:'select',opts:S.cfg.especies},dis))}${fi(m,'Raça','pet.raca',dis)}${fi(m,'Porte','pet.porte',Object.assign({t:'select',opts:['Mini','Pequeno','Médio','Grande','Gigante'],blank:'Escolha'},dis))}</div></div>
-  <div class="sec"><h3>${ic('tag',18)}Serviços e produtos</h3>${itemRows(m,null,'itens',null,ro)}</div>
-  <div class="sec"><h3>${ic('cal',18)}Data e condições</h3><div class="form-grid four">${fi(m,'Data ou entrada','inicio',Object.assign({t:'date'},dis))}${fi(m,'Saída (hospedagem)','fim',Object.assign({t:'date'},dis))}${fi(m,'Horário','hora',Object.assign({t:'time'},dis))}${fi(m,'Válido até','validade',Object.assign({t:'date'},dis))}
-    ${fi(m,'Desconto (%)','desconto',Object.assign({t:'number',min:0,max:100,sum:1},dis))}${fi(m,'Pagamento','pagamento',Object.assign({t:'select',opts:PAGS},dis))}${fi(m,'Observações para o cliente','obs',Object.assign({cls:'span2'},dis))}</div></div></div>
+  <div class="sec"><h3>${ic('tag',18)}Serviços e produtos</h3>${itemRows(m,null,'itens',null,ro,true)}</div>
+  <div class="sec"><h3>${ic('wallet',18)}Condições</h3><div class="form-grid four">${m.direta?'':fi(m,'Válido até','validade',Object.assign({t:'date'},dis))}${fi(m,'Desconto (%)','desconto',Object.assign({t:'number',min:0,max:100,sum:1},dis))}${pagFields(m,c.total,{label:'Pagamento',dis:ro})}${fi(m,'Observações para o cliente','obs',Object.assign({cls:'span2'},dis))}</div></div></div>
   <div class="stack" style="gap:12px"><div class="totals" id="orc-sum">${orcSumHTML(d)}</div><div class="stack-btns">${acts}</div></div></div>`,'','lg')}
-function orcSumHTML(d){const c=orcCalc(d);return`${c.its.map(i=>`<div><span>${esc(i.nome)} x${i.q}</span><span class="tnum">${brl(i.sub)}</span></div>`).join('')||'<div><span class="muted">Nenhum item</span><span></span></div>'}${c.desc?`<div><span>Desconto de ${+d.desconto}%</span><span class="tnum">- ${brl(c.desc)}</span></div>`:''}<div class="tot"><span>Total</span><span class="tnum">${brl(c.total)}</span></div>`}
+function orcSumHTML(d){const c=orcCalc(d);return`${c.its.map(i=>`<div><span>${esc(i.nome)} x${i.q}</span><span class="tnum">${brl(i.sub)}</span></div>`).join('')||'<div><span class="muted">Nenhum item</span><span></span></div>'}${c.desc?`<div><span>Desconto de ${+d.desconto}%</span><span class="tnum">- ${brl(c.desc)}</span></div>`:''}<div class="tot"><span>Total</span><span class="tnum">${brl(c.total)}</span></div>${d.pagamento?`<div><span class="muted">${esc(parcTxt(d.pagamento,d.parcelas,c.total))}</span><span></span></div>`:''}`}
 
 /* Financeiro, catálogo e sistema */
 function mConta(m){const tp=m.d.tipo;return dlg(m.id?'Editar conta':'Nova conta',m.id&&m.d.origem==='automatico'?'Lançada automaticamente por agendamento ou orçamento':'',`<form class="form-grid" data-form="conta" id="cf">
   ${segP(m,'Tipo','tipo',[['receber','A receber'],['pagar','A pagar']],{rr:1,cls:'span2'})}${fi(m,'Descrição','descricao',{req:1,cls:'span2'})}
   ${fi(m,'Categoria','categoria',{t:'select',opts:CATS_FIN[tp]})}${fi(m,'Valor (R$)','valor',{t:'number',min:0.01,step:'0.01',req:1})}${fi(m,'Vencimento','vencimento',{t:'date',req:1})}
   ${fi(m,'Natureza','natureza',{t:'select',opts:tp==='receber'?[['variavel','Variável'],['recorrente','Recorrente (todo mês)']]:[['fixa','Fixa (todo mês)'],['variavel','Variável']]})}
-  ${tp==='receber'?fi(m,'Cliente','tutorId',{t:'select',opts:tutorOpts(),blank:'Sem cliente'}):''}${fi(m,'Forma de pagamento','pagamento',{t:'select',opts:PAGS,blank:'Não definida'})}
+  ${tp==='receber'?fi(m,'Cliente','tutorId',{t:'select',opts:tutorOpts(),blank:'Sem cliente'}):''}${pagFields(m,+m.d.valor||0,{blank:'Não definida'})}
   ${fi(m,tp==='receber'?'Já foi recebido':'Já foi pago','pago',{t:'check',cls:'span2'})}${fi(m,'Observações','obs',{cls:'span2'})}</form>`,
   `${m.id?`<div class="left"><button type="button" class="btn danger" data-a="conta-del" data-id="${m.id}">Excluir conta</button></div>`:''}${cancelBtn}${saveBtn('cf','Salvar conta')}`)}
 function mSvc(m){const k=CATS[m.d.cat]||{};return dlg(m.id?'Editar serviço':'Novo serviço','',`<form class="form-grid" data-form="svc" id="sf">${fi(m,'Nome do serviço','nome',{req:1,cls:'span2'})}
@@ -1509,7 +1547,7 @@ function mNovo(){const it=[['ag-new','cal','Agendamento','Banho, creche, hospeda
   return dlg('Criar novo','',`<div class="cat-cards">${it.map(([a,i,l,dsc])=>`<button type="button" class="cat-card" data-a="${a}" data-quick="1" style="text-align:left">${ic(i,22)}<span><b>${l}</b><span class="small">${dsc}</span></span></button>`).join('')}</div>`,'','')}
 function mCopy(m){return dlg('Copie a mensagem','O navegador não deixou copiar sozinho. Selecione o texto e copie.',`<label for="copy-ta" class="sr">Mensagem</label><textarea id="copy-ta" readonly style="min-height:180px">${esc(m.text)}</textarea>`,`<button class="btn primary" data-a="close">Pronto</button>`,'sm')}
 function mConfirm(m){return dlg(m.title,'',`<p>${m.text}</p>`,`<button class="btn" data-a="close">Voltar</button><button class="btn ${m.danger===false?'primary':'danger solid'}" data-a="confirm-ok">${m.ok}</button>`,'sm')}
-const MODALS={ag:mAg,agd:mAgD,ck:mCk,tutor:mTutor,tutorv:mTutorV,pet:mPet,petv:mPetV,vac:mVac,lead:mLead,leadv:mLeadV,orc:mOrc,conta:mConta,svc:mSvc,prod:mProd,user:mUser,perfil:mPerfil,modelo:mModelo,lemb:mLemb,rap:mRap,novo:mNovo,copy:mCopy,confirm:mConfirm};
+const MODALS={ag:mAg,agd:mAgD,ck:mCk,tutor:mTutor,tutorv:mTutorV,pet:mPet,petv:mPetV,vac:mVac,lead:mLead,leadv:mLeadV,orc:mOrc,lost:mLost,conta:mConta,svc:mSvc,prod:mProd,user:mUser,perfil:mPerfil,modelo:mModelo,lemb:mLemb,rap:mRap,novo:mNovo,copy:mCopy,confirm:mConfirm};
 function renderModals(fresh){
   const scr=[...$modal.querySelectorAll('.dlg')].map(d=>d.scrollTop),fid=document.activeElement&&$modal.contains(document.activeElement)?document.activeElement.id:null;
   $modal.innerHTML=ui.stack.map((m,i)=>`<div class="ov" data-ov="${i}" style="z-index:${60+i}"${i<ui.stack.length-1?' aria-hidden="true"':''}>${MODALS[m.type](m)}</div>`).join('');
@@ -1521,6 +1559,7 @@ function renderModals(fresh){
 }
 
 
+ICONS.cart='<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.6 12.4a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 2-1.5L22 8H6"/>';
 ICONS.wallet='<rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M16 15h2"/>';
 
 /* ================= render ================= */
@@ -1530,7 +1569,7 @@ function render(){
   const same=ui.last===ui.view,st=$main.scrollTop,wy=window.scrollY;
   ui.lem={};lembretes().forEach(l=>ui.lem[l.k]=l);
   $side.innerHTML=sideHTML();$side.classList.toggle('open',ui.menu);
-  $wrap.innerHTML=demo()+VIEWS[ui.view]();
+  $wrap.classList.toggle('full',ui.view==='whatsapp');$wrap.innerHTML=demo()+VIEWS[ui.view]();
   if(same){$main.scrollTop=st;window.scrollTo(0,wy)}else{$main.scrollTop=0;window.scrollTo(0,0)}
   ui.last=ui.view;
   const qr=document.getElementById('qr');if(qr)drawQR(qr);
@@ -1540,8 +1579,8 @@ function render(){
 }
 
 /* ================= aberturas ================= */
-function openAg(petId,id){let d;if(id){const a=ag(id);d=clone({petId:a.petId,cat:a.cat,servicoId:a.servicoId,inicio:a.inicio,fim:a.fim,hora:a.hora,dur:a.dur,desconto:a.desconto||0,pagamento:a.pagamento,status:a.status,obs:a.obs||'',detalhes:a.detalhes||{},extras:a.extras||[]})}
-  else{const cats=catsAg(),p=pet(petId);d={petId:petId||'',cat:cats.includes('estetica')?'estetica':cats[0],servicoId:'',inicio:T,fim:addDays(T,1),hora:'09:00',dur:0,desconto:0,pagamento:'Pix',status:'confirmado',obs:'',detalhes:{},extras:[]};
+function openAg(petId,id){let d;if(id){const a=ag(id);d=clone({petId:a.petId,cat:a.cat,servicoId:a.servicoId,inicio:a.inicio,fim:a.fim,hora:a.hora,dur:a.dur,desconto:a.desconto||0,pagamento:a.pagamento,parcelas:a.parcelas||'1',status:a.status,obs:a.obs||'',detalhes:a.detalhes||{},extras:a.extras||[]})}
+  else{const cats=catsAg(),p=pet(petId);d={petId:petId||'',cat:cats.includes('estetica')?'estetica':cats[0],servicoId:'',inicio:T,fim:addDays(T,1),hora:'09:00',dur:0,desconto:0,pagamento:'Pix',parcelas:'1',status:'confirmado',obs:'',detalhes:{},extras:[]};
     if(p&&p.plano&&cats.includes('creche'))d.cat='creche';d.servicoId=agDefaultSvc(d);const s=svc(d.servicoId);d.dur=s&&s.dur||(CATS[d.cat]||{}).dur||0;if(p&&d.cat==='estetica')d.detalhes.pelagem=p.pelagem||''}
   const m={type:'ag',id:id||null,d};const t=top();if(id&&t&&t.type==='agd'&&t.id===id)replaceTop(m);else openModal(m)}
 function petDraft(p){return clone({tutorId:p.tutorId,nome:p.nome,especie:p.especie,raca:p.raca,nascimento:p.nascimento,genero:p.genero,porte:p.porte,peso:p.peso,pelagem:p.pelagem,corPelo:p.corPelo,castrado:p.castrado,plano:p.plano,obs:p.obs,alergias:p.alergias,remedios:p.remedios||[],racao:p.racao||{},rg:p.rg,microchip:p.microchip,carteirinha:p.carteirinha,foto:p.foto,cor:p.cor,vacs:S.vacinas.filter(v=>v.petId===p.id).map(v=>({id:v.id,nome:v.nome,aplicada:v.aplicada,proxima:v.proxima}))})}
@@ -1549,20 +1588,20 @@ function openPet(id,tutorId,from){const d=id?petDraft(pet(id)):{tutorId:tutorId|
 const TUT_BLANK={nome:'',cpf:'',nascimento:'',whats:'',telefone:'',email:'',instagram:'',cep:'',endereco:'',numero:'',complemento:'',bairro:'',cidade:'',origem:'',emergNome:'',emergTel:'',obs:''};
 function openTutor(id,from){openModal({type:'tutor',id:id||null,d:clone(id?Object.assign({},TUT_BLANK,tutor(id)):TUT_BLANK),from:from||null})}
 function nextNum(){return Math.max(99,...S.orcs.map(o=>o.num||0))+1}
-function openOrc(o){o=o||{};if(o.id){const x=orc(o.id);openModal({type:'orc',id:x.id,d:clone(x)});return}
-  const d={num:nextNum(),leadId:null,tutorId:null,petId:null,cliente:{nome:'',whats:'',email:''},pet:{nome:'',especie:S.cfg.especies[0]||'Cão',raca:'',porte:''},itens:[],inicio:'',fim:'',hora:'',desconto:0,pagamento:'Pix',validade:addDays(T,7),obs:'',status:'rascunho',criado:Date.now()};
+function openOrc(o){o=o||{};if(o.id){const x=migOrc(orc(o.id));openModal({type:'orc',id:x.id,d:clone(x)});return}
+  const d={num:nextNum(),leadId:null,tutorId:null,petId:null,cliente:{nome:'',whats:'',email:''},pet:{nome:'',especie:S.cfg.especies[0]||'Cão',raca:'',porte:''},itens:[],inicio:'',fim:'',hora:'',parcelas:'1',desconto:0,pagamento:'Pix',validade:addDays(T,7),obs:'',status:'rascunho',criado:Date.now()};
   const fillT=t=>{d.tutorId=t.id;d.cliente={nome:t.nome,whats:t.whats,email:t.email||''};const p=S.pets.find(x=>x.tutorId===t.id);if(p){d.petId=p.id;d.pet={nome:p.nome,especie:p.especie,raca:p.raca,porte:p.porte}}};
   if(o.tutorId&&tutor(o.tutorId))fillT(tutor(o.tutorId));
   if(o.leadId){const l=lead(o.leadId);d.leadId=l.id;const t=S.tutores.find(x=>x.whats===l.whats);if(t)fillT(t);else{d.cliente={nome:l.nome,whats:l.whats,email:l.email||''};d.pet.nome=l.petNome||'';d.pet.raca=l.petRaca||''}}
   if(o.convId){const c=byId(S.conversas,o.convId);const t=S.tutores.find(x=>x.whats===c.whats);if(t)fillT(t);else d.cliente={nome:c.nome||'',whats:c.whats,email:''};const l=S.leads.find(x=>x.whats===c.whats);if(l){d.leadId=l.id;if(!d.pet.nome){d.pet.nome=l.petNome||'';d.pet.raca=l.petRaca||''}}}
-  openModal({type:'orc',id:null,d})}
-function openConta(id,tipo){const l=id&&lanc(id);const d=l?clone(Object.assign({},l,{pago:l.status==='pago'})):{tipo:tipo||'receber',descricao:'',categoria:CATS_FIN[tipo||'receber'][0],valor:'',vencimento:ui.finMonth===T.slice(0,7)?T:ui.finMonth+'-05',natureza:(tipo||'receber')==='pagar'?'fixa':'variavel',pago:false,pagamento:'',obs:'',origem:'manual',tutorId:''};openModal({type:'conta',id:id||null,d})}
+  openModal({type:'orc',id:null,d,direta:!!o.direta})}
+function openConta(id,tipo){const l=id&&lanc(id);const d=l?clone(Object.assign({},l,{pago:l.status==='pago'})):{tipo:tipo||'receber',descricao:'',categoria:CATS_FIN[tipo||'receber'][0],valor:'',vencimento:ui.finMonth===T.slice(0,7)?T:ui.finMonth+'-05',natureza:(tipo||'receber')==='pagar'?'fixa':'variavel',pago:false,pagamento:'',parcelas:'1',obs:'',origem:'manual',tutorId:''};openModal({type:'conta',id:id||null,d})}
 
 /* ================= regras de negócio ================= */
 function lancDesc(a){const p=pet(a.petId)||{},n=nights(a),ex=(a.extras||[]).map(itemNome);return`${a.cat==='hospedagem'?`Hospedagem ${plural(n,'diária','diárias')}`:svcName(a)}${ex.length?' + '+ex.join(' + ').toLowerCase():''} · ${p.nome||''}`}
 function syncLanc(a){const l=a.lancId&&lanc(a.lancId);
   if(a.status==='a confirmar'||a.status==='cancelado'||a.status==='faltou'||a.valor<=0||a.pacote){if(l&&l.status==='aberto'){S.lancamentos=S.lancamentos.filter(x=>x.id!==l.id);a.lancId=null;return'removido'}return''}
-  const p=pet(a.petId)||{},base={valor:a.valor,vencimento:a.inicio,pagamento:a.pagamento,descricao:lancDesc(a),categoria:(CATS[a.cat]||{}).fin||'Outros',tutorId:p.tutorId||null};
+  const p=pet(a.petId)||{},base={valor:a.valor,vencimento:a.inicio,pagamento:a.pagamento,parcelas:a.parcelas||'1',descricao:lancDesc(a),categoria:(CATS[a.cat]||{}).fin||'Outros',tutorId:p.tutorId||null};
   if(!l){const x=Object.assign({id:uid('l'),tipo:'receber',natureza:'variavel',status:'aberto',origem:'automatico',ref:a.id,obs:''},base);S.lancamentos.push(x);a.lancId=x.id;return'criado'}
   if(l.status==='aberto'&&l.ref===a.id){Object.assign(l,base);return'atualizado'}return''}
 function doStart(a){const p=pet(a.petId)||{};if(a.status==='a confirmar'){a.status='confirmado';syncLanc(a)}a.checkin=Date.now();a.status='em andamento';save();closeAll();render();toast(`${startLabel(a)} de ${p.nome} feito às ${hm(a.checkin)}.`)}
@@ -1571,19 +1610,20 @@ function approveOrc(o){const c=orcCalc(o);
   if(!tu){tu=Object.assign({id:uid('t')},clone(TUT_BLANK),{nome:o.cliente.nome,whats:o.cliente.whats,email:o.cliente.email||'',origem:'Orçamento'});S.tutores.push(tu)}
   let p=(o.petId&&pet(o.petId))||S.pets.find(x=>x.tutorId===tu.id&&norm(x.nome)===norm(o.pet.nome));
   if(!p&&o.pet.nome){p={id:uid('p'),tutorId:tu.id,nome:o.pet.nome,especie:o.pet.especie||'Cão',raca:o.pet.raca||'',porte:o.pet.porte||'',nascimento:'',genero:'',peso:'',pelagem:'',corPelo:'',castrado:'',plano:'',obs:'',alergias:'',remedios:[],racao:{marca:'',outra:'',vezes:'2',qtd:'',obs:''},rg:'',microchip:'',carteirinha:null,foto:null,cor:S.pets.length%6};S.pets.push(p)}
-  const its=c.its,pac=its.find(i=>i.tipo==='svc'&&(svc(i.id)||{}).recorrente),k=1-(+o.desconto||0)/100,first=its.find(i=>i.tipo==='svc');
-  const x={id:uid('l'),tipo:'receber',descricao:`Orçamento #${o.num}: ${its.map(i=>i.nome).join(' + ')}${p?' · '+p.nome:''}`,categoria:pac?'Pacotes':first?((CATS[(svc(first.id)||{}).cat]||{}).fin||'Outros'):'Produtos',valor:c.total,vencimento:o.inicio||T,natureza:pac?'recorrente':'variavel',status:'aberto',origem:'automatico',ref:o.id,pagamento:o.pagamento,obs:'',tutorId:tu.id};
+  const its=c.its,pac=its.find(i=>i.tipo==='svc'&&(svc(i.id)||{}).recorrente),k=1-(+o.desconto||0)/100,first=its.find(i=>i.tipo==='svc'),parc=isCred(o.pagamento)?String(+o.parcelas||1):'1';
+  const x={id:uid('l'),tipo:'receber',descricao:`Venda #${o.num}: ${its.map(i=>i.nome).join(' + ')}${p?' · '+p.nome:''}${+parc>1?` (${parc}x no crédito)`:''}`,categoria:pac?'Pacotes':first?((CATS[(svc(first.id)||{}).cat]||{}).fin||'Outros'):'Produtos',valor:c.total,vencimento:orcFirst(o)||T,natureza:pac?'recorrente':'variavel',status:'aberto',origem:'automatico',ref:o.id,pagamento:o.pagamento,parcelas:parc,obs:'',tutorId:tu.id};
   S.lancamentos.push(x);
   let n=0,skipped=0;
   if(p){if(pac)p.plano=pac.id;
-    its.filter(i=>i.tipo==='svc').forEach(i=>{const s=svc(i.id);if(!s||s.recorrente||s.cat==='extra')return;if(!o.inicio){skipped++;return}
-      if(s.cat==='hospedagem'&&!(o.fim>o.inicio)){skipped++;return}
-      S.ags.push({id:uid('a'),petId:p.id,cat:s.cat,servicoId:s.id,inicio:o.inicio,fim:s.cat==='hospedagem'?o.fim:o.inicio,hora:o.hora||'09:00',dur:s.dur||0,valor:Math.round(i.sub*k*100)/100,desconto:+o.desconto||0,pagamento:o.pagamento,status:'confirmado',checkin:null,checkout:null,pacote:false,lancId:x.id,obs:'',detalhes:{},extras:[],ident:false,orcId:o.id});n++})}
-  Object.assign(o,{status:'aprovado',tutorId:tu.id,petId:p?p.id:null});
+    its.forEach(i=>{const md=itemModo(i),s=svc(i.id);if(!md||md==='inicio')return;
+      if(!i.data||(md==='periodo'&&!(i.fim>i.data))){skipped++;return}
+      S.ags.push({id:uid('a'),petId:p.id,cat:s.cat,servicoId:s.id,inicio:i.data,fim:md==='periodo'?i.fim:i.data,hora:i.hora||(md==='periodo'?'09:00':'09:00'),dur:s.dur||0,valor:Math.round(i.sub*k*100)/100,desconto:+o.desconto||0,pagamento:o.pagamento,parcelas:parc,status:'confirmado',checkin:null,checkout:null,pacote:false,lancId:x.id,obs:'',detalhes:{},extras:[],ident:false,orcId:o.id});n++})}
+  Object.assign(o,{status:'aprovado',tutorId:tu.id,petId:p?p.id:null,fechado:Date.now()});
   const l=lead(o.leadId);if(l){l.etapa='fechado';l.tutorId=tu.id}
   return{n,skipped,total:c.total,nat:x.natureza}}
 function saveOrcDraft(m){const d=m.d;if(!d.cliente.nome.trim()||!d.cliente.whats.trim()){toast('Preencha o nome e o WhatsApp do cliente.');return null}if(!d.itens.length){toast('Adicione pelo menos um serviço ou produto.');return null}
   let o=m.id&&orc(m.id),isNew=!o;if(!o){o={id:uid('o')};S.orcs.push(o)}Object.assign(o,clone(d),{id:o.id});
+  if(m.direta){m.id=o.id;m.d=clone(o);save();return{o,isNew,newLead:false}}
   let l=(o.leadId&&lead(o.leadId))||S.leads.find(x=>x.whats===o.cliente.whats&&x.etapa!=='fechado')||null,newLead=false;
   if(!l){l={id:uid('ld'),nome:o.cliente.nome,whats:o.cliente.whats,email:o.cliente.email||'',petNome:o.pet.nome,petRaca:o.pet.raca,interesse:orcCalc(o).its.map(i=>i.nome).join(', '),origem:S.conversas.some(c=>c.whats===o.cliente.whats)?'WhatsApp':'Orçamento',etapa:'orcamento',criado:Date.now(),motivo:'',tutorId:o.tutorId};S.leads.push(l);newLead=true}
   else if(l.etapa==='novo'||l.etapa==='perdido')l.etapa='orcamento';
@@ -1659,17 +1699,18 @@ const A={
   'prod-edit':b=>openModal({type:'prod',id:b.dataset.id,d:clone(prod(b.dataset.id))}),
   'prod-del':b=>{const p=prod(b.dataset.id);confirmDlg({title:'Excluir item?',text:`${esc(p.nome)} sai do catálogo.`,ok:'Excluir',fn:()=>{S.produtos=S.produtos.filter(x=>x.id!==p.id);ui.stack=ui.stack.filter(m=>m.id!==p.id);toast('Item excluído.')}})},
   'prod-f':b=>{ui.prodTipo=b.dataset.v;render()},
-  'item-add':b=>{const m=top(),path=b.dataset.path,arr=getPath(m.d,path)||[];const cats=(b.dataset.cats||'').split(',').filter(Boolean);const s=S.servicos.find(x=>catOn(x.cat)&&(!cats.length||cats.includes(x.cat)));const p=S.produtos[0];arr.push(s?{tipo:'svc',id:s.id,q:1}:{tipo:'prod',id:p.id,q:1});setPath(m.d,path,arr);renderModals()},
+  'item-add':b=>{const m=top(),path=b.dataset.path,arr=getPath(m.d,path)||[];const cats=(b.dataset.cats||'').split(',').filter(Boolean);const s=S.servicos.find(x=>catOn(x.cat)&&(!cats.length||cats.includes(x.cat)));const p=S.produtos[0];arr.push(s?{tipo:'svc',id:s.id,q:1,data:'',fim:'',hora:''}:{tipo:'prod',id:p.id,q:1,data:'',fim:'',hora:''});setPath(m.d,path,arr);renderModals()},
   'item-del':b=>{const m=top();getPath(m.d,b.dataset.path).splice(+b.dataset.i,1);renderModals()},
   /* leads e orçamentos */
   'lead-new':()=>openModal({type:'lead',d:{nome:'',whats:'',email:'',origem:'WhatsApp',petNome:'',petRaca:'',interesse:'',etapa:'novo',motivo:''}}),
-  'lead-edit':b=>openModal({type:'lead',id:b.dataset.id,d:clone(lead(b.dataset.id))}),
+  'lead-edit':b=>{const d=clone(lead(b.dataset.id));if(d.motivo&&!MOTIVOS.includes(d.motivo)){d.motivoOutro=d.motivo;d.motivo='Outro motivo'}openModal({type:'lead',id:b.dataset.id,d})},
   'lead-v':b=>{if(lead(b.dataset.id))openModal({type:'leadv',id:b.dataset.id})},
   'lead-del':b=>{const l=lead(b.dataset.id);confirmDlg({title:'Excluir lead?',text:`O lead de ${esc(l.nome)} será excluído. Os orçamentos continuam salvos.`,ok:'Excluir lead',fn:()=>{S.leads=S.leads.filter(x=>x.id!==l.id);ui.stack=ui.stack.filter(m=>m.id!==l.id);toast('Lead excluído.')}})},
   'leads-view':b=>{ui.leadsView=b.dataset.v;render()},
   'lead-reopen':b=>{const l=lead(b.dataset.id);l.etapa='novo';l.motivo='';save();render();toast('Lead reaberto em Novo.')},
   'lead-conv':b=>{const l=lead(b.dataset.id);waOpenFor(l.whats,l.nome,'')},
-  'orc-new':b=>openOrc({tutorId:b.dataset.tutor,leadId:b.dataset.lead,convId:b.dataset.conv}),
+  'orc-new':b=>openOrc({tutorId:b.dataset.tutor,leadId:b.dataset.lead,convId:b.dataset.conv,direta:!!b.dataset.direta}),
+  'orc-sell':()=>{const m=top();const r0=saveOrcDraft(m);if(!r0)return;const r=approveOrc(r0.o);m.direta=false;m.d=clone(r0.o);save();render();toast(`Venda #${r0.o.num} fechada. ${brl(r.total)} em contas a receber${r.n?`, ${plural(r.n,'agendamento criado','agendamentos criados')}`:''}${r.skipped?`. ${plural(r.skipped,'serviço ficou','serviços ficaram')} sem data: agende pela agenda`:''}.`)},
   orc:b=>{if(orc(b.dataset.id))openOrc({id:b.dataset.id})},
   'orc-f':b=>{ui.orcSt=b.dataset.v;render()},
   'orc-save':()=>{const r=saveOrcDraft(top());if(!r)return;render();toast(`Orçamento #${r.o.num} salvo.${r.newLead?' Lead criado no funil em Orçamento enviado.':' Lead atualizado no funil.'}`)},
@@ -1677,11 +1718,11 @@ const A={
   'orc-copy-d':()=>{const m=top();copy(orcText(m.d),'Texto do orçamento copiado.');if(m.id){const o=orc(m.id);if(o.status==='rascunho'){o.status='enviado';m.d.status='enviado';save();render()}}},
   'orc-copy':b=>{const o=orc(b.dataset.id);copy(orcText(o),'Texto do orçamento copiado.');if(o.status==='rascunho'){o.status='enviado';save();render()}},
   'orc-wa':b=>{const o=orc(b.dataset.id);waOpenFor(o.cliente.whats,o.cliente.nome,orcText(o),{orc:o.id})},
-  'orc-approve':()=>{const m=top();const r0=saveOrcDraft(m);if(!r0)return;const o=r0.o;confirmDlg({title:'Cliente aprovou?',text:`${brl(orcCalc(o).total)} vai para contas a receber${o.inicio?' e os horários entram na agenda':''}. ${esc(o.cliente.nome)} e ${esc(o.pet.nome||'o pet')} viram cadastro, se ainda não forem.`,ok:'Aprovar orçamento',danger:false,
-    fn:()=>{const r=approveOrc(o);m.d=clone(o);toast(`Aprovado. ${brl(r.total)} em contas a receber${r.n?`, ${plural(r.n,'agendamento criado','agendamentos criados')}`:''}${r.skipped?`. ${plural(r.skipped,'serviço ficou','serviços ficaram')} sem data: agende pela agenda`:''}.`)}})},
-  'orc-lose':()=>{top().lose=true;top().d.motivo=top().d.motivo||'Achou o preço alto';renderModals()},
+  'orc-approve':()=>{const m=top();const r0=saveOrcDraft(m);if(!r0)return;const o=r0.o;confirmDlg({title:'Cliente aprovou?',text:`O orçamento vira venda. ${brl(orcCalc(o).total)} vai para contas a receber${orcFirst(o)?' e os serviços com data entram na agenda':''}. ${esc(o.cliente.nome)} e ${esc(o.pet.nome||'o pet')} viram cadastro, se ainda não forem.`,ok:'Fechar venda',danger:false,
+    fn:()=>{const r=approveOrc(o);m.d=clone(o);toast(`Venda fechada. ${brl(r.total)} em contas a receber${r.n?`, ${plural(r.n,'agendamento criado','agendamentos criados')}`:''}${r.skipped?`. ${plural(r.skipped,'serviço ficou','serviços ficaram')} sem data: agende pela agenda`:''}.`)}})},
+  'orc-lose':()=>{top().lose=true;top().d.motivo='';top().d.motivoOutro='';renderModals()},
   'orc-lose-x':()=>{top().lose=false;renderModals()},
-  'orc-lose-ok':()=>{const m=top(),r=saveOrcDraft(m);if(!r)return;const o=r.o;o.status='recusado';o.motivo=m.d.motivo;const l=lead(o.leadId);if(l&&!S.orcs.some(x=>x.leadId===l.id&&x.status!=='recusado')){l.etapa='perdido';l.motivo=o.motivo}m.d=clone(o);m.lose=false;save();render();toast('Orçamento marcado como recusado.')},
+  'orc-lose-ok':()=>{const m=top();if(!m.d.motivo){toast('Escolha o motivo.');return}if(m.d.motivo==='Outro motivo'&&!String(m.d.motivoOutro||'').trim()){toast('Escreva qual foi o motivo.');return}const mt=motivoTxt(m.d);const r=saveOrcDraft(m);if(!r)return;const o=r.o;o.status='recusado';o.motivo=mt;delete o.motivoOutro;const l=lead(o.leadId);if(l&&!S.orcs.some(x=>x.leadId===l.id&&x.status!=='recusado')){l.etapa='perdido';l.motivo=o.motivo}m.d=clone(o);m.lose=false;save();render();toast('Orçamento marcado como perdido.')},
   'orc-reopen':()=>{const m=top(),o=orc(m.id);o.status='enviado';o.motivo='';const l=lead(o.leadId);if(l&&l.etapa==='perdido')l.etapa='orcamento';m.d=clone(o);save();render();toast('Orçamento reaberto.')},
   /* whatsapp */
   'wa-open':b=>{ui.conv=b.dataset.id;const c=byId(S.conversas,ui.conv);if(c)c.naoLidas=0;ui.draft='';ui.draftLem=null;ui.draftOrc=null;ui.reply=null;ui.pop=null;save();render()},
@@ -1740,7 +1781,7 @@ function livePrev(){const m=top(),el=document.getElementById('mod-prev');if(m&&e
 /* ================= salvar formulários ================= */
 const F={
   ag:m=>{const d=m.d,errs=agCheck(d,m.id);if(errs.length){toast(errs[0]);return}const c=agCalc(d);
-    const f={petId:d.petId,cat:d.cat,servicoId:d.servicoId,inicio:d.inicio,fim:d.cat==='hospedagem'?d.fim:d.inicio,hora:d.hora||'09:00',dur:+d.dur||0,valor:c.total,desconto:+d.desconto||0,pagamento:d.pagamento,status:d.status,pacote:d.servicoId==='pacote',obs:d.obs||'',detalhes:clone(d.detalhes||{}),extras:clone((d.extras||[]).filter(e=>+e.q>0))};
+    const f={petId:d.petId,cat:d.cat,servicoId:d.servicoId,inicio:d.inicio,fim:d.cat==='hospedagem'?d.fim:d.inicio,hora:d.hora||'09:00',dur:+d.dur||0,valor:c.total,desconto:+d.desconto||0,pagamento:d.pagamento,parcelas:isCred(d.pagamento)?String(d.parcelas||1):'1',status:d.status,pacote:d.servicoId==='pacote',obs:d.obs||'',detalhes:clone(d.detalhes||{}),extras:clone((d.extras||[]).filter(e=>+e.q>0))};
     if(m.id){const a=ag(m.id);Object.assign(a,f);const s=syncLanc(a);save();closeTop();render();toast(`Agendamento atualizado${s==='atualizado'?'. Conta a receber ajustada':s==='criado'?'. Valor em contas a receber':s==='removido'?'. Lançamento em aberto removido':''}.`);return}
     const a=Object.assign({id:uid('a'),checkin:null,checkout:null,lancId:null,ident:false},f);S.ags.push(a);syncLanc(a);save();closeTop();render();
     toast(a.status==='confirmado'?`Agendamento de ${pet(a.petId).nome} criado${a.lancId?', valor em contas a receber':''}${S.cfg.gcal?' e no Google Agenda':''}.`:'Agendamento criado como a confirmar. O lembrete aparece no painel.')},
@@ -1758,10 +1799,10 @@ const F={
     closeTop();render();toast(isNew?`${p.nome} cadastrado.`:`Ficha de ${p.nome} atualizada.`)},
   vac:m=>{const d=m.d;if(!d.petId){toast('Escolha o pet.');return}if(!String(d.nome).trim()){toast('Escreva o nome da vacina.');return}if(d.proxima<=d.aplicada){toast('A próxima dose precisa ser depois da aplicação.');return}
     if(m.id)Object.assign(byId(S.vacinas,m.id),{nome:d.nome.trim(),aplicada:d.aplicada,proxima:d.proxima,petId:d.petId});else S.vacinas.push({id:uid('v'),petId:d.petId,nome:d.nome.trim(),aplicada:d.aplicada,proxima:d.proxima});save();closeTop();render();toast(m.id?'Vacina atualizada.':`${d.nome} registrada no cartão de ${pet(d.petId).nome}.`)},
-  lead:m=>{const d=m.d;if(m.id){Object.assign(lead(m.id),clone(d));save();closeTop();render();toast('Lead atualizado.');return}
+  lead:m=>{const d=m.d;if(m.id){if(d.etapa==='perdido'&&!d.motivo){toast('Escolha o motivo da perda.');return}const x=clone(d);x.motivo=d.etapa==='perdido'?motivoTxt(d):'';delete x.motivoOutro;Object.assign(lead(m.id),x);save();closeTop();render();toast('Lead atualizado.');return}
     const l=Object.assign({id:uid('ld'),criado:Date.now(),motivo:'',tutorId:(S.tutores.find(x=>x.whats===d.whats)||{}).id||null},clone(d),{etapa:'novo',interesse:d.interesse||'A definir'});S.leads.push(l);const c=S.conversas.find(x=>x.whats===l.whats);if(c&&!c.nome)c.nome=l.nome;save();replaceTop({type:'leadv',id:l.id});render();toast(`Lead de ${l.nome} criado em Novo.`)},
   conta:m=>{const d=m.d,v=parseFloat(d.valor);if(!(v>0)){toast('Informe um valor maior que zero.');return}
-    const o={tipo:d.tipo,descricao:String(d.descricao).trim(),categoria:d.categoria,valor:Math.round(v*100)/100,vencimento:d.vencimento,natureza:d.natureza,status:d.pago?'pago':'aberto',pagamento:d.pagamento,obs:d.obs||'',tutorId:d.tipo==='receber'?(d.tutorId||null):null};
+    const o={tipo:d.tipo,descricao:String(d.descricao).trim(),categoria:d.categoria,valor:Math.round(v*100)/100,vencimento:d.vencimento,natureza:d.natureza,status:d.pago?'pago':'aberto',pagamento:d.pagamento,parcelas:isCred(d.pagamento)?String(d.parcelas||1):'1',obs:d.obs||'',tutorId:d.tipo==='receber'?(d.tutorId||null):null};
     if(m.id)Object.assign(lanc(m.id),o);else S.lancamentos.push(Object.assign({id:uid('l'),origem:'manual',ref:null},o));save();closeTop();render();toast(m.id?'Conta atualizada.':'Conta lançada.')},
   svc:m=>{const d=m.d,o={nome:String(d.nome).trim(),cat:d.cat,unidade:d.unidade,valor:Math.round(parseFloat(d.valor||0)*100)/100,dur:+d.dur||0,recorrente:!!d.recorrente,obs:d.obs||''};if(m.id)Object.assign(svc(m.id),o);else S.servicos.push(Object.assign({id:uid('s')},o));save();closeTop();render();toast(`${o.nome} salvo.`)},
   prod:m=>{const d=m.d,o={nome:String(d.nome).trim(),tipo:d.tipo,categoria:String(d.categoria||'').trim()||'Outros',valor:Math.round(parseFloat(d.valor||0)*100)/100,estoque:Math.max(0,parseInt(d.estoque,10)||0),unidade:d.unidade,obs:d.obs||''};if(m.id)Object.assign(prod(m.id),o);else S.produtos.push(Object.assign({id:uid('pr')},o));save();closeTop();render();toast(`${o.nome} salvo.`)},
@@ -1772,6 +1813,7 @@ const F={
     const below=ui.stack[ui.stack.length-2];if(below&&below.type==='lemb'&&m.from==='lemb')below.d.modeloId=id;save();closeTop();render();toast('Modelo salvo.')},
   lemb:m=>{const d=m.d;if(!d.modeloId){toast('Escolha um modelo de mensagem.');return}const o={nome:String(d.nome).trim()||GATILHOS[d.gatilho].l,gatilho:d.gatilho,cat:GATILHOS[d.gatilho].cat?d.cat:undefined,dias:Math.max(0,parseInt(d.dias,10)||0),modeloId:d.modeloId,ativo:!!d.ativo};
     if(m.id)Object.assign(byId(S.cfg.lembretes,m.id),o);else S.cfg.lembretes.push(Object.assign({id:uid('lb'),padrao:false},o));save();closeTop();render();toast('Lembrete salvo.')},
+  lost:m=>{const d=m.d;if(!d.motivo){toast('Escolha o motivo.');return}const l=lead(m.id);l.etapa='perdido';l.motivo=motivoTxt(d);S.orcs.filter(o=>o.leadId===l.id&&(o.status==='enviado'||o.status==='rascunho')).forEach(o=>{o.status='recusado';o.motivo=l.motivo});save();closeTop();render();toast(`${l.nome} foi para Perdido.`)},
   rap:m=>{const d=m.d,at=String(d.atalho).trim().toLowerCase().replace(/\s+/g,'');if(!/^\/\S+$/.test(at)){toast('O atalho começa com barra, sem espaço. Ex.: /oi');return}if(S.cfg.rapidas.some(r=>r.atalho===at&&r.id!==m.id)){toast('Já existe uma resposta com esse atalho.');return}
     if(m.id)Object.assign(byId(S.cfg.rapidas,m.id),{atalho:at,texto:d.texto});else S.cfg.rapidas.push({id:uid('q'),atalho:at,texto:d.texto});save();closeTop();render();toast('Resposta rápida salva.')},
   'cfg-empresa':(m,f)=>{const fd=new FormData(f);Object.keys(S.cfg.empresa).forEach(k=>{if(fd.has(k))S.cfg.empresa[k]=String(fd.get(k)).trim()});save();render();toast('Dados da empresa salvos.')},
@@ -1839,6 +1881,16 @@ document.addEventListener('submit',e=>{const f=e.target,k=f.dataset.form;if(!k||
 document.addEventListener('keydown',e=>{
   if(e.target&&e.target.id==='wa-text'&&e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();const sp=document.getElementById('slash-pop'),first=sp&&sp.querySelector('[data-a="wa-rapida"]');if(first){first.click();return}A['wa-send']();return}
   if(e.key==='Escape'){if(ui.pop){ui.pop=null;if(ui.view==='whatsapp'){const ta=document.getElementById('wa-text');if(ta)ui.draft=ta.value;render()}return}if(ui.stack.length)closeTop();else if(ui.menu){ui.menu=false;render()}}});
+/* arrastar leads entre as etapas */
+function moveLead(id,etapa){const l=lead(id);if(!l||l.etapa===etapa)return;
+  if(etapa==='perdido'){openModal({type:'lost',id,d:{motivo:'',motivoOutro:''}});return}
+  const from=l.etapa;l.etapa=etapa;if(from==='perdido')l.motivo='';save();render();
+  const abertos=S.orcs.filter(o=>o.leadId===id&&(o.status==='enviado'||o.status==='rascunho'));
+  toast(etapa==='fechado'&&abertos.length?`${l.nome} em Fechado. Para lançar no financeiro, abra o orçamento #${abertos[0].num} e marque que o cliente aprovou.`:`${l.nome} foi para ${ET.find(e=>e[0]===etapa)[1]}.`)}
+document.addEventListener('dragstart',e=>{const c=e.target.closest&&e.target.closest('[data-drag]');if(!c)return;e.dataTransfer.setData('text/plain',c.dataset.drag);e.dataTransfer.effectAllowed='move';ui.dragging=c.dataset.drag;requestAnimationFrame(()=>c.classList.add('dragging'))});
+document.addEventListener('dragend',e=>{ui.dragging=null;document.querySelectorAll('.dragging,.drop-on').forEach(x=>x.classList.remove('dragging','drop-on'))});
+document.addEventListener('dragover',e=>{const col=e.target.closest&&e.target.closest('[data-drop]');if(!col||!ui.dragging)return;e.preventDefault();e.dataTransfer.dropEffect='move';document.querySelectorAll('.drop-on').forEach(x=>x!==col&&x.classList.remove('drop-on'));col.classList.add('drop-on')});
+document.addEventListener('drop',e=>{const col=e.target.closest&&e.target.closest('[data-drop]');if(!col)return;e.preventDefault();const id=e.dataTransfer.getData('text/plain')||ui.dragging;col.classList.remove('drop-on');ui.dragging=null;if(id)moveLead(id,col.dataset.drop)});
 window.addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(VIEWS[v]){ui.view=v;ui.menu=false;render()}});
 
 load();
