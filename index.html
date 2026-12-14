@@ -562,11 +562,18 @@ legend{padding:0;margin-bottom:8px}
 .bub .meta{display:flex;justify-content:flex-end;align-items:center;gap:4px;font-size:12px;color:var(--muted);margin-top:2px}
 .bub .meta .tick{color:var(--muted)}.bub .meta .tick.read{color:#34B7F1}
 .react{position:relative;margin-top:-8px;z-index:1;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:0 6px;font-size:15px;line-height:22px;box-shadow:0 1px 2px rgba(0,0,0,.1)}
-.msg-acts{display:none;gap:4px;margin-top:4px}
-.bub-wrap:hover .msg-acts,.bub-wrap:focus-within .msg-acts,.bub-wrap.open .msg-acts{display:flex}
-.msg-acts button{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;cursor:pointer;color:var(--muted)}
+/* ações flutuam ao lado do balão (fora do fluxo): hover não mexe no layout */
+.msg-acts{position:absolute;top:50%;transform:translateY(-50%);z-index:3;display:flex;gap:4px;visibility:hidden;opacity:0;transition:opacity .12s ease,visibility 0s linear .12s}
+.bub-wrap.out .msg-acts{right:100%;padding-right:6px;flex-direction:row-reverse}
+.bub-wrap.in .msg-acts{left:100%;padding-left:6px}
+.bub-wrap:hover .msg-acts,.bub-wrap:focus-within .msg-acts,.bub-wrap.open .msg-acts{visibility:visible;opacity:1;transition-delay:0s}
+.msg-acts button{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;cursor:pointer;color:var(--muted);box-shadow:0 1px 2px rgba(0,0,0,.08)}
 .msg-acts button:hover{color:var(--fg);background:var(--surface-2)}
-.react-pick{display:flex;gap:2px;padding:4px;border-radius:999px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow);margin-top:4px}
+@media (max-width:600px){.msg-acts{flex-direction:column}.bub-wrap.out .msg-acts{flex-direction:column}}
+.react-pick{position:absolute;bottom:100%;margin-bottom:6px;z-index:4;display:flex;gap:2px;padding:4px;border-radius:999px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow);white-space:nowrap}
+.bub-wrap.out .react-pick{right:0}
+.bub-wrap.in .react-pick{left:0}
+.msgs>.bub-wrap:nth-child(-n+2) .react-pick{bottom:auto;top:100%;margin:6px 0 0}
 .react-pick button{width:34px;height:34px;border:0;border-radius:50%;background:transparent;font-size:18px;cursor:pointer}
 .react-pick button:hover{background:var(--surface-2)}
 .composer{position:relative}
