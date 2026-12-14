@@ -599,9 +599,26 @@ legend{padding:0;margin-bottom:8px}
 .mini{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);font-weight:600}
 .mini input{min-height:42px;padding:8px 12px;font-size:15px;width:auto;min-width:150px}
 .li-when .small{padding-bottom:10px}
-.lcard[draggable="true"]{cursor:grab}
-.lcard.dragging{opacity:.45}
-.col.drop-on{outline:2px dashed var(--accent);outline-offset:-2px;background:var(--accent-soft,rgba(29,95,209,.08))}
+/* v3.10: arrastar entre colunas (mouse, toque e caneta) */
+[data-drag]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+[data-drag]:not([data-drag-handle]){cursor:grab}
+.drag-h{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;margin:-4px -6px -4px 0;border-radius:8px;color:var(--muted);cursor:grab;touch-action:none;flex:none}
+.drag-h:hover{background:var(--surface-2);color:var(--fg)}
+.dragging{opacity:.4}
+.dnd-ghost{position:fixed!important;left:0!important;top:0!important;z-index:300;pointer-events:none;margin:0;transform-origin:20px 20px;box-shadow:0 14px 34px rgba(0,0,0,.22);border-radius:12px;opacity:.96;list-style:none}
+body.dnd-on,body.dnd-on *{cursor:grabbing!important;-webkit-user-select:none;user-select:none}
+.drop-on{outline:2px dashed var(--accent);outline-offset:-2px;background:var(--accent-soft,rgba(29,95,209,.08))!important}
+.drop-no{outline:2px dashed var(--bad,#C0392B);outline-offset:-2px}
+.ins-before{box-shadow:0 -4px 0 -1px var(--accent)}
+.pn-zone{min-height:0;border-radius:16px}
+.pn-card{position:relative}
+.pn-card>.drag-h{position:absolute;top:10px;right:10px;margin:0;z-index:1}
+.pn-card>.card-h{padding-right:34px}
+.pn-dz{display:none;align-items:center;justify-content:center;min-height:96px;padding:16px;border:2px dashed var(--line);border-radius:16px;color:var(--muted);font-weight:600;text-align:center}
+body.dnd-pn .pn-dz{display:flex}
+body.dnd-pn .pn-zone{min-height:96px}
+.es-drop{transition:background .12s}
+.toast .t-act{margin-left:14px;background:none;border:0;padding:0;color:inherit;font:inherit;text-decoration:underline;cursor:pointer}
 .wrap.full{max-width:none}
 .wrap.full .wa{height:calc(100dvh - 190px);min-height:520px}
 @media (max-width:820px){.wrap.full .wa{height:auto}}
@@ -682,7 +699,7 @@ function nextBday(n){if(!n)return null;const b=parse(n),t=parse(T);let d=new Dat
 function setPath(o,p,v){const ks=p.split('.');let x=o;for(let i=0;i<ks.length-1;i++){const k=ks[i];if(x[k]==null)x[k]=/^\d+$/.test(ks[i+1])?[]:{};x=x[k]}x[ks[ks.length-1]]=v}
 const getPath=(o,p)=>p.split('.').reduce((x,k)=>x==null?x:x[k],o);
 
-const ICONS={
+const ICONS={grip:'<circle cx="9" cy="6" r="1.2"/><circle cx="15" cy="6" r="1.2"/><circle cx="9" cy="12" r="1.2"/><circle cx="15" cy="12" r="1.2"/><circle cx="9" cy="18" r="1.2"/><circle cx="15" cy="18" r="1.2"/>',
 contrast:'<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/>',
 help:'<circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.9.8c0 1.7-2.5 2.2-2.5 3.9M12 17.2v.1"/>',
 book:'<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/>',
@@ -1054,7 +1071,7 @@ const ui={view:'painel',last:null,closed:{},stack:[],conv:null,draft:'',draftLem
   finMonth:T.slice(0,7),fin:{receber:{nat:'todas',sit:'todos',q:'',cat:''},pagar:{nat:'todas',sit:'todos',q:'',cat:''}},menu:false,lem:{},help:{tab:'rotina',q:'',ctx:null}};
 try{const c=JSON.parse(localStorage.getItem(KEY+'-menu')||'null');if(c)ui.closed=c}catch(e){}
 const $side=document.getElementById('side'),$main=document.getElementById('main'),$wrap=document.getElementById('wrap'),$modal=document.getElementById('modal'),$toasts=document.getElementById('toasts');
-function toast(msg){const el=document.createElement('div');el.className='toast';el.textContent=msg;$toasts.appendChild(el);setTimeout(()=>el.remove(),4400)}
+function toast(msg,act,fn){const el=document.createElement('div');el.className='toast';el.textContent=msg;if(act&&fn){const b=document.createElement('button');b.type='button';b.className='t-act';b.textContent=act;b.addEventListener('click',ev=>{ev.stopPropagation();el.remove();fn()});el.appendChild(b)}$toasts.appendChild(el);setTimeout(()=>el.remove(),act?7000:4400)}
 function copy(text,ok){const done=()=>toast(ok||'Mensagem copiada. É só colar no WhatsApp.');try{navigator.clipboard.writeText(text).then(done,()=>openModal({type:'copy',text}))}catch(e){openModal({type:'copy',text})}}
 function go(v){ui.menu=false;if(!can(v)){toast('Seu perfil não tem acesso a essa área.');return}if(location.hash.slice(1)===v){ui.view=v;render()}else location.hash=v}
 const avUser=(u,cls)=>u&&u.foto?`<span class="av ${cls||''}"><img src="${u.foto}" alt=""></span>`:`<span class="av av2 ${cls||''}" aria-hidden="true">${esc(((u&&u.nome)||'?').charAt(0))}</span>`;
@@ -1095,6 +1112,7 @@ function filt(a,attrs,opts,cur){return`<div class="filters" role="group">${opts.
 /* ================= Painel ================= */
 function kpi(l,n,capN,unit,k){const p=Math.min(100,capN?n/capN*100:0);return`<div class="kpi"><span class="kpi-l">${l}</span><span class="kpi-v">${n} <small>de ${capN} ${unit}</small></span><div class="meter" role="img" aria-label="${n} de ${capN} ${unit}"><i class="${n>=capN?'full':k}" style="width:${p}%"></i></div></div>`}
 function agActs(a,day){const d=day||T;let h='';if((a.status==='confirmado'||a.status==='a confirmar')&&a.inicio<=T&&a.inicio<=d)h+=`<button class="btn sm primary" data-a="ag-start" data-id="${a.id}">${ic('in',16)}${startLabel(a)}</button>`;if(a.status==='em andamento')h+=`<button class="btn sm" data-a="ag-end" data-id="${a.id}">${ic('out',16)}${endLabel(a)}</button>`;return h}
+const dragLi=(h,v)=>v?h.replace('<li class="item"',`<li class="item" data-drag="${v}" title="Arraste para a outra coluna"`):h;
 function agRow(a,meta,act){const p=pet(a.petId)||{},tu=tutor(p.tutorId)||{},pv=petVac(p.id);
   return`<li class="item"><button class="item-main" data-a="agd" data-id="${a.id}">${av(p)}<span class="item-txt"><b>${esc(p.nome||'Pet removido')}</b><span class="muted">${esc(svcName(a))} · ${esc(tu.nome)}</span></span></button>
   <span class="item-meta">${agChip(a)}${a.status!=='confirmado'&&a.status!=='em andamento'?stChip(a):''}${pv.c==='bad'?`<span class="chip bad">${ic('alert',13)}Vacina vencida</span>`:''}${(p.alergias||(p.remedios||[]).length)?`<span class="chip warn" title="${esc([p.alergias&&'Alergia: '+p.alergias,(p.remedios||[]).map(r=>r.nome).join(', ')].filter(Boolean).join(' · '))}">${ic('pill',13)}Cuidados</span>`:''}<span class="muted small">${meta}</span></span>${act}</li>`}
@@ -1126,6 +1144,8 @@ function pnData(){
     naoLidas:S.conversas.reduce((a,c)=>a+(c.naoLidas||0),0)};
 }
 const pnCard=(k,t,sub,body,extra)=>`<section class="card" aria-labelledby="h-pn-${k}"><div class="card-h"><div><h2 id="h-pn-${k}">${t}</h2>${sub?`<p>${sub}</p>`:''}</div>${extra||''}</div>${body}</section>`;
+/* alça de arrastar em qualquer quadro do painel */
+const pnDrag=(k,h)=>h.replace(/<section class="card"([^>]*)>/,(_,at)=>`<section class="card pn-card"${at} data-drag="pn|${k}" data-drag-handle><span class="drag-h" title="Arraste para mudar o quadro de lugar" aria-hidden="true">${ic('grip',18)}</span>`);
 const pnMais=(v,l)=>`<button class="btn sm" data-a="nav" data-v="${v}">${l}${ic('right',16)}</button>`;
 const quando=d=>d===T?'hoje':d===addDays(T,1)?'amanhã':`${wd(d)} ${fmtD(d)}`;
 
@@ -1188,12 +1208,13 @@ function pnPref(uid){const d=pnDefault(),s=(S.painel||{})[uid||me().id];if(!s)re
 function vPainel(){
   const D=pnData(),P=pnPref(),dl=cap(parse(T).toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'}));
   const ks=P.kpis.filter(x=>x.on&&pnOk(PNK[x.k])),cs=P.cards.filter(x=>x.on&&pnOk(PNC[x.k]));
-  const col=pos=>cs.filter(x=>x.pos===pos).map(x=>PNC[x.k].r(D)).join(''),main=col('main'),side=col('side'),full=col('full');
+  const col=pos=>cs.filter(x=>x.pos===pos).map(x=>pnDrag(x.k,PNC[x.k].r(D))).join(''),main=col('main'),side=col('side'),full=col('full');
   let body='';
   if(ks.length)body+=`<section class="kpis" aria-label="Resumo do dia">${ks.map(x=>PNK[x.k].r(D)).join('')}</section>`;
-  if(main&&side)body+=`<div class="cols"><div class="stack">${main}</div><div class="stack">${side}</div></div>`;
-  else if(main||side)body+=`<div class="stack">${main||side}</div>`;
-  if(full)body+=full;
+  const z=(pos,h,txt)=>`<div class="stack pn-zone" data-drop="pn|${pos}">${h||`<div class="pn-dz">${txt}</div>`}</div>`;
+  if(main&&side)body+=`<div class="cols">${z('main',main)}${z('side',side)}</div>`;
+  else if(main||side)body+=z(main?'main':'side',main||side)+z(main?'side':'main','',main?'Solte aqui para levar o quadro para a coluna lateral':'Solte aqui para levar o quadro para a coluna principal');
+  if(cs.length)body+=z('full',full,'Solte aqui para o quadro ocupar a largura toda');
   if(!body)body=`<div class="empty pn-vazio"><p>Seu painel está vazio. Escolha os indicadores e quadros que você quer ver.</p><button class="btn primary" data-a="pn-edit">${ic('sliders')}Personalizar painel</button></div>`;
   return head(esc(dl),'Painel do dia',`<button class="btn" data-a="pn-edit" title="Escolher o que aparece no painel">${ic('sliders')}Personalizar</button>${can('orcamentos')?`<button class="btn" data-a="orc-new">${ic('doc')}Novo orçamento</button>`:''}${btnNovoAg()}`)+body;
 }
@@ -1213,19 +1234,20 @@ function pnRender(){renderModals();const d=$modal.querySelector('.ov:last-child 
 /* ================= Operação ================= */
 function weekStart(s){const d=parse(s);d.setDate(d.getDate()-((d.getDay()+6)%7));return iso(d)}
 function evHTML(a,d){const p=pet(a.petId)||{},k=CATS[a.cat]||{};let sub;if(a.cat==='hospedagem'){sub=d===a.inicio?`Entrada · ${a.hora}`:d===a.fim?'Saída':'Hospedado'}else sub=`${a.hora} · ${svcName(a)}`;
-  return`<button class="ev ${k.cor==='creche'?'creche':k.cor==='hosp'?'hosp':k.cor}${a.status==='a confirmar'?' pend':''}" data-a="agd" data-id="${a.id}"><b>${esc(p.nome||'Pet removido')}</b><span>${esc(sub)}${a.status==='a confirmar'?' · a confirmar':''}${a.status==='em andamento'?' · agora':''}${a.status==='concluido'&&a.cat!=='hospedagem'?' · feito':''}</span></button>`}
+  const mv=(a.status==='a confirmar'||a.status==='confirmado')&&can('agenda');
+  return`<button class="ev ${k.cor==='creche'?'creche':k.cor==='hosp'?'hosp':k.cor}${a.status==='a confirmar'?' pend':''}" data-a="agd" data-id="${a.id}"${mv?` data-drag="ag|${a.id}|${d}" title="Arraste para outro dia para remarcar"`:''}><b>${esc(p.nome||'Pet removido')}</b><span>${esc(sub)}${a.status==='a confirmar'?' · a confirmar':''}${a.status==='em andamento'?' · agora':''}${a.status==='concluido'&&a.cat!=='hospedagem'?' · feito':''}</span></button>`}
 function agTblActs(a){const ed=a.status==='a confirmar'||a.status==='confirmado'||a.status==='em andamento';
   return`<div class="ra">${ib('agd','eye','Ver agendamento',`data-id="${a.id}"`)}${ed?ib('ag-edit','edit','Editar agendamento',`data-id="${a.id}"`):''}${(a.status==='a confirmar'||a.status==='confirmado')?ib('ag-cancel','x','Cancelar agendamento',`data-id="${a.id}"`,'danger'):''}</div>`}
 function vAgenda(){
   if(!ui.week)ui.week=weekStart(T);
   const days=[...Array(7)].map((_,i)=>addDays(ui.week,i)),fc=a=>ui.agCat==='todas'||a.cat===ui.agCat;
   const cols=days.map(d=>{const evs=S.ags.filter(a=>fc(a)&&a.status!=='cancelado'&&(a.cat==='hospedagem'?a.inicio<=d&&d<=a.fim:a.inicio===d)).sort((a,b)=>(a.cat==='hospedagem'?'0':'1').localeCompare(b.cat==='hospedagem'?'0':'1')||byHora(a,b));
-    return`<div class="day${d===T?' today':''}"><div class="day-h"><b>${wd(d)} ${fmtD(d)}</b>${d===T?'<span class="chip acc">Hoje</span>':''}</div>
+    return`<div class="day${d===T?' today':''}" data-drop="ag|${d}"><div class="day-h"><b>${wd(d)} ${fmtD(d)}</b>${d===T?'<span class="chip acc">Hoje</span>':''}</div>
     <div class="day-occ">${catOn('creche')?`<span class="chip ${crecheOcc(d)>=S.cfg.vagasCreche?'warn':'creche'}">Creche ${crecheOcc(d)}/${S.cfg.vagasCreche}</span>`:''}${catOn('hospedagem')?`<span class="chip ${hospOcc(d)>=S.cfg.baias?'warn':'hosp'}">Baias ${hospOcc(d)}/${S.cfg.baias}</span>`:''}</div>
     ${evs.map(a=>evHTML(a,d)).join('')||'<p class="muted small">Nada agendado</p>'}</div>`}).join('');
   const SIT={proximas:a=>(a.status==='confirmado'||a.status==='a confirmar'||a.status==='em andamento')&&(a.cat==='hospedagem'?a.fim>=T:a.inicio>=T),confirmar:a=>a.status==='a confirmar',casa:a=>a.status==='em andamento',concluidas:a=>a.status==='concluido',canceladas:a=>a.status==='cancelado'||a.status==='faltou'};
   const list=S.ags.filter(a=>fc(a)&&(ui.agPac||!a.pacote)&&SIT[ui.agSit](a)).sort((a,b)=>ui.agSit==='concluidas'||ui.agSit==='canceladas'?(b.inicio+b.hora).localeCompare(a.inicio+a.hora):(a.inicio+a.hora).localeCompare(b.inicio+b.hora)).slice(0,80);
-  return head('Todos os serviços em um só lugar','Agenda',`${S.cfg.gcal?`<span class="chip acc">${ic('gcal',14)}Sincronizada com o Google Agenda</span>`:''}${btnNovoAg()}`)+
+  return head('Todos os serviços em um só lugar. Arraste um agendamento para outro dia para remarcar.','Agenda',`${S.cfg.gcal?`<span class="chip acc">${ic('gcal',14)}Sincronizada com o Google Agenda</span>`:''}${btnNovoAg()}`)+
   `<div class="toolbar"><div class="weeknav"><button class="icon-btn" data-a="wk" data-d="-7" aria-label="Semana anterior">${ic('left')}</button><button class="btn sm" data-a="wk" data-d="0">Esta semana</button><button class="icon-btn" data-a="wk" data-d="7" aria-label="Próxima semana">${ic('right')}</button><strong>${fmtD(days[0])} a ${fmtD(days[6])}</strong></div>
   ${filt('ag-f','data-f="agCat"',[['todas','Todos os serviços']].concat(catsAg().map(c=>[c,CATS[c].nome])),ui.agCat)}</div>
   <div class="week-scroll"><div class="week">${cols}</div></div>
@@ -1244,8 +1266,8 @@ function vEntradas(){
   return head('Quem chega, quem está e quem sai','Entradas e saídas',btnNovoAg())+
   `<div class="weeknav"><button class="icon-btn" data-a="es-d" data-d="-1" aria-label="Dia anterior">${ic('left')}</button><button class="btn sm" data-a="es-d" data-d="0">Hoje</button><button class="icon-btn" data-a="es-d" data-d="1" aria-label="Próximo dia">${ic('right')}</button><strong>${esc(dl)}</strong></div>
   <div class="cols-eq">
-  <section class="card"><div class="card-h"><h2>Chegadas</h2><p>${plural(cheg.length,'pet','pets')}</p></div>${cheg.length?`<ul class="list">${cheg.map(a=>agRow(a,`Às ${a.hora}`,d<=T?agActs(a):'')).join('')}</ul>`:'<p class="empty">Nenhuma chegada prevista.</p>'}</section>
-  <section class="card"><div class="card-h"><h2>${isT?'Em andamento e saídas':'Saídas previstas'}</h2><p>${plural(sai.length,'pet','pets')}</p></div>${sai.length?`<ul class="list">${sai.map(a=>agRow(a,a.cat==='hospedagem'?`Sai ${fmtD(a.fim)}`:`Desde ${a.checkin?hm(a.checkin):a.hora}`,isT?agActs(a):'')).join('')}</ul>`:'<p class="empty">Nenhuma saída prevista.</p>'}</section></div>
+  <section class="card es-drop"${isT?' data-drop="es|cheg"':''}><div class="card-h"><h2>Chegadas</h2><p>${plural(cheg.length,'pet','pets')}${isT&&cheg.length?' · arraste para a direita para dar entrada':''}</p></div>${cheg.length?`<ul class="list">${cheg.map(a=>dragLi(agRow(a,`Às ${a.hora}`,d<=T?agActs(a):''),isT&&a.inicio<=T?`es|${a.id}|cheg`:'')).join('')}</ul>`:'<p class="empty">Nenhuma chegada prevista.</p>'}</section>
+  <section class="card es-drop"${isT?' data-drop="es|casa"':''}><div class="card-h"><h2>${isT?'Em andamento e saídas':'Saídas previstas'}</h2><p>${plural(sai.length,'pet','pets')}</p></div>${sai.length?`<ul class="list">${sai.map(a=>dragLi(agRow(a,a.cat==='hospedagem'?`Sai ${fmtD(a.fim)}`:`Desde ${a.checkin?hm(a.checkin):a.hora}`,isT?agActs(a):''),isT&&a.status==='em andamento'&&!a.checkout?`es|${a.id}|casa`:'')).join('')}</ul>`:'<p class="empty">Nenhuma saída prevista.</p>'}</section></div>
   ${isT&&catOn('hospedagem')?`<section class="card"><div class="card-h"><h2>Hospedados que continuam</h2><p>${plural(ficam.length,'pet','pets')}</p></div>${ficam.length?`<ul class="list">${ficam.map(a=>agRow(a,`Sai ${wd(a.fim)} ${fmtD(a.fim)}`,'')).join('')}</ul>`:'<p class="empty">Nenhum hospedado continua para amanhã.</p>'}</section>`:''}`;
 }
 function vLembretes(){
@@ -1313,8 +1335,8 @@ function leadMatch(l){const q=norm(ui.leadQ);return!q||norm([l.nome,l.whats,l.pe
 function vLeads(){
   const ls=S.leads.filter(leadMatch);
   const board=ET.map(([k,l])=>{const xs=ls.filter(x=>x.etapa===k).sort((a,b)=>b.criado-a.criado);const sum=xs.reduce((a,x)=>a+leadTotal(x),0);
-    return`<div class="col" data-drop="${k}"><div class="col-h"><b>${l}</b><span>${xs.length}${sum&&k!=='perdido'?' · '+brl(sum):''}</span></div>
-    ${xs.map(x=>{const t=leadTotal(x),no=leadOrcs(x).length;return`<div class="lcard" draggable="true" data-drag="${x.id}"><button class="lc-main" data-a="lead-v" data-id="${x.id}"><b>${esc(x.nome)}</b><span class="muted">${x.petNome?'Pet: '+esc(x.petNome)+(x.petRaca?', '+esc(x.petRaca):''):'Pet não informado'}</span><span class="small">${esc(x.interesse)}</span>${k==='perdido'&&x.motivo?`<span class="small muted">Motivo: ${esc(x.motivo)}</span>`:''}</button>
+    return`<div class="col" data-drop="lead|${k}"><div class="col-h"><b>${l}</b><span>${xs.length}${sum&&k!=='perdido'?' · '+brl(sum):''}</span></div>
+    ${xs.map(x=>{const t=leadTotal(x),no=leadOrcs(x).length;return`<div class="lcard" data-drag="lead|${x.id}|${k}"><button class="lc-main" data-a="lead-v" data-id="${x.id}"><b>${esc(x.nome)}</b><span class="muted">${x.petNome?'Pet: '+esc(x.petNome)+(x.petRaca?', '+esc(x.petRaca):''):'Pet não informado'}</span><span class="small">${esc(x.interesse)}</span>${k==='perdido'&&x.motivo?`<span class="small muted">Motivo: ${esc(x.motivo)}</span>`:''}</button>
     <div class="lc-foot"><span>${rel(x.criado)} · ${esc(x.origem)}${no?` · ${plural(no,'orçamento','orçamentos')}`:''}</span><span class="ra">${t?`<strong>${brl(t)}</strong>`:''}${ib('lead-edit','edit','Editar lead',`data-id="${x.id}"`)}</span></div></div>`}).join('')||'<p class="muted small" style="padding:6px">Nenhum lead.</p>'}</div>`}).join('');
   const list=ls.slice().sort((a,b)=>b.criado-a.criado);
   return head('Funil de quem entrou em contato. Arraste o card para mudar de etapa. Orçamentos criados entram aqui sozinhos.','Leads',`<button class="btn" data-a="orc-new">${ic('doc')}Novo orçamento</button><button class="btn primary" data-a="lead-new">${ic('plus')}Novo lead</button>`)+
@@ -1815,6 +1837,9 @@ const HELP_ATALHOS=[
   ['bolt','Barra no WhatsApp','Digite / no campo de mensagem para ver as respostas rápidas. Enter envia a primeira da lista.',['whatsapp']],
   ['search','Busca pelo pet','Na tela de Tutores, a busca encontra o tutor pelo nome do pet, CPF, telefone ou bairro.',['tutores','pets']],
   ['funnel','Arrastar leads','No funil de Leads, arraste o card para outra coluna. Soltar em Perdido pede o motivo.',['leads']],
+  ['cal','Remarcar arrastando','Na Agenda, arraste o agendamento para outro dia. O horário continua o mesmo e a hospedagem leva entrada e saída juntas. Aparece Desfazer por alguns segundos.',['agenda']],
+  ['in','Check-in arrastando','Em Entradas e saídas, arraste o pet de Chegadas para Em andamento. Hospedagem e vacina vencida abrem a conferência antes.',['entradas']],
+  ['grip','Mover quadros do painel','Segure a alça de pontinhos no canto do quadro e solte em outra coluna ou entre outros quadros.',['painel']],
   ['copy','Copiar mensagem','Todo lembrete tem Copiar mensagem: o texto já vem com o nome do tutor, do pet e a data.',['lembretes']],
   ['eye','Ficha do pet em um clique','Clique no nome do pet em qualquer lista para abrir a ficha com vacinas, ração, remédios e histórico.',['pets','entradas','agenda']]
 ];
@@ -2356,10 +2381,82 @@ function moveLead(id,etapa){const l=lead(id);if(!l||l.etapa===etapa)return;
   const from=l.etapa;l.etapa=etapa;if(from==='perdido')l.motivo='';save();render();
   const abertos=S.orcs.filter(o=>o.leadId===id&&(o.status==='enviado'||o.status==='rascunho'));
   toast(etapa==='fechado'&&abertos.length?`${l.nome} em Fechado. Para lançar no financeiro, abra o orçamento #${abertos[0].num} e marque que o cliente aprovou.`:`${l.nome} foi para ${ET.find(e=>e[0]===etapa)[1]}.`)}
-document.addEventListener('dragstart',e=>{const c=e.target.closest&&e.target.closest('[data-drag]');if(!c)return;e.dataTransfer.setData('text/plain',c.dataset.drag);e.dataTransfer.effectAllowed='move';ui.dragging=c.dataset.drag;requestAnimationFrame(()=>c.classList.add('dragging'))});
-document.addEventListener('dragend',e=>{ui.dragging=null;document.querySelectorAll('.dragging,.drop-on').forEach(x=>x.classList.remove('dragging','drop-on'))});
-document.addEventListener('dragover',e=>{const col=e.target.closest&&e.target.closest('[data-drop]');if(!col||!ui.dragging)return;e.preventDefault();e.dataTransfer.dropEffect='move';document.querySelectorAll('.drop-on').forEach(x=>x!==col&&x.classList.remove('drop-on'));col.classList.add('drop-on')});
-document.addEventListener('drop',e=>{const col=e.target.closest&&e.target.closest('[data-drop]');if(!col)return;e.preventDefault();const id=e.dataTransfer.getData('text/plain')||ui.dragging;col.classList.remove('drop-on');ui.dragging=null;if(id)moveLead(id,col.dataset.drop)});
+/* v3.10: arrastar entre colunas. Funciona com mouse, toque e caneta.
+   Item: data-drag="tipo|id|origem" (data-drag-handle = só pela alça .drag-h). Destino: data-drop="tipo|valor".
+   Mouse começa a arrastar depois de 5px. No toque, segurar 0,3s (ou usar a alça) para não brigar com a rolagem. */
+function agMove(id,d){const a=ag(id);if(!a)return;const p=pet(a.petId)||{};
+  if(!(a.status==='a confirmar'||a.status==='confirmado')){toast('Só dá para remarcar agendamento confirmado ou a confirmar.');return}
+  const from=dnd.from,delta=diffDays(from,d);if(!delta)return;
+  const ni=addDays(a.inicio,delta),nf=addDays(a.fim,delta);
+  if(ni<T){toast(a.cat==='hospedagem'&&d>=T?`A entrada de ${p.nome} ficaria em ${fmtD(ni)}, que já passou. Arraste a partir do dia de entrada.`:'Não dá para remarcar para um dia que já passou.');return}
+  const prev={inicio:a.inicio,fim:a.fim};a.inicio=ni;a.fim=nf;syncLanc(a);save();render();
+  let cheio=[];for(let x=ni;x<=nf;x=addDays(x,1)){if(a.cat==='creche'&&crecheOcc(x)>S.cfg.vagasCreche)cheio.push(fmtD(x));if(a.cat==='hospedagem'&&x<nf&&hospOcc(x)>S.cfg.baias)cheio.push(fmtD(x))}
+  const quando=a.cat==='hospedagem'?`entrada ${wd(ni)} ${fmtD(ni)}, saída ${wd(nf)} ${fmtD(nf)}`:`${wd(ni)} ${fmtD(ni)} às ${a.hora}`;
+  toast(`${p.nome} remarcado: ${quando}.${cheio.length?` Atenção: ${a.cat==='creche'?'creche':'baias'} acima da capacidade em ${cheio.join(', ')}.`:''}`,'Desfazer',()=>{Object.assign(a,prev);syncLanc(a);save();render();toast('Remarcação desfeita.')})}
+function esMove(id,col){const a=ag(id);if(!a)return;const p=pet(a.petId)||{};
+  if(col==='casa'){if(dnd.from!=='cheg')return;A['ag-start']({dataset:{id}});return}
+  if(col==='cheg'&&dnd.from==='casa'){if(a.status!=='em andamento'||a.checkout)return;const prev={status:a.status,checkin:a.checkin};
+    a.status='confirmado';a.checkin=null;save();render();
+    toast(`${startLabel(a)} de ${p.nome} desfeito. Voltou para Chegadas.`,'Desfazer',()=>{Object.assign(a,prev);save();render()})}}
+function pnMove(k,pos,before){const P=pnPref(),old=S.painel&&S.painel[me().id]?clone(S.painel[me().id]):null;
+  const i=P.cards.findIndex(c=>c.k===k);if(i<0)return;const c=P.cards.splice(i,1)[0];c.pos=pos;c.on=true;
+  let j=before?P.cards.findIndex(x=>x.k===before):-1;
+  if(j<0){j=P.cards.length;for(let n=P.cards.length-1;n>=0;n--)if(P.cards[n].pos===pos&&P.cards[n].on){j=n+1;break}}
+  P.cards.splice(j,0,c);S.painel=S.painel||{};S.painel[me().id]=P;save();render();
+  toast('Painel atualizado.','Desfazer',()=>{if(old)S.painel[me().id]=old;else delete S.painel[me().id];save();render()})}
+const DND={lead:{drop:(id,v)=>moveLead(id,v)},ag:{drop:agMove},es:{drop:esMove},pn:{drop:(k,v,b)=>pnMove(k,v,b),sort:true}};
+let dnd=null,dndNoClick=0;
+function dndPrep(e,x,y,touch){
+  const it=e.target.closest&&e.target.closest('[data-drag]');if(!it||it.closest('.ov'))return;
+  const viaH=!!e.target.closest('.drag-h');
+  if(it.hasAttribute('data-drag-handle')&&!viaH)return;
+  if(!viaH&&e.target.closest('input,select,textarea,.btn,.icon-btn,a[href]'))return;
+  const [tipo,id,from]=it.dataset.drag.split('|');if(!DND[tipo])return;
+  dnd={it,tipo,id,from,x0:x,y0:y,x,y,touch,active:false,timer:null,zone:null,before:null};
+  if(touch&&!viaH)dnd.timer=setTimeout(()=>{if(dnd&&!dnd.active)dndStart()},300);
+}
+function dndStart(){const r=dnd.it.getBoundingClientRect(),g=dnd.it.cloneNode(true);
+  g.classList.add('dnd-ghost');g.removeAttribute('id');g.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));g.setAttribute('aria-hidden','true');
+  g.style.width=r.width+'px';if(r.height>320){g.style.height='320px';g.style.overflow='hidden'}
+  dnd.dx=Math.min(dnd.x0-r.left,r.width-10);dnd.dy=Math.min(dnd.y0-r.top,300);dnd.g=g;dnd.active=true;
+  document.body.appendChild(g);dnd.it.classList.add('dragging');document.body.classList.add('dnd-on','dnd-'+dnd.tipo);
+  if(dnd.touch&&navigator.vibrate)try{navigator.vibrate(12)}catch(_){}
+  dndPos();dndLoop()}
+function dndPos(){const d=dnd;d.g.style.transform=`translate(${d.x-d.dx}px,${d.y-d.dy}px) rotate(1.5deg)`;
+  const el=document.elementFromPoint(d.x,d.y),z=el&&el.closest('[data-drop]');
+  const ok=z&&z.dataset.drop.split('|')[0]===d.tipo?z:null;
+  document.querySelectorAll('.drop-on,.ins-before').forEach(n=>n.classList.remove('drop-on','ins-before'));
+  d.zone=ok;d.before=null;if(!ok)return;
+  const val=ok.dataset.drop.split('|')[1];
+  if(DND[d.tipo].sort){ok.classList.add('drop-on');const kids=[...ok.children].filter(n=>n.dataset&&n.dataset.drag&&n!==d.it);
+    const nx=kids.find(n=>{const r=n.getBoundingClientRect();return d.y<r.top+r.height/2});if(nx){nx.classList.add('ins-before');d.before=nx.dataset.drag.split('|')[1]}}
+  else if(val!==d.from)ok.classList.add('drop-on')}
+function dndLoop(){if(!dnd||!dnd.active)return;const d=dnd,E=56,V=14;
+  const el=document.elementFromPoint(d.x,d.y),h=el&&el.closest('.kb-scroll,.week-scroll');
+  if(h){const r=h.getBoundingClientRect();if(d.x<r.left+E)h.scrollLeft-=V;else if(d.x>r.right-E)h.scrollLeft+=V}
+  const sc=[$main,document.scrollingElement].find(n=>n&&n.scrollHeight>n.clientHeight+2);
+  if(sc){if(d.y<E)sc.scrollTop-=V;else if(d.y>innerHeight-E)sc.scrollTop+=V}
+  dndPos();requestAnimationFrame(dndLoop)}
+function dndEnd(cancel){const d=dnd;dnd=null;if(!d)return;clearTimeout(d.timer);if(!d.active)return;
+  dndNoClick=Date.now()+80;d.g.remove();d.it.classList.remove('dragging');
+  document.body.classList.remove('dnd-on','dnd-'+d.tipo);document.querySelectorAll('.drop-on,.ins-before').forEach(n=>n.classList.remove('drop-on','ins-before'));
+  if(cancel||!d.zone)return;const val=d.zone.dataset.drop.split('|')[1];
+  if(!DND[d.tipo].sort&&val===d.from)return;
+  dnd={from:d.from};try{DND[d.tipo].drop(d.id,val,d.before)}finally{dnd=null}}
+function dndMove(x,y,ev){const d=dnd;if(!d)return;d.x=x;d.y=y;
+  if(!d.active){const m=Math.hypot(x-d.x0,y-d.y0);if(d.touch&&d.timer){if(m>10){clearTimeout(d.timer);dnd=null}return}if(m>5)dndStart();else return}
+  if(ev.cancelable)ev.preventDefault();dndPos()}
+document.addEventListener('mousedown',e=>{if(e.button!==0)return;dndPrep(e,e.clientX,e.clientY,false)});
+document.addEventListener('mousemove',e=>{if(dnd&&!dnd.touch)dndMove(e.clientX,e.clientY,e)});
+document.addEventListener('mouseup',()=>{if(dnd&&!dnd.touch)dndEnd()});
+document.addEventListener('touchstart',e=>{if(e.touches.length!==1){if(dnd)dndEnd(true);return}const t=e.touches[0];dndPrep(e,t.clientX,t.clientY,true)},{passive:true});
+document.addEventListener('touchmove',e=>{if(!dnd||!dnd.touch)return;const t=e.touches[0];dndMove(t.clientX,t.clientY,e)},{passive:false});
+document.addEventListener('touchend',e=>{if(!dnd||!dnd.touch)return;if(dnd.active&&e.cancelable)e.preventDefault();dndEnd()},{passive:false});
+document.addEventListener('touchcancel',()=>dndEnd(true));
+document.addEventListener('contextmenu',e=>{if(dnd)e.preventDefault()});
+document.addEventListener('dragstart',e=>{if(e.target.closest&&e.target.closest('[data-drag]'))e.preventDefault()});
+document.addEventListener('click',e=>{if(Date.now()<dndNoClick){e.stopPropagation();e.preventDefault();dndNoClick=0}},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&dnd&&dnd.active){e.stopImmediatePropagation();dndEnd(true)}},true);
 window.addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(VIEWS[v]){ui.view=v;ui.menu=false;render()}});
 
 load();
