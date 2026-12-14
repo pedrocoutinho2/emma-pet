@@ -61,8 +61,13 @@
 }
 :root[data-tema="escuro"] .side{border-right:1px solid var(--line)}
 @media (max-width:899px){:root[data-tema="escuro"] .side{border-right:0;border-bottom:1px solid var(--line)}}
-/* Marinho: menu como painel flutuante arredondado, no mesmo raio dos cards */
-@media (min-width:900px){:root[data-tema="marinho"] .app{padding:12px 0 12px 12px}:root[data-tema="marinho"] .side{border-radius:20px;box-shadow:0 1px 2px rgba(11,31,58,.08),0 10px 28px rgba(11,31,58,.14)}}
+/* Menu como painel flutuante arredondado, no mesmo raio dos cards (todos os temas, a partir de 900px) */
+@media (min-width:900px){
+  .app{padding:12px 0 12px 12px}
+  .side{border-radius:20px;box-shadow:0 1px 2px rgba(11,31,58,.08),0 10px 28px rgba(11,31,58,.14)}
+  :root[data-tema="claro"] .side{border:1px solid var(--line);box-shadow:0 1px 2px rgba(17,23,35,.04),0 8px 24px rgba(17,23,35,.07)}
+  :root[data-tema="escuro"] .side{border:1px solid var(--line);background:#121419;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+}
 /* Seletor de tema */
 .tema-dd{position:relative;order:99}
 .tema-side{display:none}
@@ -614,6 +619,29 @@ legend{padding:0;margin-bottom:8px}
 select{-webkit-appearance:none;appearance:none;padding-right:38px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238A93A3' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 12px center!important;background-size:16px!important;cursor:pointer;text-overflow:ellipsis}
 select::-ms-expand{display:none}
 select[multiple]{background-image:none!important;padding-right:12px}
+/* Painel personalizável */
+.kpi.kpi-warn{border-color:var(--warn);box-shadow:inset 3px 0 0 var(--warn)}.kpi.kpi-bad{border-color:var(--bad);box-shadow:inset 3px 0 0 var(--bad)}
+.pn-vazio{display:flex;flex-direction:column;align-items:center;gap:14px;padding:40px 18px}
+.pn-funil{display:flex;flex-direction:column;gap:12px}
+.pn-fun-r{display:grid;grid-template-columns:minmax(120px,auto) 1fr 32px;align-items:center;gap:12px;font-size:15px}
+.pn-fun-r b{text-align:right}
+.meter .pn-warn{background:var(--warn)}.meter .pn-acc{background:var(--accent)}.meter .pn-ok{background:var(--ok)}.meter .pn-bad{background:var(--bad)}
+.pn-sec{display:flex;flex-direction:column;gap:10px}
+.pn-sec-h{display:flex;flex-direction:column;gap:2px}
+.pn-sec-h h3{font-size:17px}
+.pn-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.pn-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.pn-row.off{background:var(--surface-2);border-style:dashed}
+.pn-row.off .pn-txt b{color:var(--muted)}
+.pn-row .check{flex:1 1 auto;min-width:0;align-items:flex-start}
+.pn-row .check input{margin-top:3px;flex:none}
+.pn-txt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.pn-txt .small{font-weight:500}
+.pn-row select.pn-pos{width:auto;flex:0 0 200px}
+.pn-mv{display:flex;gap:4px;flex:none}
+.pn-mv .icon-btn:disabled{opacity:.35;cursor:default}
+.dlg-f .pn-reset{margin-right:auto}
+@media (max-width:640px){.pn-row{flex-wrap:wrap}.pn-row:has(select) .check{flex-basis:100%}.pn-row .check{flex:1 1 0}.pn-row select.pn-pos{flex:1 1 auto}.dlg-f .pn-reset{margin-right:0;width:100%}}
 </style>
 <div class="app"><aside class="side" id="side"></aside><main class="main" id="main"><div class="wrap" id="wrap"></div></main></div><div id="modal"></div><div class="toasts" id="toasts" aria-live="polite"></div>
 <script>
@@ -1069,28 +1097,111 @@ function occChart(n){const cfg=S.cfg,days=[...Array(n)].map((_,i)=>addDays(T,i))
   return`<div class="occ">${days.map(d=>{const cc=crecheOcc(d),hh=hospOcc(d);return`<div class="occ-d" role="img" aria-label="${wd(d)} ${fmtD(d)}: ${cOn?`creche ${cc} de ${cfg.vagasCreche}`:''} ${hOn?`hospedagem ${hh} de ${cfg.baias}`:''}">
     <div class="occ-bars">${cOn?`<div class="track"><div class="fill ${cc>=cfg.vagasCreche?'full':'creche'}" style="height:${Math.min(100,cc/cfg.vagasCreche*100)}%"></div></div>`:''}${hOn?`<div class="track"><div class="fill ${hh>=cfg.baias?'full':'hosp'}" style="height:${Math.min(100,hh/cfg.baias*100)}%"></div></div>`:''}</div>
     <span class="occ-n">${cOn?`<span class="t-creche">${cc}</span>`:''}${cOn&&hOn?' · ':''}${hOn?`<span class="t-hosp">${hh}</span>`:''}</span><span class="occ-l">${d===T?'Hoje':wd(d)}<br>${fmtD(d)}</span></div>`}).join('')}</div>`}
-function vPainel(){
-  const cfg=S.cfg,hoje=S.ags.filter(a=>a.inicio===T&&a.status!=='cancelado'&&a.status!=='faltou');
+/* Cada usuário escolhe os indicadores e quadros do painel, a ordem e a coluna de cada quadro. Preferência em S.painel[idUsuario]. Bloco sem permissão para o perfil não aparece nem na tela nem nas opções. */
+ICONS.sliders='<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>';
+function kpiN(l,v,s,cls){return`<div class="kpi${cls?' '+cls:''}"><span class="kpi-l">${l}</span><span class="kpi-v">${v}</span>${s?`<span class="kpi-s">${s}</span>`:''}</div>`}
+
+/* dados do painel, calculados uma vez por tela */
+function pnData(){
+  const hoje=S.ags.filter(a=>a.inicio===T&&a.status!=='cancelado'&&a.status!=='faltou');
   const pend=hoje.filter(a=>a.status==='confirmado'||a.status==='a confirmar').sort(byHora);
   const casa=S.ags.filter(a=>a.status==='em andamento').sort((a,b)=>a.cat.localeCompare(b.cat)||byHora(a,b));
-  const L=lembretes(),feitos=hoje.filter(a=>a.status==='concluido').length;
-  const dl=cap(parse(T).toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'}));
-  return head(esc(dl),'Painel do dia',`${can('orcamentos')?`<button class="btn" data-a="orc-new">${ic('doc')}Novo orçamento</button>`:''}${btnNovoAg()}`)+
-  `<section class="kpis" aria-label="Resumo do dia">
-  <div class="kpi"><span class="kpi-l">Agendamentos hoje</span><span class="kpi-v">${hoje.length}</span><span class="kpi-s">${feitos} concluídos · ${pend.length} a receber</span></div>
-  ${catOn('creche')?kpi('Creche hoje',crecheOcc(T),cfg.vagasCreche,'vagas','creche'):''}${catOn('hospedagem')?kpi('Hospedados esta noite',hospOcc(T),cfg.baias,'baias','hosp'):''}
-  <div class="kpi"><span class="kpi-l">Lembretes para enviar</span><span class="kpi-v">${L.length}</span><span class="kpi-s">Vacinas, agendamentos, aniversários e mais</span></div></section>
-  <div class="cols"><div class="stack">
-    <section class="card" aria-labelledby="h-cheg"><div class="card-h"><h2 id="h-cheg">Próximos de hoje</h2><p>${plural(pend.length,'atendimento','atendimentos')}</p></div>
-    ${pend.length?`<ul class="list">${pend.map(a=>agRow(a,a.cat==='creche'||a.cat==='hospedagem'?`Chega às ${a.hora}`:`Às ${a.hora}`,agActs(a))).join('')}</ul>`:'<p class="empty">Nada pendente para hoje.</p>'}</section>
-    <section class="card" aria-labelledby="h-casa"><div class="card-h"><h2 id="h-casa">Na casa e em atendimento</h2><p>${plural(casa.length,'pet','pets')}</p></div>
-    ${casa.length?`<ul class="list">${casa.map(a=>agRow(a,a.cat==='hospedagem'?`Sai ${wd(a.fim)} ${fmtD(a.fim)}`:`Desde ${hm(a.checkin)}`,agActs(a))).join('')}</ul>`:'<p class="empty">Nenhum pet na casa agora.</p>'}</section>
-  </div>
-  <section class="card" aria-labelledby="h-lem"><div class="card-h"><div><h2 id="h-lem">Lembretes para enviar</h2><p>O sistema prepara a mensagem. A equipe envia pelo WhatsApp.</p></div></div>
-  ${L.length?`<div class="lem-list">${L.slice(0,4).map(lemCard).join('')}</div>${L.length>4?`<button class="btn" data-a="nav" data-v="lembretes">Ver todos os ${L.length} lembretes</button>`:''}`:'<p class="empty">Tudo em dia. Nenhum lembrete pendente.</p>'}</section></div>
-  ${catOn('creche')||catOn('hospedagem')?`<section class="card" aria-labelledby="h-occ"><div class="card-h"><h2 id="h-occ">Ocupação dos próximos 7 dias</h2>
-  <div class="legend">${catOn('creche')?`<span><i class="sw creche"></i>Creche (${cfg.vagasCreche} vagas)</span>`:''}${catOn('hospedagem')?`<span><i class="sw hosp"></i>Hospedagem (${cfg.baias} baias)</span>`:''}<span><i class="sw full"></i>Lotado</span></div></div>${occChart(7)}</section>`:''}`;
+  const saidas=casa.filter(a=>a.cat==='hospedagem'&&a.fim<=T);
+  const fim7=addDays(T,7),conf=S.ags.filter(a=>a.status==='a confirmar'&&a.inicio>=T&&a.inicio<=fim7).sort((a,b)=>(a.inicio+a.hora).localeCompare(b.inicio+b.hora));
+  const vacs=S.pets.map(p=>({p,v:petVac(p.id)})).filter(x=>x.v.c==='bad'||x.v.c==='warn').sort((a,b)=>a.v.d-b.v.d);
+  const aniv=S.pets.map(p=>({o:p,pet:1,b:nextBday(p.nascimento)})).concat(S.tutores.map(t=>({o:t,pet:0,b:nextBday(t.nascimento)}))).filter(x=>x.b&&x.b.dias<=7).sort((a,b)=>a.b.dias-b.b.dias);
+  const rec=S.lancamentos.filter(l=>l.tipo==='receber'&&l.status==='aberto'&&l.vencimento<=T).sort((a,b)=>a.vencimento.localeCompare(b.vencimento));
+  const presentes=[];casa.concat(pend).forEach(a=>{const p=pet(a.petId);if(p&&!presentes.includes(p))presentes.push(p)});
+  return{hoje,pend,casa,saidas,conf,vacs,aniv,rec,presentes,L:lembretes(),feitos:hoje.filter(a=>a.status==='concluido').length,
+    cuid:presentes.filter(p=>p.alergias||(p.remedios||[]).length),
+    leadsAb:S.leads.filter(l=>l.etapa==='novo'||l.etapa==='orcamento'),
+    est:S.produtos.filter(p=>+p.estoque<=3).sort((a,b)=>a.estoque-b.estoque),
+    naoLidas:S.conversas.reduce((a,c)=>a+(c.naoLidas||0),0)};
 }
+const pnCard=(k,t,sub,body,extra)=>`<section class="card" aria-labelledby="h-pn-${k}"><div class="card-h"><div><h2 id="h-pn-${k}">${t}</h2>${sub?`<p>${sub}</p>`:''}</div>${extra||''}</div>${body}</section>`;
+const pnMais=(v,l)=>`<button class="btn sm" data-a="nav" data-v="${v}">${l}${ic('right',16)}</button>`;
+const quando=d=>d===T?'hoje':d===addDays(T,1)?'amanhã':`${wd(d)} ${fmtD(d)}`;
+
+/* Indicadores. def: aparece no painel padrão (o painel de antes desta versão). */
+const PN_KPI=[
+  {k:'ag',l:'Agendamentos hoje',d:'Total do dia, concluídos e a receber.',def:1,r:D=>kpiN('Agendamentos hoje',D.hoje.length,`${plural(D.feitos,'concluído','concluídos')} · ${D.pend.length} a receber`)},
+  {k:'creche',l:'Creche hoje',d:'Vagas usadas de creche.',def:1,ok:()=>catOn('creche'),r:()=>kpi('Creche hoje',crecheOcc(T),S.cfg.vagasCreche,'vagas','creche')},
+  {k:'hosp',l:'Hospedados esta noite',d:'Baias ocupadas de hospedagem.',def:1,ok:()=>catOn('hospedagem'),r:()=>kpi('Hospedados esta noite',hospOcc(T),S.cfg.baias,'baias','hosp')},
+  {k:'lem',l:'Lembretes para enviar',d:'Mensagens prontas esperando envio.',def:1,v:'lembretes',r:D=>kpiN('Lembretes para enviar',D.L.length,'Vacinas, agendamentos, aniversários e mais')},
+  {k:'casa',l:'Pets na casa agora',d:'Quem está em atendimento neste momento.',r:D=>kpiN('Pets na casa agora',D.casa.length,`${D.cuid.length} com remédio ou alergia`)},
+  {k:'saidas',l:'Check-outs de hoje',d:'Hospedagens que saem hoje.',ok:()=>catOn('hospedagem'),r:D=>kpiN('Check-outs de hoje',D.saidas.length,D.saidas.length?D.saidas.map(a=>esc((pet(a.petId)||{}).nome)).join(', '):'Nenhuma saída de hospedagem')},
+  {k:'conf',l:'A confirmar',d:'Agendamentos dos próximos 7 dias sem confirmação do tutor.',v:'agenda',r:D=>kpiN('A confirmar',D.conf.length,'Próximos 7 dias',D.conf.length?'kpi-warn':'')},
+  {k:'vac',l:'Vacinas vencidas',d:'Pets com vacina vencida ou perto de vencer.',v:'vacinas',r:D=>{const b=D.vacs.filter(x=>x.v.c==='bad').length;return kpiN('Vacinas vencidas',b,`${D.vacs.length-b} vencendo em até ${vacDias()} dias`,b?'kpi-bad':'')}},
+  {k:'receber',l:'A receber hoje',d:'Contas que vencem hoje e as atrasadas.',v:'receber',r:D=>{const h=D.rec.filter(l=>l.vencimento===T),at=D.rec.filter(l=>l.vencimento<T),s=x=>x.reduce((a,l)=>a+l.valor,0);return kpiN('A receber hoje',brl(s(h)),at.length?`${plural(at.length,'conta atrasada','contas atrasadas')} · ${brl(s(at))}`:'Nenhuma conta atrasada',at.length?'kpi-bad':'')}},
+  {k:'leads',l:'Leads em negociação',d:'Leads novos e com orçamento enviado.',v:'leads',r:D=>kpiN('Leads em negociação',D.leadsAb.length,`${D.leadsAb.filter(l=>l.etapa==='novo').length} novos sem orçamento`)},
+  {k:'whats',l:'WhatsApp não lidas',d:'Mensagens de clientes sem resposta.',v:'whatsapp',r:D=>kpiN('WhatsApp não lidas',D.naoLidas,D.naoLidas?'Responda pelo WhatsApp do sistema':'Tudo respondido',D.naoLidas?'kpi-warn':'')},
+  {k:'aniv',l:'Aniversários da semana',d:'Pets e tutores que fazem aniversário em até 7 dias.',r:D=>kpiN('Aniversários da semana',D.aniv.length,D.aniv.length?D.aniv.slice(0,3).map(x=>esc(x.o.nome.split(' ')[0])).join(', ')+(D.aniv.length>3?'…':''):'Nenhum esta semana')},
+  {k:'estoque',l:'Estoque baixo',d:'Produtos e medicações com 3 ou menos.',v:'produtos',r:D=>kpiN('Estoque baixo',D.est.length,D.est.length?plural(D.est.length,'item para repor','itens para repor'):'Estoque em dia',D.est.length?'kpi-warn':'')}
+];
+
+/* Quadros. pos: coluna padrão (main = principal, side = lateral, full = largura total). */
+const PN_CARD=[
+  {k:'proximos',l:'Próximos de hoje',d:'Quem chega ou é atendido hoje, com botão de check-in.',def:1,pos:'main',
+    r:D=>pnCard('proximos','Próximos de hoje',plural(D.pend.length,'atendimento','atendimentos'),D.pend.length?`<ul class="list">${D.pend.map(a=>agRow(a,a.cat==='creche'||a.cat==='hospedagem'?`Chega às ${a.hora}`:`Às ${a.hora}`,agActs(a))).join('')}</ul>`:'<p class="empty">Nada pendente para hoje.</p>')},
+  {k:'casa',l:'Na casa e em atendimento',d:'Pets na casa agora, com botão de check-out.',def:1,pos:'main',
+    r:D=>pnCard('casa','Na casa e em atendimento',plural(D.casa.length,'pet','pets'),D.casa.length?`<ul class="list">${D.casa.map(a=>agRow(a,a.cat==='hospedagem'?`Sai ${wd(a.fim)} ${fmtD(a.fim)}`:`Desde ${hm(a.checkin)}`,agActs(a))).join('')}</ul>`:'<p class="empty">Nenhum pet na casa agora.</p>')},
+  {k:'lembretes',l:'Lembretes para enviar',d:'Os 4 primeiros lembretes, com a mensagem pronta.',def:1,pos:'side',v:'lembretes',
+    r:D=>`<section class="card" aria-labelledby="h-pn-lembretes"><div class="card-h"><div><h2 id="h-pn-lembretes">Lembretes para enviar</h2><p>O sistema prepara a mensagem. A equipe envia pelo WhatsApp.</p></div></div>
+    ${D.L.length?`<div class="lem-list">${D.L.slice(0,4).map(lemCard).join('')}</div>${D.L.length>4?`<button class="btn" data-a="nav" data-v="lembretes">Ver todos os ${D.L.length} lembretes</button>`:''}`:'<p class="empty">Tudo em dia. Nenhum lembrete pendente.</p>'}</section>`},
+  {k:'ocupacao',l:'Ocupação dos próximos 7 dias',d:'Gráfico de vagas de creche e baias de hospedagem.',def:1,pos:'full',ok:()=>catOn('creche')||catOn('hospedagem'),
+    r:()=>{const cfg=S.cfg;return`<section class="card" aria-labelledby="h-pn-ocupacao"><div class="card-h"><h2 id="h-pn-ocupacao">Ocupação dos próximos 7 dias</h2>
+    <div class="legend">${catOn('creche')?`<span><i class="sw creche"></i>Creche (${cfg.vagasCreche} vagas)</span>`:''}${catOn('hospedagem')?`<span><i class="sw hosp"></i>Hospedagem (${cfg.baias} baias)</span>`:''}<span><i class="sw full"></i>Lotado</span></div></div>${occChart(7)}</section>`}},
+  {k:'cuidados',l:'Remédios e alergias de hoje',d:'Pets na casa ou agendados hoje que tomam remédio ou têm alergia.',pos:'side',
+    r:D=>pnCard('cuidados','Remédios e alergias de hoje',plural(D.cuid.length,'pet com cuidado','pets com cuidados'),D.cuid.length?`<ul class="list">${D.cuid.map(p=>`<li class="item"><button class="item-main" data-a="pet-v" data-id="${p.id}">${av(p)}<span class="item-txt"><b>${esc(p.nome)}</b><span class="muted">${(p.remedios||[]).map(r=>`${esc(r.nome)}${r.dose?' · '+esc(r.dose):''}${r.horario?' às '+esc(r.horario):''}`).join('<br>')||'Sem remédio'}</span></span></button>${p.alergias?`<span class="chip bad">${ic('alert',13)}Alergia: ${esc(p.alergias)}</span>`:''}</li>`).join('')}</ul>`:'<p class="empty">Nenhum pet de hoje toma remédio ou tem alergia.</p>')},
+  {k:'racao',l:'Alimentação dos pets de hoje',d:'Ração, quantidade e vezes por dia de quem está na casa ou chega hoje.',pos:'side',
+    r:D=>{const ps=D.presentes;return pnCard('racao','Alimentação dos pets de hoje',plural(ps.length,'pet','pets'),ps.length?`<ul class="list">${ps.map(p=>{const r=p.racao||{},m=r.marca==='Outra'?r.outra:r.marca;return`<li class="item"><button class="item-main" data-a="pet-v" data-id="${p.id}">${av(p)}<span class="item-txt"><b>${esc(p.nome)}</b><span class="muted">${m?esc(m):'Ração não informada'}${r.qtd?' · '+esc(r.qtd):''}${r.vezes?` · ${esc(r.vezes)}x ao dia`:''}${r.obs?' · '+esc(r.obs):''}</span></span></button></li>`}).join('')}</ul>`:'<p class="empty">Nenhum pet na casa ou agendado hoje.</p>')}},
+  {k:'saidas',l:'Check-outs de hoje',d:'Hospedagens que saem hoje, com botão de check-out.',pos:'side',ok:()=>catOn('hospedagem'),
+    r:D=>pnCard('saidas','Check-outs de hoje',plural(D.saidas.length,'hospedagem','hospedagens'),D.saidas.length?`<ul class="list">${D.saidas.map(a=>agRow(a,`Entrou ${wd(a.inicio)} ${fmtD(a.inicio)}`,agActs(a))).join('')}</ul>`:'<p class="empty">Nenhuma hospedagem sai hoje.</p>')},
+  {k:'confirmar',l:'Agendamentos a confirmar',d:'Próximos 7 dias sem confirmação do tutor.',pos:'main',v:'agenda',
+    r:D=>pnCard('confirmar','Agendamentos a confirmar','Próximos 7 dias. Confirme com o tutor e mude o status.',D.conf.length?`<ul class="list">${D.conf.map(a=>agRow(a,`${cap(quando(a.inicio))} às ${a.hora}`,'')).join('')}</ul>`:'<p class="empty">Nenhum agendamento esperando confirmação.</p>')},
+  {k:'vacinas',l:'Vacinas vencidas e a vencer',d:'Pets com vacina vencida ou perto de vencer.',pos:'side',v:'vacinas',
+    r:D=>pnCard('vacinas','Vacinas vencidas e a vencer',`Vencidas e as que vencem em até ${vacDias()} dias`,D.vacs.length?`<ul class="list">${D.vacs.slice(0,6).map(x=>`<li class="item"><button class="item-main" data-a="pet-v" data-id="${x.p.id}">${av(x.p)}<span class="item-txt"><b>${esc(x.p.nome)}</b><span class="muted">${esc((x.v.v||{}).nome||'Vacina')} · ${esc((tutor(x.p.tutorId)||{}).nome||'')}</span></span></button><span class="chip ${x.v.c}">${esc(x.v.t)}</span></li>`).join('')}</ul>${D.vacs.length>6?pnMais('vacinas',`Ver todas as ${D.vacs.length}`):''}`:'<p class="empty">Todas as vacinas em dia.</p>')},
+  {k:'aniversarios',l:'Aniversários da semana',d:'Pets e tutores que fazem aniversário em até 7 dias.',pos:'side',
+    r:D=>pnCard('aniversarios','Aniversários da semana',plural(D.aniv.length,'aniversário','aniversários'),D.aniv.length?`<ul class="list">${D.aniv.map(x=>`<li class="item"><button class="item-main" data-a="${x.pet?'pet-v':'tutor-v'}" data-id="${x.o.id}">${x.pet?av(x.o):`<span class="av av5" aria-hidden="true">${ic('user',16)}</span>`}<span class="item-txt"><b>${esc(x.o.nome)}</b><span class="muted">${x.pet?`Pet · faz ${plural(x.b.anos,'ano','anos')}`:'Tutor(a)'}</span></span></button><span class="chip rose">${ic('cake',13)}${x.b.dias===0?'Hoje':cap(quando(x.b.data))}</span></li>`).join('')}</ul>`:'<p class="empty">Nenhum aniversário nos próximos 7 dias.</p>')},
+  {k:'receber',l:'Contas a receber de hoje e atrasadas',d:'O que vence hoje e o que já passou do vencimento.',pos:'side',v:'receber',
+    r:D=>pnCard('receber','Contas a receber de hoje e atrasadas',`${plural(D.rec.length,'conta','contas')} · ${brl(D.rec.reduce((a,l)=>a+l.valor,0))}`,D.rec.length?`<ul class="list">${D.rec.slice(0,6).map(l=>{const d=diffDays(l.vencimento,T);return`<li class="item"><button class="item-main" data-a="conta-edit" data-id="${l.id}"><span class="item-txt"><b>${esc(l.descricao)}</b><span class="muted">${esc(l.pagamento||'Forma não informada')}${l.parcelas&&+l.parcelas>1?` em ${l.parcelas}x`:''}</span></span></button><span class="item-meta"><span class="chip ${d>0?'bad':'warn'}">${d>0?`Atrasada há ${plural(d,'dia','dias')}`:'Vence hoje'}</span><b class="tnum">${brl(l.valor)}</b></span></li>`}).join('')}</ul>${D.rec.length>6?pnMais('receber','Ver todas'):''}`:'<p class="empty">Nada vencendo hoje e nada atrasado.</p>')},
+  {k:'funil',l:'Funil de leads',d:'Quantos leads há em cada etapa do comercial.',pos:'side',v:'leads',
+    r:()=>{const n=ET.map(([k,l,c])=>[l,c,S.leads.filter(x=>x.etapa===k).length]),mx=Math.max(1,...n.map(x=>x[2]));return pnCard('funil','Funil de leads',plural(S.leads.length,'lead','leads'),`<div class="pn-funil">${n.map(([l,c,q])=>`<div class="pn-fun-r"><span>${l}</span><div class="meter" role="img" aria-label="${l}: ${q}"><i class="pn-${c}" style="width:${q/mx*100}%"></i></div><b class="tnum">${q}</b></div>`).join('')}</div>`,pnMais('leads','Abrir funil'))}},
+  {k:'estoque',l:'Estoque baixo',d:'Produtos e medicações com 3 ou menos.',pos:'side',v:'produtos',
+    r:D=>pnCard('estoque','Estoque baixo','Com 3 ou menos em estoque',D.est.length?`<ul class="list">${D.est.map(p=>`<li class="item"><button class="item-main" data-a="prod-edit" data-id="${p.id}"><span class="item-txt"><b>${esc(p.nome)}</b><span class="muted">${esc(p.categoria)}</span></span></button><span class="chip ${+p.estoque===0?'bad':'warn'}">${+p.estoque===0?'Acabou':`Restam ${p.estoque} ${esc(p.unidade)}`}</span></li>`).join('')}</ul>`:'<p class="empty">Nenhum item com estoque baixo.</p>')}
+];
+const PNK=Object.fromEntries(PN_KPI.map(b=>[b.k,b])),PNC=Object.fromEntries(PN_CARD.map(b=>[b.k,b]));
+const PN_POS=[['main','Coluna principal'],['side','Coluna lateral'],['full','Largura toda']];
+const pnOk=b=>!!b&&(!b.ok||b.ok())&&(!b.v||can(b.v));
+function pnDefault(){return{kpis:PN_KPI.map(b=>({k:b.k,on:!!b.def})),cards:PN_CARD.map(b=>({k:b.k,on:!!b.def,pos:b.pos}))}}
+/* junta a preferência salva com a lista atual: bloco novo entra desligado, bloco que deixou de existir sai */
+function pnPref(uid){const d=pnDefault(),s=(S.painel||{})[uid||me().id];if(!s)return d;
+  const mix=(saved,base)=>saved.filter(x=>base.some(b=>b.k===x.k)).concat(base.filter(b=>!saved.some(x=>x.k===b.k)).map(b=>Object.assign({},b,{on:false})));
+  return{kpis:mix(s.kpis||[],d.kpis),cards:mix(s.cards||[],d.cards).map(c=>Object.assign({pos:PNC[c.k].pos},c))}}
+function vPainel(){
+  const D=pnData(),P=pnPref(),dl=cap(parse(T).toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'}));
+  const ks=P.kpis.filter(x=>x.on&&pnOk(PNK[x.k])),cs=P.cards.filter(x=>x.on&&pnOk(PNC[x.k]));
+  const col=pos=>cs.filter(x=>x.pos===pos).map(x=>PNC[x.k].r(D)).join(''),main=col('main'),side=col('side'),full=col('full');
+  let body='';
+  if(ks.length)body+=`<section class="kpis" aria-label="Resumo do dia">${ks.map(x=>PNK[x.k].r(D)).join('')}</section>`;
+  if(main&&side)body+=`<div class="cols"><div class="stack">${main}</div><div class="stack">${side}</div></div>`;
+  else if(main||side)body+=`<div class="stack">${main||side}</div>`;
+  if(full)body+=full;
+  if(!body)body=`<div class="empty pn-vazio"><p>Seu painel está vazio. Escolha os indicadores e quadros que você quer ver.</p><button class="btn primary" data-a="pn-edit">${ic('sliders')}Personalizar painel</button></div>`;
+  return head(esc(dl),'Painel do dia',`<button class="btn" data-a="pn-edit" title="Escolher o que aparece no painel">${ic('sliders')}Personalizar</button>${can('orcamentos')?`<button class="btn" data-a="orc-new">${ic('doc')}Novo orçamento</button>`:''}${btnNovoAg()}`)+body;
+}
+function mPainel(m){const d=m.d;
+  const lista=(g,arr,reg)=>{const vis=arr.filter(x=>pnOk(reg[x.k]));return`<ul class="pn-list">${vis.map((x,i)=>{const b=reg[x.k];return`<li class="pn-row${x.on?'':' off'}">
+    <label class="check"><input type="checkbox" id="pn-${g}-${x.k}" data-a="pn-tog" data-g="${g}" data-k="${x.k}"${x.on?' checked':''}><span class="pn-txt"><b>${esc(b.l)}</b><span class="muted small">${esc(b.d)}</span></span></label>
+    ${g==='cards'?`<select class="pn-pos" data-c="pn-pos" data-k="${x.k}" aria-label="Posição de ${esc(b.l)}"${x.on?'':' disabled'}>${PN_POS.map(([v,l])=>`<option value="${v}"${x.pos===v?' selected':''}>${l}</option>`).join('')}</select>`:''}
+    <span class="pn-mv"><button type="button" class="icon-btn sm" id="pn-mv-${x.k}--1" data-a="pn-mv" data-g="${g}" data-k="${x.k}" data-d="-1" aria-label="Subir ${esc(b.l)}" title="Subir"${i===0?' disabled':''}>${ic('up',16)}</button><button type="button" class="icon-btn sm" id="pn-mv-${x.k}-1" data-a="pn-mv" data-g="${g}" data-k="${x.k}" data-d="1" aria-label="Descer ${esc(b.l)}" title="Descer"${i===vis.length-1?' disabled':''}>${ic('down',16)}</button></span></li>`}).join('')}</ul>`};
+  const nk=d.kpis.filter(x=>x.on&&pnOk(PNK[x.k])).length,nc=d.cards.filter(x=>x.on&&pnOk(PNC[x.k])).length;
+  return dlg('Personalizar painel','Marque o que você quer ver e use as setas para mudar a ordem. Vale só para o seu usuário.',
+  `<div class="pn-sec"><div class="pn-sec-h"><h3>Indicadores</h3><span class="muted small">Números no topo do painel · ${nk} marcados</span></div>${lista('kpis',d.kpis,PNK)}</div>
+  <div class="pn-sec"><div class="pn-sec-h"><h3>Quadros</h3><span class="muted small">Listas e gráficos · ${nc} marcados. Em telas estreitas as colunas viram uma só.</span></div>${lista('cards',d.cards,PNC)}</div>`,
+  `<button type="button" class="btn ghost pn-reset" data-a="pn-reset">${ic('refresh',16)}Voltar ao padrão</button>${cancelBtn}<button type="button" class="btn primary" data-a="pn-save">${ic('check',16)}Salvar painel</button>`)}
+/* redesenha o pop-up sem repetir a animação de abertura a cada clique */
+function pnRender(){renderModals();const d=$modal.querySelector('.ov:last-child .dlg');if(d)d.style.animation='none'}
 
 /* ================= Operação ================= */
 function weekStart(s){const d=parse(s);d.setDate(d.getDate()-((d.getDay()+6)%7));return iso(d)}
@@ -1649,7 +1760,7 @@ function mNovo(){const it=[['ag-new','cal','Agendamento','Banho, creche, hospeda
   return dlg('Criar novo','',`<div class="cat-cards">${it.map(([a,i,l,dsc])=>`<button type="button" class="cat-card" data-a="${a}" data-quick="1" style="text-align:left">${ic(i,22)}<span><b>${l}</b><span class="small">${dsc}</span></span></button>`).join('')}</div>`,'','')}
 function mCopy(m){return dlg('Copie a mensagem','O navegador não deixou copiar sozinho. Selecione o texto e copie.',`<label for="copy-ta" class="sr">Mensagem</label><textarea id="copy-ta" readonly style="min-height:180px">${esc(m.text)}</textarea>`,`<button class="btn primary" data-a="close">Pronto</button>`,'sm')}
 function mConfirm(m){return dlg(m.title,'',`<p>${m.text}</p>`,`<button class="btn" data-a="close">Voltar</button><button class="btn ${m.danger===false?'primary':'danger solid'}" data-a="confirm-ok">${m.ok}</button>`,'sm')}
-const MODALS={ag:mAg,agd:mAgD,ck:mCk,tutor:mTutor,tutorv:mTutorV,pet:mPet,petv:mPetV,vac:mVac,lead:mLead,leadv:mLeadV,orc:mOrc,lost:mLost,conta:mConta,svc:mSvc,prod:mProd,user:mUser,perfil:mPerfil,modelo:mModelo,lemb:mLemb,rap:mRap,novo:mNovo,copy:mCopy,confirm:mConfirm};
+const MODALS={ag:mAg,agd:mAgD,ck:mCk,tutor:mTutor,tutorv:mTutorV,pet:mPet,petv:mPetV,vac:mVac,lead:mLead,leadv:mLeadV,orc:mOrc,lost:mLost,conta:mConta,svc:mSvc,prod:mProd,user:mUser,perfil:mPerfil,modelo:mModelo,lemb:mLemb,rap:mRap,novo:mNovo,copy:mCopy,confirm:mConfirm,painel:mPainel};
 function renderModals(fresh){
   const scr=[...$modal.querySelectorAll('.dlg')].map(d=>d.scrollTop),fid=document.activeElement&&$modal.contains(document.activeElement)?document.activeElement.id:null;
   $modal.innerHTML=ui.stack.map((m,i)=>`<div class="ov" data-ov="${i}" style="z-index:${60+i}"${i<ui.stack.length-1?' aria-hidden="true"':''}>${MODALS[m.type](m)}</div>`).join('');
@@ -1701,6 +1812,13 @@ const HELP_ATALHOS=[
   ['eye','Ficha do pet em um clique','Clique no nome do pet em qualquer lista para abrir a ficha com vacinas, ração, remédios e histórico.',['pets','entradas','agenda']]
 ];
 const HELP_TUT=[
+  {id:'painel',t:'Personalizar o Painel do dia',min:1,v:['painel'],passos:[
+    'No <b>Painel do dia</b>, clique em <b>Personalizar</b>, no topo da tela.',
+    'Em <b>Indicadores</b>, marque os números que você quer ver no topo (por exemplo, vacinas vencidas, contas a receber de hoje ou estoque baixo).',
+    'Em <b>Quadros</b>, marque as listas e gráficos. Para cada quadro, escolha se ele fica na coluna principal, na lateral ou na largura toda.',
+    'Use as setas para mudar a ordem. O que está mais acima aparece primeiro.',
+    'Clique em <b>Salvar painel</b>. Se quiser o painel de antes, abra de novo e clique em <b>Voltar ao padrão</b>.'],
+   dica:'Cada pessoa monta o seu painel e a escolha vale só para o usuário dela. Quem é monitor pode deixar remédios, alergias e alimentação em destaque; a recepção, contas a receber e agendamentos a confirmar.',ir:'painel'},
   {id:'agendar',t:'Agendar um serviço',min:1,v:['agenda'],passos:[
     'Clique em <b>Novo</b> no menu e escolha <b>Agendamento</b>. Também dá para agendar pela Agenda, pela ficha do pet ou pela conversa no WhatsApp.',
     'Escolha o pet. O tutor vem junto.',
@@ -1811,6 +1929,7 @@ const HELP_TUT=[
    dica:'O cadastro no SinPatinhas é gratuito e ajuda a localizar o pet em caso de fuga. É um bom argumento de cuidado para a hospedagem.',ir:'pets'}
 ];
 const HELP_FAQ=[
+  {g:'Agenda e atendimento',v:['painel'],q:'Dá para escolher o que aparece no Painel do dia?',a:'Sim. Clique em <b>Personalizar</b> no Painel do dia, marque os indicadores e quadros que quiser, mude a ordem com as setas e salve. Vale só para o seu usuário. Itens de telas que o seu perfil não acessa (como o financeiro) não aparecem na lista.'},
   {g:'Agenda e atendimento',v:['geral'],q:'O sistema manda mensagem sozinho para o cliente?',a:'Não. O sistema prepara a mensagem com os dados certos e mostra em Lembretes. Quem envia é a equipe, pelo WhatsApp, depois de conferir o texto.'},
   {g:'Agenda e atendimento',v:['agenda','receber'],q:'Agendei e o valor não apareceu em Contas a receber. Por quê?',a:'Três motivos possíveis: o agendamento está <b>A confirmar</b> (só confirmado entra no financeiro), o valor ficou zerado ou o pet tem pacote de creche e a diária já está coberta por ele.'},
   {g:'Agenda e atendimento',v:['agenda','receber'],q:'O cliente cancelou ou faltou. O que acontece com a cobrança?',a:'Mude o status do agendamento para <b>Cancelado</b> ou <b>Faltou</b>. Se a conta ainda estava em aberto, ela sai do financeiro sozinha. Se já tinha sido marcada como recebida, ela fica; resolva o reembolso e ajuste a conta à mão.'},
@@ -1971,6 +2090,12 @@ const A={
   close:()=>closeTop(),
   'confirm-ok':()=>{const m=top();ui.stack.pop();m.fn();save();render()},
   novo:()=>openModal({type:'novo'}),
+  /* painel personalizável */
+  'pn-edit':()=>openModal({type:'painel',d:clone(pnPref())}),
+  'pn-tog':b=>{const m=top(),x=m.d[b.dataset.g].find(i=>i.k===b.dataset.k);if(x){x.on=b.checked;pnRender()}},
+  'pn-mv':b=>{const m=top(),g=b.dataset.g,reg=g==='kpis'?PNK:PNC,arr=m.d[g],vis=arr.filter(x=>pnOk(reg[x.k])),j=vis.findIndex(x=>x.k===b.dataset.k),o=vis[j+(+b.dataset.d)];if(!o)return;const a1=arr.indexOf(vis[j]),a2=arr.indexOf(o);[arr[a1],arr[a2]]=[arr[a2],arr[a1]];pnRender();const nb=document.getElementById(b.id);if(nb&&nb.disabled){const ot=document.getElementById(`pn-mv-${b.dataset.k}-${-b.dataset.d}`);if(ot)ot.focus()}},
+  'pn-reset':()=>{const m=top();m.d=pnDefault();pnRender();toast('Opções do painel voltaram ao padrão. Clique em Salvar painel para aplicar.')},
+  'pn-save':()=>{const m=top();S.painel=S.painel||{};S.painel[me().id]=clone(m.d);save();closeTop();render();toast('Painel atualizado.')},
   'help-tab':b=>{ui.help.tab=b.dataset.v;ui.help.q='';render()},
   'help-ctx':b=>{const v=b.dataset.v;ui.help.ctx=v;ui.help.q='';ui.help.tab=HELP_TUT.some(x=>x.v.includes(v)&&helpVis(x))?'tutoriais':HELP_FAQ.some(x=>x.v.includes(v))?'faq':'rotina';go('ajuda')},
   'help-ctx-clear':()=>{ui.help.ctx=null;render()},
@@ -2168,6 +2293,7 @@ function liveSum(m){if(!m)return;if(m.type==='ag'){const el=document.getElementB
 
 /* ================= mudanças e digitação ================= */
 const CH={
+  'pn-pos':el=>{const m=top();if(!m||m.type!=='painel')return;const x=m.d.cards.find(c=>c.k===el.dataset.k);if(x){x.pos=el.value;pnRender()}},
   role:el=>{S.cfg.verComo=el.value;save();closeAll();render();toast(`Agora você está vendo o sistema como ${ROLE[el.value]}.`)},
   foto:el=>{const file=el.files&&el.files[0];if(!file)return;readImg(file,360,u=>{const p=pet(el.dataset.id);p.foto=u;save();render();toast(`Foto de ${p.nome} atualizada.`)})},
   logo:el=>{const file=el.files&&el.files[0];if(!file)return;readImg(file,200,u=>{S.cfg.logo=u;save();render();toast('Logo atualizada.')})},
