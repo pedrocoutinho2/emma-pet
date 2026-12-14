@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
 <style>
-/* Layout: app de gestão com menu lateral azul-marinho agrupado em seções recolhíveis; listas na área principal e todo detalhe ou edição em pop-up. No celular o menu vira barra superior. */
-:root{
+/* Temas: Marinho (padrão, menu azul-marinho), Claro, Escuro e Automático (segue o sistema). Layout: app de gestão com menu lateral agrupado em seções recolhíveis; listas na área principal e todo detalhe ou edição em pop-up. No celular o menu vira barra superior. */
+:root,:root[data-tema="marinho"]{
   --bg:#F4F6FA; --surface:#FFFFFF; --surface-2:#EEF2F8; --line:#DDE3EC; --line-2:#C6D0DE;
   --fg:#132036; --muted:#55627A; --accent:#1D5FD1; --accent-hover:#1747A6; --on-accent:#FFFFFF;
   --accent-soft:#E6EEFB; --accent-ink:#1747A6;
@@ -25,34 +25,67 @@
   --qr-ink:#0B1F3A; --qr-bg:#FFFFFF;
   --font:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
 }
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#0A101C; --surface:#111A2B; --surface-2:#17223A; --line:#24314B; --line-2:#344462;
-  --fg:#E5EBF5; --muted:#9DAAC0; --accent:#5B92F0; --accent-hover:#7DA9F5; --on-accent:#08132A;
-  --accent-soft:#172A4E; --accent-ink:#A9C6F8;
-  --side:#060C18; --side-2:#0F1B33; --side-active:#1A2E55; --side-fg:#C2CFE4; --side-strong:#FFFFFF; --side-muted:#8A9DBC; --brand:#60A5FA; --brand-ink:#06101F;
-  --ok:#34C46A; --ok-soft:#12301F; --ok-ink:#86D9A2;
-  --warn:#E9A23B; --warn-soft:#382A10; --warn-ink:#F2C46D;
-  --bad:#EF6A5C; --bad-soft:#3B1A18; --bad-ink:#F4A097;
-  --vio-soft:#231E45; --vio-ink:#BCB2F6;
+/* Tema Claro: menu lateral claro, superfícies neutras */
+:root[data-tema="claro"]{
+  --bg:#F6F7F9; --surface:#FFFFFF; --surface-2:#F0F2F5; --line:#E2E5EA; --line-2:#CBD1DA;
+  --fg:#141922; --muted:#586172; --accent:#1D5FD1; --accent-hover:#1747A6; --on-accent:#FFFFFF;
+  --accent-soft:#E8EFFC; --accent-ink:#1747A6;
+  --side:#FFFFFF; --side-2:#F0F2F5; --side-active:#E8EFFC; --side-fg:#3A4353; --side-strong:#111723; --side-muted:#6A7383; --brand:#1D5FD1; --brand-ink:#FFFFFF;
+  --ok:#16A34A; --ok-soft:#E3F4E8; --ok-ink:#14632F;
+  --warn:#E08A00; --warn-soft:#FDF0D5; --warn-ink:#8A4B00;
+  --bad:#D93A2B; --bad-soft:#FCE8E6; --bad-ink:#A3261B;
+  --vio-soft:#EFEDFF; --vio-ink:#4B3BB5;
+  --hosp:#2F64C0; --creche:#16A34A;
+  --chat-bg:#EEF1F4; --bubble-in:#FFFFFF; --bubble-out:#DCE7FB;
+  --overlay:rgba(17,23,35,.42); --shadow:0 1px 2px rgba(17,23,35,.05),0 12px 32px rgba(17,23,35,.10);
+  --qr-ink:#111723; --qr-bg:#FFFFFF;
+  color-scheme:light;
+}
+:root[data-tema="claro"] .side{border-right:1px solid var(--line)}
+:root[data-tema="claro"] .nav a[aria-current="page"]{color:var(--accent-ink)}
+:root[data-tema="claro"] .side .menu-btn{border-color:var(--line)}
+@media (max-width:899px){:root[data-tema="claro"] .side{border-right:0;border-bottom:1px solid var(--line)}}
+/* Tema Escuro: grafite neutro */
+:root[data-tema="escuro"]{
+  --bg:#0E0F12; --surface:#16181D; --surface-2:#1D2026; --line:#272A31; --line-2:#363A43;
+  --fg:#E8EAEE; --muted:#9CA2AD; --accent:#5B92F0; --accent-hover:#7DA9F5; --on-accent:#0A1120;
+  --accent-soft:#172338; --accent-ink:#A9C6F8;
+  --side:#0A0B0D; --side-2:#16181D; --side-active:#22252C; --side-fg:#C3C7CF; --side-strong:#FFFFFF; --side-muted:#868C97; --brand:#5B92F0; --brand-ink:#0A1120;
+  --ok:#34C46A; --ok-soft:#12291B; --ok-ink:#86D9A2;
+  --warn:#E9A23B; --warn-soft:#30240E; --warn-ink:#F2C46D;
+  --bad:#EF6A5C; --bad-soft:#341816; --bad-ink:#F4A097;
+  --vio-soft:#211D3D; --vio-ink:#BCB2F6;
   --hosp:#5B92F0; --creche:#34C46A;
-  --chat-bg:#0D1524; --bubble-in:#17223A; --bubble-out:#1B3463;
-  --overlay:rgba(0,0,0,.62); --shadow:0 14px 40px rgba(0,0,0,.45);
-  color-scheme:dark;
-}}
-:root[data-theme="dark"]{
-  --bg:#0A101C; --surface:#111A2B; --surface-2:#17223A; --line:#24314B; --line-2:#344462;
-  --fg:#E5EBF5; --muted:#9DAAC0; --accent:#5B92F0; --accent-hover:#7DA9F5; --on-accent:#08132A;
-  --accent-soft:#172A4E; --accent-ink:#A9C6F8;
-  --side:#060C18; --side-2:#0F1B33; --side-active:#1A2E55; --side-fg:#C2CFE4; --side-strong:#FFFFFF; --side-muted:#8A9DBC; --brand:#60A5FA; --brand-ink:#06101F;
-  --ok:#34C46A; --ok-soft:#12301F; --ok-ink:#86D9A2;
-  --warn:#E9A23B; --warn-soft:#382A10; --warn-ink:#F2C46D;
-  --bad:#EF6A5C; --bad-soft:#3B1A18; --bad-ink:#F4A097;
-  --vio-soft:#231E45; --vio-ink:#BCB2F6;
-  --hosp:#5B92F0; --creche:#34C46A;
-  --chat-bg:#0D1524; --bubble-in:#17223A; --bubble-out:#1B3463;
-  --overlay:rgba(0,0,0,.62); --shadow:0 14px 40px rgba(0,0,0,.45);
+  --chat-bg:#0B0C0F; --bubble-in:#1D2026; --bubble-out:#1A2C4F;
+  --overlay:rgba(0,0,0,.64); --shadow:0 14px 40px rgba(0,0,0,.5);
+  --qr-ink:#0B0C0F; --qr-bg:#FFFFFF;
   color-scheme:dark;
 }
+:root[data-tema="escuro"] .side{border-right:1px solid var(--line)}
+@media (max-width:899px){:root[data-tema="escuro"] .side{border-right:0;border-bottom:1px solid var(--line)}}
+/* Seletor de tema */
+.tema-dd{position:relative;order:99}
+.tema-side{display:none}
+.tema-side>summary{width:44px;height:44px;border-color:var(--side-2);background:transparent;color:var(--side-strong)}
+:root[data-tema="claro"] .tema-side>summary{border-color:var(--line)}
+@media (max-width:899px){.tema-side{display:block;order:0;margin-left:auto}.tema-side+.menu-btn{margin-left:8px}.tema-head{display:none}}
+.tema-side[open]>summary{background:var(--side-2)}
+.tema-dd>summary{list-style:none;cursor:pointer}
+.tema-dd>summary::-webkit-details-marker{display:none}
+.tema-dd[open]>summary{background:var(--surface-2)}
+.tema-menu{position:absolute;right:0;top:calc(100% + 6px);z-index:40;min-width:210px;display:flex;flex-direction:column;gap:2px;padding:6px;border-radius:12px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow)}
+.tema-t{font-size:12px;font-weight:700;color:var(--muted);padding:6px 10px 4px}
+.tema-menu button{display:flex;align-items:center;gap:10px;min-height:40px;padding:0 10px;border:0;border-radius:8px;background:transparent;color:var(--fg);font:inherit;font-weight:600;text-align:left;cursor:pointer}
+.tema-menu button>span{display:flex;flex-direction:column;line-height:1.2}
+.tema-menu button small{font-weight:500;color:var(--muted);font-size:11.5px}
+.tema-menu button svg{margin-left:auto;color:var(--accent)}
+.tema-menu button:hover{background:var(--surface-2)}
+.tema-menu button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent-ink)}
+.tema-sw{width:22px;height:14px;border-radius:4px;border:1px solid rgba(127,127,127,.45);display:block}
+.tema-sw.claro{background:linear-gradient(90deg,#FFFFFF 40%,#F6F7F9 40%)}
+.tema-sw.escuro{background:linear-gradient(90deg,#0A0B0D 40%,#16181D 40%)}
+.tema-sw.marinho{background:linear-gradient(90deg,#0B1F3A 40%,#F4F6FA 40%)}
+.tema-sw.auto{background:linear-gradient(135deg,#F6F7F9 50%,#16181D 50%)}
 *{box-sizing:border-box}
 html,body{height:100%}
 body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
@@ -382,6 +415,44 @@ legend{padding:0;margin-bottom:8px}
 .steps li{display:flex;gap:12px;align-items:flex-start;font-size:14.5px}
 .steps li::before{counter-increment:s;content:counter(s);width:26px;height:26px;border-radius:50%;background:var(--accent-soft);color:var(--accent-ink);font-weight:800;font-size:13px;display:grid;place-items:center;flex-shrink:0}
 
+/* Central de ajuda */
+.hp-top{display:flex;flex-wrap:wrap;align-items:center;gap:12px;justify-content:space-between}
+.hp-search{flex:1 1 320px;max-width:560px}
+.hp-ctx{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 14px;border-radius:12px;background:var(--accent-soft);color:var(--accent-ink)}
+.hp-ctx span{margin-right:auto}
+.hp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
+.hp-rot h2{display:flex;align-items:center;gap:8px}
+.hp-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.hp-steps li{display:flex;gap:10px;align-items:flex-start;line-height:1.55}
+.hs-n{flex:none;width:24px;height:24px;border-radius:999px;background:var(--accent-soft);color:var(--accent-ink);font-weight:800;font-size:12px;display:grid;place-items:center;margin-top:1px}
+.hp-tips{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.hp-tipc{display:flex;gap:12px;padding:12px;border:1px solid var(--line);border-radius:12px}
+.hp-tipc p{margin:2px 0 0}
+.hp-ic{flex:none;width:34px;height:34px;border-radius:10px;background:var(--accent-soft);color:var(--accent-ink);display:grid;place-items:center}
+.hp-ic.q{background:var(--vio-soft);color:var(--vio-ink)}
+.hp-list{display:flex;flex-direction:column;gap:8px}
+.hp-sec{display:flex;flex-direction:column;gap:10px}
+.hp-gt{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:6px 0 0}
+.hp-item{background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.hp-item>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer;min-height:56px}
+.hp-item>summary::-webkit-details-marker{display:none}
+.hp-item>summary:hover{background:var(--surface-2);border-radius:12px}
+.hp-item>summary .chev{margin-left:auto;transition:transform .15s;color:var(--muted)}
+.hp-item[open]>summary .chev{transform:rotate(180deg)}
+.hp-item[open]>summary{border-bottom:1px solid var(--line);border-radius:12px 12px 0 0}
+.hp-st{display:flex;flex-direction:column;gap:1px;min-width:0}
+.hp-body{padding:14px 16px 16px 60px;display:flex;flex-direction:column;gap:12px}
+.hp-body p{margin:0;line-height:1.6}
+.hp-tip{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border-radius:10px;background:var(--warn-soft);color:var(--warn-ink)}
+.hp-tip svg{flex:none;margin-top:2px}
+.hp-setup{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.hp-setup li{display:grid;grid-template-columns:auto 1fr auto auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.hp-setup li:first-child{border-top:0}
+.hp-setup li>div{display:flex;flex-direction:column}
+.hp-setup li.done .hs-n{background:var(--ok-soft);color:var(--ok-ink)}
+.hp-sup{border-style:dashed}
+.hp-sup h2{display:flex;align-items:center;gap:8px}
+@media (max-width:640px){.hp-body{padding:12px 14px 14px}.hp-setup li{grid-template-columns:auto 1fr;}.hp-setup li .hp-sst{grid-column:2}.hp-setup li .btn{grid-column:2;justify-self:start}.hp-btn span{display:none}.hp-grid{grid-template-columns:1fr}}
 /* Integrações e perfis */
 .int{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center;padding:16px 0;border-top:1px solid var(--line)}
 .int:first-of-type{border-top:0}
@@ -413,8 +484,7 @@ legend{padding:0;margin-bottom:8px}
 
 /* v3: cores de categoria, formulários em seções, WhatsApp completo */
 :root{--teal-soft:#DFF4F1;--teal-ink:#0E6159;--rose-soft:#FCE7F1;--rose-ink:#9A1B55;--slate-soft:#E9EDF3;--slate-ink:#3D4A5E;--wa-link:#1D5FD1}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--teal-soft:#0F2E2B;--teal-ink:#7ED6CC;--rose-soft:#3A1628;--rose-ink:#F3A3C6;--slate-soft:#1C2639;--slate-ink:#B8C4D8;--wa-link:#8DB4F5}}
-:root[data-theme="dark"]{--teal-soft:#0F2E2B;--teal-ink:#7ED6CC;--rose-soft:#3A1628;--rose-ink:#F3A3C6;--slate-soft:#1C2639;--slate-ink:#B8C4D8;--wa-link:#8DB4F5}
+:root[data-tema="escuro"]{--teal-soft:#0F2E2B;--teal-ink:#7ED6CC;--rose-soft:#3A1628;--rose-ink:#F3A3C6;--slate-soft:#1F232B;--slate-ink:#B8C4D8;--wa-link:#8DB4F5}
 .chip.teal,.ev.teal{background:var(--teal-soft);color:var(--teal-ink)}
 .chip.rose,.ev.rose{background:var(--rose-soft);color:var(--rose-ink)}
 .chip.slate,.ev.slate{background:var(--slate-soft);color:var(--slate-ink)}
@@ -523,6 +593,7 @@ legend{padding:0;margin-bottom:8px}
 .wrap.full{max-width:none}
 .wrap.full .wa{height:calc(100dvh - 190px);min-height:520px}
 @media (max-width:820px){.wrap.full .wa{height:auto}}
+
 /* v3.2 responsivo: conteúdo ocupa toda a largura útil */
 @media (min-width:1600px){
   .wrap{padding-left:max(40px,env(safe-area-inset-left,0px));padding-right:max(40px,env(safe-area-inset-right,0px))}
@@ -574,6 +645,9 @@ function setPath(o,p,v){const ks=p.split('.');let x=o;for(let i=0;i<ks.length-1;
 const getPath=(o,p)=>p.split('.').reduce((x,k)=>x==null?x:x[k],o);
 
 const ICONS={
+contrast:'<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/>',
+help:'<circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.9.8c0 1.7-2.5 2.2-2.5 3.9M12 17.2v.1"/>',
+book:'<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/>',
 home:'<path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/>',
 cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
 paw:'<circle cx="6.5" cy="10" r="2"/><circle cx="10" cy="5.5" r="2"/><circle cx="14" cy="5.5" r="2"/><circle cx="17.5" cy="10" r="2"/><path d="M8 17.5c0-3 1.8-5.5 4-5.5s4 2.5 4 5.5c0 2-1.8 2.5-4 2.5s-4-.5-4-2.5z"/>',
@@ -924,7 +998,7 @@ function lembretes(){
 /* ================= perfis de acesso ================= */
 const ROLE={admin:'Administrador',recepcao:'Recepção',monitor:'Monitor'};
 const ROLE_DESC={admin:'Acesso a tudo, inclusive financeiro completo, usuários e configurações.',recepcao:'Atendimento, agenda, cadastros, comercial e contas a receber. Não vê contas a pagar nem o resultado do mês.',monitor:'Rotina com os pets: painel, entradas e saídas, lembretes, fichas e vacinas.'};
-const ACC={admin:null,recepcao:['painel','agenda','entradas','lembretes','tutores','pets','vacinas','servicos','produtos','leads','orcamentos','whatsapp','receber'],monitor:['painel','entradas','lembretes','pets','vacinas']};
+const ACC={admin:null,recepcao:['painel','agenda','entradas','lembretes','tutores','pets','vacinas','servicos','produtos','leads','orcamentos','whatsapp','receber','ajuda'],monitor:['painel','entradas','lembretes','pets','vacinas','ajuda']};
 const can=v=>{const a=ACC[S.cfg.verComo||'admin'];return!a||a.includes(v)};
 
 /* ================= menu e estado ================= */
@@ -934,11 +1008,12 @@ const MENU=[
   {g:'Cadastros',items:[['tutores','Tutores','user'],['pets','Pets','paw'],['vacinas','Vacinas','syr'],['servicos','Serviços','tag'],['produtos','Produtos e medicações','box']]},
   {g:'Comercial',items:[['leads','Leads','funnel'],['orcamentos','Vendas','cart'],['whatsapp','WhatsApp','chat']]},
   {g:'Financeiro',items:[['financeiro','Visão geral','chart'],['receber','Contas a receber','down'],['pagar','Contas a pagar','up']]},
-  {g:'Sistema',items:[['usuarios','Usuários e perfis','users'],['integracoes','Integrações','plug'],['configuracoes','Configurações','gear']]}
+  {g:'Sistema',items:[['usuarios','Usuários e perfis','users'],['integracoes','Integrações','plug'],['configuracoes','Configurações','gear']]},
+  {k:'ajuda',l:'Ajuda e tutoriais',i:'help'}
 ];
 const ui={view:'painel',last:null,closed:{},stack:[],conv:null,draft:'',draftLem:null,draftOrc:null,reply:null,pop:null,msgOpen:null,week:null,esDate:T,lemF:'todos',
   agCat:'todas',agSit:'proximas',agPac:false,tutQ:'',petQ:'',petVac:'todos',petId:'todos',vacQ:'',vacSit:'alerta',prodQ:'',prodTipo:'todos',leadsView:'quadro',leadQ:'',orcSt:'abertos',waBusca:'',cfgTab:'empresa',
-  finMonth:T.slice(0,7),fin:{receber:{nat:'todas',sit:'todos',q:'',cat:''},pagar:{nat:'todas',sit:'todos',q:'',cat:''}},menu:false,lem:{}};
+  finMonth:T.slice(0,7),fin:{receber:{nat:'todas',sit:'todos',q:'',cat:''},pagar:{nat:'todas',sit:'todos',q:'',cat:''}},menu:false,lem:{},help:{tab:'rotina',q:'',ctx:null}};
 try{const c=JSON.parse(localStorage.getItem(KEY+'-menu')||'null');if(c)ui.closed=c}catch(e){}
 const $side=document.getElementById('side'),$main=document.getElementById('main'),$wrap=document.getElementById('wrap'),$modal=document.getElementById('modal'),$toasts=document.getElementById('toasts');
 function toast(msg){const el=document.createElement('div');el.className='toast';el.textContent=msg;$toasts.appendChild(el);setTimeout(()=>el.remove(),4400)}
@@ -946,6 +1021,14 @@ function copy(text,ok){const done=()=>toast(ok||'Mensagem copiada. É só colar 
 function go(v){ui.menu=false;if(!can(v)){toast('Seu perfil não tem acesso a essa área.');return}if(location.hash.slice(1)===v){ui.view=v;render()}else location.hash=v}
 const avUser=(u,cls)=>u&&u.foto?`<span class="av ${cls||''}"><img src="${u.foto}" alt=""></span>`:`<span class="av av2 ${cls||''}" aria-hidden="true">${esc(((u&&u.nome)||'?').charAt(0))}</span>`;
 
+/* ================= Tema ================= */
+const TEMAS=[['claro','Claro'],['escuro','Escuro'],['marinho','Marinho'],['auto','Auto']];
+const temaMQ=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):null;
+let temaPref=(()=>{try{const t=localStorage.getItem('gestao-pet-tema');return TEMAS.some(x=>x[0]===t)?t:'marinho'}catch(e){return'marinho'}})();
+function aplicaTema(){const t=temaPref==='auto'?(temaMQ&&temaMQ.matches?'escuro':'claro'):temaPref;document.documentElement.dataset.tema=t}
+aplicaTema();
+if(temaMQ){const f=()=>{if(temaPref==='auto')aplicaTema()};temaMQ.addEventListener?temaMQ.addEventListener('change',f):temaMQ.addListener(f)}
+function temaHTML(w){const cur=TEMAS.find(x=>x[0]===temaPref)||TEMAS[0];return`<details class="tema-dd${w?' tema-side':' tema-head'}"><summary class="icon-btn" aria-label="Aparência: ${cur[1]}" title="Aparência">${ic('contrast',18)}</summary><div class="tema-menu" role="group" aria-label="Aparência"><span class="tema-t">Aparência</span>${TEMAS.map(([k,l])=>`<button data-a="tema" data-v="${k}" aria-pressed="${temaPref===k}"><i class="tema-sw ${k}" aria-hidden="true"></i><span>${l}${k==='auto'?'<small>Segue o aparelho</small>':''}</span>${temaPref===k?ic('check',16):''}</button>`).join('')}</div></details>`}
 function sideHTML(){
   const nL=lembretes().length,nNovos=S.leads.filter(l=>l.etapa==='novo').length,nUnread=S.conversas.reduce((a,c)=>a+(c.naoLidas||0),0),nAtr=S.lancamentos.filter(l=>l.status==='aberto'&&l.vencimento<T&&l.tipo==='receber').length;
   const badge={lembretes:nL,leads:nNovos,whatsapp:nUnread,receber:nAtr};
@@ -955,7 +1038,7 @@ function sideHTML(){
     return`<div class="grp"><button class="grp-h" data-a="grp" data-g="${m.g}" aria-expanded="${open}" aria-controls="${gid}">${m.g}${!open&&sum?`<span class="badge">${sum}</span>`:''}<span class="chev">${ic('chev',16)}</span></button><div class="grp-items" id="${gid}"${open?'':' hidden'}>${vis.map(x=>link(x,true)).join('')}</div></div>`}).join('');
   const u=me();
   return`<div class="brand-row"><div class="brand"><span class="brand-mark">${S.cfg.logo?`<img src="${S.cfg.logo}" alt="">`:ic('paw',22)}</span><span><b>${esc(S.cfg.empresa.nome)}</b><small>Gestão pet</small></span></div>
-  <button class="menu-btn" data-a="menu" aria-expanded="${ui.menu}" aria-controls="nav" aria-label="${ui.menu?'Fechar menu':'Abrir menu'}">${ic(ui.menu?'x':'menu',22)}</button></div>
+  ${temaHTML('side')}<button class="menu-btn" data-a="menu" aria-expanded="${ui.menu}" aria-controls="nav" aria-label="${ui.menu?'Fechar menu':'Abrir menu'}">${ic(ui.menu?'x':'menu',22)}</button></div>
   <button class="new-btn" data-a="novo">${ic('plus',18)}Novo</button>
   <nav class="nav" id="nav" aria-label="Principal">${nav}</nav>
   <div class="side-foot">
@@ -966,7 +1049,8 @@ function sideHTML(){
   </div>`;
 }
 const demo=()=>`<div class="demo" role="note">${ic('info',18)}<p><b>Ambiente de demonstração.</b> Nomes, valores e conversas são fictícios. Pode clicar, cadastrar, editar e excluir à vontade: nenhuma mensagem é enviada de verdade.</p></div>`;
-const head=(eb,title,acts)=>`<header class="ph"><div><p class="eyebrow">${eb}</p><h1>${title}</h1></div>${acts?`<div class="actions">${acts}</div>`:''}</header>`;
+const helpBtn=()=>ui.view!=='ajuda'&&helpHas(ui.view)?`<button class="btn ghost hp-btn" data-a="help-ctx" data-v="${ui.view}" aria-label="Ajuda desta tela">${ic('help',17)}<span>Ajuda</span></button>`:'';
+const head=(eb,title,acts)=>{const hb=helpBtn();return`<header class="ph"><div><p class="eyebrow">${eb}</p><h1>${title}</h1></div><div class="actions">${hb}${acts||''}${temaHTML()}</div></header>`};
 const btnNovoAg=(pet)=>can('agenda')?`<button class="btn primary" data-a="ag-new"${pet?` data-pet="${pet}"`:''}>${ic('plus')}Novo agendamento</button>`:'';
 function filt(a,attrs,opts,cur){return`<div class="filters" role="group">${opts.map(([k,l])=>`<button data-a="${a}" ${attrs} data-v="${k}" aria-pressed="${cur===k}">${l}</button>`).join('')}</div>`}
 
@@ -1578,7 +1662,235 @@ ICONS.cart='<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><pa
 ICONS.wallet='<rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M16 15h2"/>';
 
 /* ================= render ================= */
-const VIEWS={painel:vPainel,agenda:vAgenda,entradas:vEntradas,lembretes:vLembretes,tutores:vTutores,pets:vPets,vacinas:vVacinas,servicos:vServ,produtos:vProdutos,leads:vLeads,orcamentos:vOrcs,whatsapp:vWhats,financeiro:vFin,receber:()=>vContas('receber'),pagar:()=>vContas('pagar'),usuarios:vUsuarios,integracoes:vIntegr,configuracoes:vCfg};
+/* ================= central de ajuda ================= */
+/* v: telas a que o item pertence (filtra por perfil e pela ajuda contextual). 'geral' aparece para todos. */
+const HELP_ROTINA=[
+  {k:'abertura',t:'Ao abrir o dia',i:'home',quem:'Recepção e monitores',v:['painel','entradas','lembretes','agenda'],passos:[
+    'Abra o <b>Painel do dia</b>: ele mostra quem chega, quem está na casa, ocupação e os lembretes pendentes.',
+    'Vá em <b>Entradas e saídas</b> e confira a lista de chegadas. Os selos <b>Vacina vencida</b> e <b>Cuidados</b> (alergia ou remédio) aparecem ao lado do nome do pet.',
+    'Leia a ficha de quem tem selo de <b>Cuidados</b> antes do pet chegar: ração, quantidade, remédio e horário estão lá.',
+    'Em <b>Lembretes</b>, envie as confirmações de agendamento do dia e as vacinas vencendo. Leva poucos minutos e evita falta.']},
+  {k:'durante',t:'Durante o dia',i:'paw',quem:'Toda a equipe',v:['entradas','whatsapp','agenda','leads','orcamentos'],passos:[
+    'Faça o <b>Check-in</b> (creche e hospedagem) ou <b>Iniciar</b> (banho, consulta e outros) assim que o pet chegar. É o que mostra quem está na casa.',
+    'No WhatsApp, use as <b>respostas rápidas</b>: digite <b>/</b> e o atalho, como <b>/oi</b> ou <b>/endereco</b>.',
+    'Cliente pediu preço? Clique em <b>Orçamento</b> dentro da própria conversa. O lead é criado sozinho no funil.',
+    'Cliente quer marcar? Clique em <b>Agendar</b> na conversa ou use o botão <b>Novo</b> do menu, de qualquer tela.']},
+  {k:'fechamento',t:'Antes de fechar',i:'check',quem:'Recepção',v:['entradas','receber','agenda'],passos:[
+    'Faça o <b>Check-out</b> ou <b>Concluir</b> de todos os pets que saíram. Pet esquecido como "Na casa" bagunça a ocupação de amanhã.',
+    'Em <b>Contas a receber</b>, clique em <b>Recebi</b> em tudo o que foi pago hoje, conferindo a forma de pagamento.',
+    'Olhe a <b>Agenda</b> de amanhã: o que estiver <b>A confirmar</b> precisa de uma mensagem hoje.']},
+  {k:'semana',t:'Uma vez por semana',i:'cal',quem:'Administrador',v:['leads','orcamentos','vacinas','agenda'],passos:[
+    'Em <b>Leads</b>, veja quem está parado em <b>Orçamento enviado</b> há mais de 3 dias e mande um retorno.',
+    'Em <b>Vacinas</b>, filtre por vencidas e vencendo. Tutor avisado com antecedência não perde a vaga.',
+    'Confira a ocupação da creche e das baias na Agenda para as próximas duas semanas, principalmente perto de feriados.']},
+  {k:'mes',t:'Uma vez por mês',i:'chart',quem:'Administrador',v:['financeiro','orcamentos','servicos','pagar'],passos:[
+    'Abra a <b>Visão geral</b> do financeiro: resultado do mês, receitas e despesas por categoria.',
+    'Em <b>Vendas</b>, aba <b>Perdidos</b>, veja os motivos de perda que mais se repetem. Preço alto repetido é sinal para revisar a tabela.',
+    'Lance as contas fixas do mês seguinte (aluguel, folha, contas de consumo) em <b>Contas a pagar</b>.',
+    'Revise os preços em <b>Serviços</b> e o estoque em <b>Produtos e medicações</b>.']}
+];
+const HELP_ATALHOS=[
+  ['plus','Botão Novo','Fica no topo do menu. Cria agendamento, orçamento, tutor, pet, lead ou conta sem sair da tela em que você está.',['geral']],
+  ['bolt','Barra no WhatsApp','Digite / no campo de mensagem para ver as respostas rápidas. Enter envia a primeira da lista.',['whatsapp']],
+  ['search','Busca pelo pet','Na tela de Tutores, a busca encontra o tutor pelo nome do pet, CPF, telefone ou bairro.',['tutores','pets']],
+  ['funnel','Arrastar leads','No funil de Leads, arraste o card para outra coluna. Soltar em Perdido pede o motivo.',['leads']],
+  ['copy','Copiar mensagem','Todo lembrete tem Copiar mensagem: o texto já vem com o nome do tutor, do pet e a data.',['lembretes']],
+  ['eye','Ficha do pet em um clique','Clique no nome do pet em qualquer lista para abrir a ficha com vacinas, ração, remédios e histórico.',['pets','entradas','agenda']]
+];
+const HELP_TUT=[
+  {id:'agendar',t:'Agendar um serviço',min:1,v:['agenda'],passos:[
+    'Clique em <b>Novo</b> no menu e escolha <b>Agendamento</b>. Também dá para agendar pela Agenda, pela ficha do pet ou pela conversa no WhatsApp.',
+    'Escolha o pet. O tutor vem junto.',
+    'Escolha o tipo (creche, hospedagem, banho e tosa, saúde e outros) e o serviço. O valor vem da tabela de Serviços.',
+    'Preencha data e horário. Hospedagem pede entrada e saída; as diárias são calculadas pelas datas.',
+    'Preencha os campos do tipo (pelagem e tosa no banho, endereço na consulta a domicílio, itens que o pet trouxe na hospedagem).',
+    'Se houver, aplique desconto e escolha a forma de pagamento. No cartão de crédito, escolha as parcelas.',
+    'Deixe <b>Confirmado</b> se o tutor já confirmou, ou <b>A confirmar</b> se ainda falta a resposta. Clique em <b>Salvar</b>.'],
+   dica:'Só agendamento <b>Confirmado</b> entra em Contas a receber e no Google Agenda. A confirmar fica de fora até você mudar o status.',ir:'agenda'},
+  {id:'checkin',t:'Fazer check-in e check-out',min:1,v:['entradas'],passos:[
+    'Abra <b>Entradas e saídas</b>. A coluna <b>Chegadas</b> mostra quem vem hoje, por horário.',
+    'Quando o pet chegar, clique em <b>Check-in</b> (creche e hospedagem) ou <b>Iniciar</b> (banho, consulta, adestramento e outros).',
+    'Na hospedagem, o sistema pede para conferir a identificação do pet (RG Animal ou microchip) e avisa se houver vacina vencida ou alergia.',
+    'Na saída, clique em <b>Check-out</b> ou <b>Concluir</b>. Produtos e medicações usados no atendimento saem do estoque nesse momento.'],
+   dica:'Use as setas no topo da tela para ver as chegadas e saídas de amanhã e se preparar.',ir:'entradas'},
+  {id:'tutor',t:'Cadastrar um tutor com os pets',min:3,v:['tutores'],passos:[
+    'Clique em <b>Novo</b> e escolha <b>Tutor</b>.',
+    'Preencha nome e WhatsApp (obrigatórios no dia a dia). CPF, e-mail, endereço e contato de emergência podem ser completados depois.',
+    'Marque a <b>origem</b> (Instagram, indicação, Google...). É assim que se descobre de onde vêm os clientes.',
+    'Ainda no cadastro, use <b>Cadastrar pet</b> para cadastrar um pet novo ou <b>Vincular pet</b> para ligar um pet que já existe.',
+    'Salve. O tutor aparece em Tutores e os pets em Pets.'],
+   dica:'O contato de emergência é o que salva numa hospedagem em que o tutor viajou e não atende.',ir:'tutores'},
+  {id:'pet',t:'Cadastrar a ficha completa do pet',min:4,v:['pets'],passos:[
+    'Abra o tutor e clique em <b>Cadastrar pet</b>, ou use <b>Novo</b> > <b>Pet</b>.',
+    'Coloque a foto: ajuda a equipe a reconhecer o pet na chegada.',
+    'Preencha espécie, raça, nascimento, porte, peso e pelagem. O porte e a pelagem são usados no banho e tosa.',
+    'Em <b>Ração</b>, escolha a marca na lista (ou <b>Outra</b>), quantas vezes por dia e a quantidade.',
+    'Alergias e remédios têm campos próprios. Remédio pede nome, dose e horário.',
+    'Cadastre as vacinas com data de aplicação e data da próxima dose.',
+    'Se o pet tiver, coloque o número do RG Animal e do microchip e anexe a carteirinha.'],
+   dica:'Use o campo <b>Observações</b> só para comportamento e preferências (medo de secador, não divide espaço com machos). Alergia e remédio têm lugar próprio e aparecem como alerta.',ir:'pets'},
+  {id:'vacina',t:'Registrar ou atualizar uma vacina',min:1,v:['vacinas','pets'],passos:[
+    'Abra <b>Vacinas</b> e clique em <b>Registrar vacina</b>, ou registre pela ficha do pet.',
+    'Escolha o pet e o nome da vacina (a lista sugere as mais comuns).',
+    'Informe a data de aplicação e a data da próxima dose. O sistema sugere um ano depois; ajuste se o veterinário indicou outro prazo.',
+    'Salve. O cartão de vacinação do pet é atualizado e o lembrete de vencimento passa a contar a partir da nova data.'],
+   dica:'Peça ao tutor uma foto da carteirinha pelo WhatsApp sempre que ele vacinar. Atualizar na hora evita barrar pet no check-in por engano.',ir:'vacinas'},
+  {id:'orcamento',t:'Montar um orçamento e mandar no WhatsApp',min:3,v:['orcamentos','leads'],passos:[
+    'Clique em <b>Novo</b> > <b>Orçamento</b>, ou em <b>Orçamento</b> dentro da conversa do WhatsApp.',
+    'Escolha um cliente existente ou preencha nome e WhatsApp de um cliente novo. Faça o mesmo com o pet.',
+    'Adicione os itens (serviços e produtos). Cada serviço pede a própria data: hospedagem pede entrada e saída, banho pede dia e horário.',
+    'Aplique desconto, escolha forma de pagamento e parcelas e confira a validade.',
+    'Salve. O lead é criado ou atualizado sozinho na etapa <b>Orçamento enviado</b>.',
+    'Clique em <b>Enviar no WhatsApp</b> para mandar o resumo pronto para o cliente.'],
+   dica:'Orçamento com validade curta (5 a 7 dias) ajuda o cliente a decidir e deixa claro quando o preço muda.',ir:'orcamentos'},
+  {id:'aprovar',t:'Aprovar um orçamento (virar venda)',min:1,v:['orcamentos'],passos:[
+    'Em <b>Vendas</b>, abra o orçamento que o cliente aceitou.',
+    'Clique em <b>Cliente aprovou</b>.',
+    'O sistema faz o resto: cria o tutor e o pet se forem novos, cria os agendamentos nas datas de cada item, lança a conta a receber e move o lead para <b>Fechado</b>.'],
+   dica:'Arrastar o lead para Fechado não lança nada no financeiro. Quem lança é a aprovação do orçamento.',ir:'orcamentos'},
+  {id:'venda',t:'Registrar uma venda de balcão',min:1,v:['orcamentos'],passos:[
+    'Em <b>Vendas</b>, clique em <b>Venda direta</b>.',
+    'Escolha o cliente, os itens e a forma de pagamento.',
+    'Salve. A venda entra em Vendas fechadas e no financeiro sem passar pelo funil de leads.'],
+   dica:'Use para ração, petisco ou acessório vendido na hora, sem orçamento.',ir:'orcamentos'},
+  {id:'lead',t:'Acompanhar leads e registrar perda',min:2,v:['leads'],passos:[
+    'Em <b>Leads</b>, cada coluna é uma etapa: Novo, Orçamento enviado, Fechado e Perdido.',
+    'Arraste o card para mudar de etapa. No celular, abra o lead e troque a etapa no cadastro.',
+    'Ao soltar em <b>Perdido</b>, escolha o motivo (preço, sem vaga, escolheu outro lugar...). Se nenhum servir, use <b>Outro motivo</b> e escreva.'],
+   dica:'Registrar o motivo de perda todas as vezes é o que permite saber, no fim do mês, por que os clientes não fecham.',ir:'leads'},
+  {id:'lembretes',t:'Enviar os lembretes do dia',min:2,v:['lembretes'],passos:[
+    'Abra <b>Lembretes</b>. Use os filtros no topo para ver um tipo por vez (vacinas, confirmações, aniversários...).',
+    'Clique em <b>Abrir no WhatsApp</b> para abrir a conversa com a mensagem pronta, ou em <b>Copiar mensagem</b> para colar onde quiser.',
+    'Confira o texto e envie.',
+    'Volte e clique em <b>Já enviei</b>. O lembrete sai da lista.'],
+   dica:'Se aparecer algo entre chaves, como {vacina}, faltou esse dado no cadastro. Complete o texto antes de enviar e depois corrija o cadastro.',ir:'lembretes'},
+  {id:'whats',t:'Atender mais rápido no WhatsApp',min:2,v:['whatsapp'],passos:[
+    'Digite <b>/</b> no campo de mensagem para ver as respostas rápidas, ou clique no botão do raio.',
+    'Use os modelos para mensagens com dados do pet (confirmação, vacina, aniversário). As variáveis já vêm preenchidas.',
+    'Para responder uma mensagem específica, passe o mouse sobre ela e clique em <b>Responder</b>. Para reagir, use o emoji.',
+    'Formatação: *negrito*, _itálico_, ~tachado~ e ```monoespaçado```.',
+    'Pelos botões do topo da conversa você abre o cadastro, agenda ou faz orçamento sem sair do chat.'],
+   dica:'Crie respostas rápidas para o que você digita mais de três vezes por semana: endereço, horários, documentos para hospedagem, chave Pix.',ir:'whatsapp'},
+  {id:'baixa',t:'Dar baixa em um pagamento',min:1,v:['receber','pagar','financeiro'],passos:[
+    'Abra <b>Contas a receber</b> (ou <b>Contas a pagar</b>).',
+    'Encontre a conta pela busca ou pelos filtros de situação e categoria.',
+    'Clique em <b>Recebi</b> (ou <b>Paguei</b>).',
+    'Errou? Clique em <b>Desfazer</b> na mesma linha.'],
+   dica:'Agendamentos confirmados geram a conta a receber sozinhos. Antes de lançar manualmente, procure se ela já não está lá.',ir:'receber'},
+  {id:'conta',t:'Lançar uma conta fixa (aluguel, folha)',min:2,v:['pagar','financeiro'],passos:[
+    'Clique em <b>Novo</b> > <b>Conta</b> e escolha <b>A pagar</b>.',
+    'Preencha descrição, categoria, valor e vencimento.',
+    'Em natureza, escolha <b>Fixa</b> para o que se repete todo mês com o mesmo valor, ou <b>Variável</b> para o resto.',
+    'Salve. A conta aparece no mês do vencimento e entra no resultado da Visão geral.'],
+   dica:'Categoria bem escolhida é o que faz o gráfico de despesas da Visão geral mostrar para onde o dinheiro vai.',ir:'pagar'},
+  {id:'pacote',t:'Criar um pacote mensal de creche',min:3,v:['servicos','pets'],passos:[
+    'Em <b>Serviços</b>, crie o serviço do pacote (ex.: Pacote 3x por semana) e marque <b>Cobrança recorrente mensal (pacote)</b>.',
+    'Abra a ficha do pet, clique em editar e escolha o pacote no campo <b>Plano</b>.',
+    'Nos agendamentos de creche desse pet, o serviço aparece como <b>Coberto pelo pacote</b> e não gera cobrança avulsa.',
+    'Ative o lembrete <b>Renovação de pacote</b> em Configurações para avisar o tutor antes do vencimento.'],
+   dica:'Pacote é cobrado uma vez no mês; as diárias dentro dele não viram conta, mas continuam contando vaga.',ir:'servicos'},
+  {id:'modelo',t:'Criar um lembrete ou modelo de mensagem',min:3,v:['configuracoes'],passos:[
+    'Vá em <b>Configurações</b> > <b>Modelos de mensagem</b> e clique em <b>Novo modelo</b>.',
+    'Escreva o texto usando variáveis entre chaves: {tutor}, {pet}, {servico}, {data}, {hora}, {vacina}, {empresa}. A prévia mostra como fica.',
+    'Em <b>Configurações</b> > <b>Lembretes</b>, crie ou edite um lembrete, escolha quando ele aparece (ex.: 15 dias antes do vencimento) e ligue ao modelo.',
+    'Use a chave liga e desliga para ativar ou pausar o lembrete sem perder a configuração.'],
+   dica:'Mensagem curta, com o nome do pet no começo, tem mais resposta do que texto longo.',ir:'configuracoes'},
+  {id:'usuario',t:'Cadastrar alguém da equipe',min:2,v:['usuarios'],passos:[
+    'Em <b>Usuários e perfis</b>, clique em <b>Novo usuário</b>.',
+    'Preencha nome, cargo e e-mail de acesso.',
+    'Escolha o perfil: <b>Administrador</b> vê tudo; <b>Recepção</b> cuida do atendimento, comercial e contas a receber; <b>Monitor</b> vê a rotina dos pets.',
+    'Salve. Quando a pessoa sair da empresa, desative o acesso no mesmo dia.'],
+   dica:'Dê a cada pessoa o menor perfil que resolve o trabalho dela. Monitor não precisa ver o financeiro.',ir:'usuarios'},
+  {id:'rg',t:'Convidar o tutor a tirar o RG Animal',min:1,v:['pets','lembretes'],passos:[
+    'Em <b>Pets</b>, filtre por <b>Sem RG</b>.',
+    'Em <b>Lembretes</b>, o lembrete <b>Pet sem RG Animal</b> traz o convite pronto com o link do gov.br.',
+    'Quando o tutor mandar o número, coloque na ficha do pet e anexe a carteirinha. O selo aparece na ficha e na lista.'],
+   dica:'O cadastro no SinPatinhas é gratuito e ajuda a localizar o pet em caso de fuga. É um bom argumento de cuidado para a hospedagem.',ir:'pets'}
+];
+const HELP_FAQ=[
+  {g:'Agenda e atendimento',v:['geral'],q:'O sistema manda mensagem sozinho para o cliente?',a:'Não. O sistema prepara a mensagem com os dados certos e mostra em Lembretes. Quem envia é a equipe, pelo WhatsApp, depois de conferir o texto.'},
+  {g:'Agenda e atendimento',v:['agenda','receber'],q:'Agendei e o valor não apareceu em Contas a receber. Por quê?',a:'Três motivos possíveis: o agendamento está <b>A confirmar</b> (só confirmado entra no financeiro), o valor ficou zerado ou o pet tem pacote de creche e a diária já está coberta por ele.'},
+  {g:'Agenda e atendimento',v:['agenda','receber'],q:'O cliente cancelou ou faltou. O que acontece com a cobrança?',a:'Mude o status do agendamento para <b>Cancelado</b> ou <b>Faltou</b>. Se a conta ainda estava em aberto, ela sai do financeiro sozinha. Se já tinha sido marcada como recebida, ela fica; resolva o reembolso e ajuste a conta à mão.'},
+  {g:'Agenda e atendimento',v:['agenda'],q:'O sistema deixa marcar mais pets do que cabem?',a:'Não. Ao salvar, ele confere as vagas de creche do dia e as baias de hospedagem de cada noite e avisa se estiver lotado. A capacidade é definida em Configurações > Atendimento.'},
+  {g:'Agenda e atendimento',v:['entradas'],q:'Um pet com vacina vencida pode fazer check-in?',a:'O sistema avisa, mas não bloqueia: a decisão é da casa. Combine uma regra com a equipe e deixe escrita. [CONFIRMAR regra da casa para vacina vencida]'},
+  {g:'Agenda e atendimento',v:['entradas'],q:'Esqueci de fazer o check-out ontem. E agora?',a:'Abra Entradas e saídas no dia de hoje: o pet aparece em <b>Em andamento e saídas</b>. Faça o check-out normalmente. Enquanto isso não for feito, ele continua ocupando vaga.'},
+  {g:'Agenda e atendimento',v:['agenda','integracoes'],q:'O agendamento não apareceu no Google Agenda.',a:'Só agendamentos <b>Confirmados</b> viram evento. Confira também em Integrações se o Google Agenda está conectado. Cancelou no sistema, o evento sai da agenda do Google.'},
+  {g:'Agenda e atendimento',v:['configuracoes','agenda'],q:'Não encontro o tipo de serviço que quero agendar.',a:'O tipo pode estar desligado. Um administrador liga em Configurações > Atendimento > Serviços que a empresa oferece. Depois, cadastre o serviço com o preço em Serviços.'},
+
+  {g:'Cadastros e vacinas',v:['tutores'],q:'Não consigo excluir um tutor.',a:'Tutor com pet cadastrado não pode ser excluído, para não deixar pet sem dono. Exclua o pet ou vincule a outro tutor antes.'},
+  {g:'Cadastros e vacinas',v:['pets','tutores'],q:'Um tutor tem mais de um pet. Como faço?',a:'Cadastre o tutor uma vez só e crie ou vincule cada pet dentro do cadastro dele. Todos aparecem juntos na ficha do tutor.'},
+  {g:'Cadastros e vacinas',v:['pets'],q:'O pet mudou de tutor (separação, doação).',a:'Abra a ficha do pet, clique em editar e troque o tutor. O histórico de atendimentos e vacinas vai junto com o pet.'},
+  {g:'Cadastros e vacinas',v:['vacinas','lembretes'],q:'Como sei quais vacinas estão vencendo?',a:'A tela Vacinas abre mostrando o que está vencido ou vencendo. Além disso, o lembrete <b>Vacina perto de vencer</b> aparece com a mensagem pronta para o tutor, no prazo definido em Configurações > Lembretes.'},
+  {g:'Cadastros e vacinas',v:['configuracoes','pets'],q:'Atendemos coelho (ou outra espécie). Como cadastrar?',a:'Um administrador adiciona a espécie em Configurações > Atendimento > Espécies atendidas. Ela passa a aparecer no cadastro do pet.'},
+  {g:'Cadastros e vacinas',v:['pets'],q:'A ração do pet não está na lista.',a:'Escolha <b>Outra</b> e escreva a marca. Se ela aparecer com frequência, peça para incluir na lista.'},
+  {g:'Cadastros e vacinas',v:['pets'],q:'O pet não tem RG Animal. É obrigatório?',a:'Não é obrigatório para usar o sistema. Na hospedagem, o check-in pede a conferência da identificação; sem RG, confira pelo microchip, pela foto e pela ficha. O lembrete <b>Pet sem RG Animal</b> ajuda a convidar o tutor a fazer o cadastro gratuito.'},
+  {g:'Cadastros e vacinas',v:['produtos'],q:'Quando o estoque de produtos e medicações baixa?',a:'Quando o atendimento que usou o produto é concluído (check-out ou Concluir). Venda de balcão também baixa o estoque.'},
+
+  {g:'Comercial e WhatsApp',v:['leads','orcamentos'],q:'Arrastei o lead para Fechado e não entrou nada no financeiro.',a:'É assim mesmo. Quem lança a venda é a aprovação do orçamento. Abra o orçamento em Vendas e clique em <b>Cliente aprovou</b>: ele cria agendamentos, conta a receber e fecha o lead.'},
+  {g:'Comercial e WhatsApp',v:['leads','whatsapp'],q:'Chegou contato novo no WhatsApp. Preciso criar o lead à mão?',a:'Se você fizer um orçamento pela conversa, o lead é criado sozinho. Se for só uma dúvida, crie pelo botão <b>Novo</b> > <b>Lead</b> para não perder o contato.'},
+  {g:'Comercial e WhatsApp',v:['orcamentos','receber'],q:'Parcelei no cartão. Vira uma conta por parcela?',a:'Hoje vira uma conta a receber só, com o número de parcelas anotado. [CONFIRMAR com a cliente se prefere uma conta por parcela, conforme antecipa ou não na maquininha]'},
+  {g:'Comercial e WhatsApp',v:['orcamentos'],q:'Onde vejo quanto vendi no mês?',a:'Em <b>Vendas</b>, os indicadores do topo mostram o que está em negociação, o vendido no mês, os perdidos e a conversão. A aba <b>Vendas fechadas</b> mostra cada venda e se já foi paga.'},
+  {g:'Comercial e WhatsApp',v:['lembretes','whatsapp','configuracoes'],q:'Apareceu {vacina} ou outra palavra entre chaves na mensagem.',a:'Faltou esse dado no cadastro (por exemplo, a vacina sem nome ou o tutor sem nascimento). Complete o texto antes de enviar e depois corrija o cadastro para não acontecer de novo.'},
+  {g:'Comercial e WhatsApp',v:['whatsapp','integracoes'],q:'O WhatsApp desconectou.',a:'Clique no aviso <b>WhatsApp desconectado</b> no menu e leia o QR Code de novo com o celular da empresa (WhatsApp > Aparelhos conectados). As conversas voltam a aparecer depois da leitura.'},
+
+  {g:'Financeiro',v:['financeiro','receber','pagar'],q:'Qual a diferença entre conta fixa, variável e recorrente?',a:'<b>Fixa</b> se repete todo mês com o mesmo valor (aluguel). <b>Variável</b> muda ou acontece uma vez (um banho, uma compra de insumo). <b>Recorrente</b> é a mensalidade de pacote cobrada do tutor.'},
+  {g:'Financeiro',v:['receber'],q:'Marquei Recebi na conta errada.',a:'Clique em <b>Desfazer</b> na mesma linha. A conta volta para em aberto.'},
+  {g:'Financeiro',v:['financeiro'],q:'O sistema cobra o cliente por Pix ou boleto?',a:'Ainda não. Nesta versão o financeiro é controle: você registra o que recebeu e o que pagou. A cobrança com baixa automática (Asaas) está prevista para uma próxima versão.'},
+
+  {g:'Acesso e uso',v:['geral'],q:'Não vejo uma tela que meu colega vê.',a:'Cada perfil vê só o que precisa. Recepção não vê contas a pagar nem o resultado do mês; Monitor vê a rotina dos pets. Se precisar de mais acesso, fale com o administrador.'},
+  {g:'Acesso e uso',v:['geral'],q:'Funciona no celular?',a:'Sim. O sistema se ajusta à tela do celular e do tablet. No celular, o menu fica no botão do canto superior.'},
+  {g:'Acesso e uso',v:['geral'],q:'Esqueci minha senha.',a:'Peça ao administrador para conferir seu e-mail de acesso em Usuários e perfis. [CONFIRMAR fluxo de recuperação de senha na V1]'},
+  {g:'Acesso e uso',v:['geral'],q:'A tela travou ou ficou estranha.',a:'Atualize a página (F5 no computador, puxar para baixo no celular). Os dados salvos não se perdem. Se continuar, veja o quadro <b>Antes de chamar o suporte</b> no fim desta página.'}
+];
+const HELP_TABS=[['rotina','Rotina sugerida','list'],['tutoriais','Tutoriais','book'],['faq','Dúvidas frequentes','help'],['inicio','Primeiros passos','check2']];
+const helpVis=x=>x.v.some(v=>v==='geral'||can(v));
+const helpCtxOk=x=>!ui.help.ctx||x.v.includes(ui.help.ctx);
+const viewName=v=>{for(const m of MENU){if(m.k===v)return m.l;if(m.items)for(const x of m.items)if(x[0]===v)return x[1]}return v};
+function helpHas(v){return HELP_TUT.concat(HELP_FAQ,HELP_ROTINA).some(x=>x.v.includes(v))}
+function helpSetup(){const c=S.cfg,e=c.empresa||{};
+  return[
+    ['Dados da empresa','Nome, CNPJ, contatos e endereço. Aparecem nas mensagens.',!!(e.nome&&!/^\[/.test(e.nome)&&e.cnpj),'cfg','empresa'],
+    ['Logo','Aparece no menu do sistema.',!!c.logo,'cfg','empresa'],
+    ['Serviços, espécies e capacidade','Ligue só os tipos que a empresa faz e informe vagas, baias e horário.',null,'cfg','atendimento'],
+    ['Tabela de preços','Cadastre cada serviço com valor e duração, incluindo pacotes mensais.',S.servicos.length>0,'nav','servicos'],
+    ['Produtos e medicações','Itens vendidos ou usados nos atendimentos, com estoque.',null,'nav','produtos'],
+    ['Equipe','Um usuário para cada pessoa, com o perfil certo.',(S.usuarios||[]).length>1,'nav','usuarios'],
+    ['WhatsApp','Leia o QR Code com o celular da empresa.',!!c.waConectado,'nav','integracoes'],
+    ['Google Agenda','Agendamentos confirmados viram eventos.',!!c.gcal,'nav','integracoes'],
+    ['Lembretes e modelos','Revise prazos e textos para o jeito da casa falar.',null,'cfg','lembretes'],
+    ['Respostas rápidas','Endereço, horários, Pix, documentos para hospedagem.',null,'cfg','rapidas'],
+    ['Tutores, pets e vacinas','Comece pelos clientes fixos da creche e pelos hospedados do mês.',S.tutores.length>0,'nav','tutores']]}
+function helpStep(s,i){return`<li><span class="hs-n">${i+1}</span><span>${s}</span></li>`}
+function helpTut(x,open){return`<details class="hp-item"${open?' open':''}><summary><span class="hp-ic">${ic('book',18)}</span><span class="hp-st"><b>${x.t}</b><span class="muted small">${x.min} min · ${x.v.filter(v=>v!=='geral').map(viewName).join(', ')}</span></span><span class="chev">${ic('chev',16)}</span></summary>
+  <div class="hp-body"><ol class="hp-steps">${x.passos.map(helpStep).join('')}</ol>${x.dica?`<p class="hp-tip">${ic('bolt',16)}<span><b>Dica:</b> ${x.dica}</span></p>`:''}${x.ir&&can(x.ir)?`<div><button class="btn sm" data-a="nav" data-v="${x.ir}">${ic('right',16)}Abrir ${viewName(x.ir)}</button></div>`:''}</div></details>`}
+function helpFaq(x){return`<details class="hp-item"><summary><span class="hp-ic q">${ic('help',18)}</span><span class="hp-st"><b>${x.q}</b></span><span class="chev">${ic('chev',16)}</span></summary><div class="hp-body"><p>${x.a}</p></div></details>`}
+function helpRotina(){const R=HELP_ROTINA.filter(helpVis).filter(helpCtxOk),At=HELP_ATALHOS.filter(a=>a[3].some(v=>v==='geral'||can(v)));
+  return`${R.length?`<div class="hp-grid">${R.map(r=>`<section class="card hp-rot"><div class="card-h"><div><h2>${ic(r.i,18)}${r.t}</h2><p>${r.quem}</p></div></div><ol class="hp-steps">${r.passos.map(helpStep).join('')}</ol></section>`).join('')}</div>`:'<p class="empty">Nenhuma rotina para esta tela.</p>'}
+  ${ui.help.ctx?'':`<section class="card"><div class="card-h"><div><h2>Atalhos que economizam tempo</h2><p>Pequenos hábitos que tiram minutos do dia.</p></div></div><div class="hp-tips">${At.map(a=>`<div class="hp-tipc"><span class="hp-ic">${ic(a[0],18)}</span><div><b>${a[1]}</b><p class="muted small">${a[2]}</p></div></div>`).join('')}</div></section>`}`}
+function helpTuts(){const L=HELP_TUT.filter(helpVis).filter(helpCtxOk);return L.length?`<div class="hp-list">${L.map((x,i)=>helpTut(x,ui.help.ctx&&i===0)).join('')}</div>`:'<p class="empty">Nenhum tutorial para esta tela.</p>'}
+function helpFaqs(){const L=HELP_FAQ.filter(helpVis).filter(helpCtxOk);if(!L.length)return'<p class="empty">Nenhuma dúvida cadastrada para esta tela.</p>';
+  const gs=[...new Set(L.map(x=>x.g))];return gs.map(g=>`<section class="hp-sec"><h2 class="hp-gt">${g}</h2><div class="hp-list">${L.filter(x=>x.g===g).map(helpFaq).join('')}</div></section>`).join('')}
+function helpInicio(){if(!can('configuracoes'))return'<p class="empty">Os primeiros passos são feitos pelo administrador do sistema.</p>';
+  const L=helpSetup(),ok=L.filter(x=>x[2]===true).length,tot=L.filter(x=>x[2]!==null).length;
+  return`<section class="card"><div class="card-h"><div><h2>Deixe o sistema pronto para a equipe</h2><p>Siga nesta ordem na implantação. Os itens marcados o sistema confere sozinho; os outros, revise com calma.</p></div><span class="chip ${ok===tot?'ok':'acc'}">${ok} de ${tot} conferidos</span></div>
+  <ol class="hp-setup">${L.map((x,i)=>`<li class="${x[2]===true?'done':''}"><span class="hs-n">${x[2]===true?ic('check',14):i+1}</span><div><b>${x[0]}</b><span class="muted small">${x[1]}</span></div><span class="hp-sst">${x[2]===true?'<span class="chip ok">Feito</span>':x[2]===false?'<span class="chip warn">Pendente</span>':'<span class="chip">Revisar</span>'}</span><button class="btn sm" data-a="${x[3]==='cfg'?'cfg-go':'nav'}" data-v="${x[4]}">Abrir</button></li>`).join('')}</ol></section>`}
+function helpSearch(q){const n=norm(q),hit=t=>norm(t.replace(/<[^>]+>/g,'')).includes(n);
+  const T=HELP_TUT.filter(helpVis).filter(x=>hit(x.t+' '+x.passos.join(' ')+' '+(x.dica||''))),Fq=HELP_FAQ.filter(helpVis).filter(x=>hit(x.q+' '+x.a));
+  if(!T.length&&!Fq.length)return`<p class="empty">Nada encontrado para "${esc(q)}". Tente outra palavra, como vacina, check-in, orçamento ou pagamento.</p>`;
+  return`${T.length?`<section class="hp-sec"><h2 class="hp-gt">Tutoriais (${T.length})</h2><div class="hp-list">${T.map(x=>helpTut(x,T.length===1)).join('')}</div></section>`:''}${Fq.length?`<section class="hp-sec"><h2 class="hp-gt">Dúvidas frequentes (${Fq.length})</h2><div class="hp-list">${Fq.map(helpFaq).join('')}</div></section>`:''}`}
+function helpBody(){const q=ui.help.q.trim();if(q.length>=2)return helpSearch(q);
+  return({rotina:helpRotina,tutoriais:helpTuts,faq:helpFaqs,inicio:helpInicio}[ui.help.tab]||helpRotina)()}
+function vAjuda(){const tabs=HELP_TABS.filter(t=>t[0]!=='inicio'||can('configuracoes'));
+  return head('Respostas e passo a passo para o dia a dia','Ajuda e tutoriais')+
+  `<div class="hp-top"><div class="search hp-search"><label for="q-help" class="sr">Buscar na ajuda</label>${ic('search')}<input id="q-help" type="search" placeholder="O que você precisa fazer? Ex.: check-in, vacina, parcelar" value="${esc(ui.help.q)}" data-i="helpQ" autocomplete="off"></div>
+  <div class="tabs" role="group" aria-label="Seções da ajuda">${tabs.map(([k,l,i])=>`<button data-a="help-tab" data-v="${k}" aria-pressed="${ui.help.tab===k}">${ic(i,16)}${l}</button>`).join('')}</div></div>
+  ${ui.help.ctx?`<div class="hp-ctx"><span>Mostrando ajuda da tela <b>${viewName(ui.help.ctx)}</b></span><button class="btn sm ghost" data-a="help-ctx-clear">${ic('x',14)}Ver toda a ajuda</button><button class="btn sm" data-a="nav" data-v="${ui.help.ctx}">${ic('left',16)}Voltar para ${viewName(ui.help.ctx)}</button></div>`:''}
+  <div id="help-body" class="stack">${helpBody()}</div>
+  <section class="card hp-sup"><div class="card-h"><div><h2>${ic('info',18)}Antes de chamar o suporte</h2><p>Na maioria das vezes, um destes resolve.</p></div></div>
+  <ol class="hp-steps"><li><span class="hs-n">1</span><span>Busque a palavra-chave no campo de busca acima.</span></li><li><span class="hs-n">2</span><span>Atualize a página. Os dados salvos não se perdem.</span></li><li><span class="hs-n">3</span><span>Confira se seu perfil tem acesso à tela (pergunte ao administrador).</span></li><li><span class="hs-n">4</span><span>Se o problema for no WhatsApp, confira se o celular da empresa está com internet.</span></li></ol>
+  <p class="muted small" style="margin-top:10px">Ainda com problema? Mande um print da tela e o que você estava fazendo para [CONFIRMAR canal e horário do suporte].</p></section>`}
+
+const VIEWS={ajuda:vAjuda,painel:vPainel,agenda:vAgenda,entradas:vEntradas,lembretes:vLembretes,tutores:vTutores,pets:vPets,vacinas:vVacinas,servicos:vServ,produtos:vProdutos,leads:vLeads,orcamentos:vOrcs,whatsapp:vWhats,financeiro:vFin,receber:()=>vContas('receber'),pagar:()=>vContas('pagar'),usuarios:vUsuarios,integracoes:vIntegr,configuracoes:vCfg};
 function render(){
   if(!can(ui.view))ui.view='painel';
   const same=ui.last===ui.view,st=$main.scrollTop,wy=window.scrollY;
@@ -1651,10 +1963,14 @@ function readImg(file,max,cb){const fr=new FileReader();fr.onload=()=>{const img
 const A={
   nav:(b,e)=>{e.preventDefault();closeAll();go(b.dataset.v)},
   grp:b=>{const g=b.dataset.g;ui.closed[g]=b.getAttribute('aria-expanded')==='true';try{localStorage.setItem(KEY+'-menu',JSON.stringify(ui.closed))}catch(e){}$side.innerHTML=sideHTML();const nb=$side.querySelector(`.grp-h[data-g="${g}"]`);if(nb)nb.focus()},
+  tema:b=>{temaPref=b.dataset.v;try{localStorage.setItem('gestao-pet-tema',temaPref)}catch(e){}aplicaTema();render()},
   menu:()=>{ui.menu=!ui.menu;$side.innerHTML=sideHTML();$side.classList.toggle('open',ui.menu);const m=$side.querySelector('.menu-btn');if(m)m.focus()},
   close:()=>closeTop(),
   'confirm-ok':()=>{const m=top();ui.stack.pop();m.fn();save();render()},
   novo:()=>openModal({type:'novo'}),
+  'help-tab':b=>{ui.help.tab=b.dataset.v;ui.help.q='';render()},
+  'help-ctx':b=>{const v=b.dataset.v;ui.help.ctx=v;ui.help.q='';ui.help.tab=HELP_TUT.some(x=>x.v.includes(v)&&helpVis(x))?'tutoriais':HELP_FAQ.some(x=>x.v.includes(v))?'faq':'rotina';go('ajuda')},
+  'help-ctx-clear':()=>{ui.help.ctx=null;render()},
   perfil:()=>{const u=me();openModal({type:'perfil',d:clone(Object.assign({senhaAtual:'',senhaNova:''},u))})},
   'cfg-go':b=>{ui.cfgTab=b.dataset.v;closeAll();go('configuracoes')},
   'cfg-tab':b=>{ui.cfgTab=b.dataset.v;render()},
@@ -1867,6 +2183,7 @@ const CH={
   'wa-file':el=>{const file=el.files&&el.files[0];if(!file)return;const c=byId(S.conversas,ui.conv);if(/^image\//.test(file.type))readImg(file,900,u=>{waPush(c,{img:u,t:''});save();render()});else{waPush(c,{doc:file.name,t:''});save();render()}}
 };
 const IN={
+  helpQ:el=>{ui.help.q=el.value;document.getElementById('help-body').innerHTML=helpBody()},
   tutQ:el=>{ui.tutQ=el.value;document.getElementById('tut-body').innerHTML=tutRows()},
   petQ:el=>{ui.petQ=el.value;document.getElementById('pet-body').innerHTML=petRows()},
   vacQ:el=>{ui.vacQ=el.value;document.getElementById('vac-body').innerHTML=vacRows()},
@@ -1879,6 +2196,7 @@ const IN={
 
 /* ================= eventos ================= */
 document.addEventListener('click',e=>{
+  document.querySelectorAll('details.tema-dd[open]').forEach(d=>{if(!d.contains(e.target))d.open=false});
   if(e.target.classList&&e.target.classList.contains('ov')){if(+e.target.dataset.ov===ui.stack.length-1)closeTop();return}
   const b=e.target.closest('[data-a]');
   if(!b){if(ui.pop&&ui.view==='whatsapp'&&!e.target.closest('.pop,.react-pick,.cmp-tools')){ui.pop=null;const ta=document.getElementById('wa-text');if(ta)ui.draft=ta.value;render()}return}
