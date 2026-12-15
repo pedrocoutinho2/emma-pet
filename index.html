@@ -241,7 +241,7 @@ legend{padding:0;margin-bottom:8px}
 .alert.info{background:var(--accent-soft);color:var(--accent-ink)}
 .alert.ok{background:var(--ok-soft);color:var(--ok-ink)}
 .search{position:relative;flex:1 1 260px;max-width:380px}
-.search .ic{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.search .ic{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
 .search input{padding-left:38px}
 .sel-sm{width:auto;min-height:40px;padding:6px 34px 6px 12px;font-size:14px}
 
@@ -360,7 +360,8 @@ legend{padding:0;margin-bottom:8px}
 .obs{padding:12px 14px;border-radius:12px;background:var(--warn-soft);color:var(--warn-ink);font-size:14.5px}
 .tutor-box{background:var(--surface-2);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
 .tutor-box .lbl{text-transform:uppercase;letter-spacing:.05em;font-size:12.5px;font-weight:700}
-.vac{border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.vac{border:1px solid var(--line);border-radius:16px}
+.vac-h{border-radius:15px 15px 0 0}
 .vac-h{background:var(--side);color:var(--side-fg);padding:16px 18px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
 .vac-h h3{color:var(--side-strong)}
 .vac-h p{font-size:14px;color:var(--side-muted)}
@@ -378,7 +379,7 @@ legend{padding:0;margin-bottom:8px}
 .tl span{font-size:13.5px;color:var(--muted)}
 
 /* WhatsApp */
-.wa{display:grid;grid-template-columns:320px minmax(0,1fr);border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--surface);height:clamp(520px,calc(100dvh - 250px),760px)}
+.wa{display:grid;grid-template-columns:320px minmax(0,1fr);border:1px solid var(--line);border-radius:16px;overflow:clip;background:var(--surface);height:clamp(520px,calc(100dvh - 250px),760px)}
 .wa-list{border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
 .wa-list .search{max-width:none;padding:12px;flex:0 0 auto}
 .wa-list .search .ic{left:24px}
@@ -666,6 +667,133 @@ select[multiple]{background-image:none!important;padding-right:12px}
 .pn-mv .icon-btn:disabled{opacity:.35;cursor:default}
 .dlg-f .pn-reset{margin-right:auto}
 @media (max-width:640px){.pn-row{flex-wrap:wrap}.pn-row:has(select) .check{flex-basis:100%}.pn-row .check{flex:1 1 0}.pn-row select.pn-pos{flex:1 1 auto}.dlg-f .pn-reset{margin-right:0;width:100%}}
+
+/* ===== v3.10: revisão do celular ===== */
+fieldset{min-width:0}
+.dlg{min-width:0}
+.tbl-wrap,.kb-scroll,.week-scroll,.filters,.tabs{position:relative}
+@media (max-width:560px){.form-grid:not(.four)>*{grid-column:1/-1!important}}
+@media (max-width:480px){.form-grid>*{grid-column:1/-1!important}}
+.ph-t{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;min-width:0}
+.hp-m{display:none!important}
+.dm-s{display:none}
+.only-touch{display:none!important}
+@media (max-width:899px),(pointer:coarse){.only-touch{display:inline-grid!important}}
+.day-strip{display:none}
+.ag-days{display:flex;flex-direction:column;gap:12px;min-width:0}
+.mv-list{display:flex;flex-direction:column;gap:8px}
+.mv-list .btn{justify-content:space-between;min-height:52px;padding:0 14px}
+.mv-list .btn small{font-size:13px;color:var(--muted);font-weight:600}
+.mv-list .btn[disabled]{opacity:1;background:var(--surface-2);cursor:default}
+@media (max-width:759px){
+  .kb-scroll{margin:0 -16px;padding:0 16px 6px}
+  .kanban{min-width:0;grid-template-columns:repeat(4,min(300px,80vw));width:max-content}
+}
+@media (max-width:640px){
+  .hp-m{display:inline-flex!important}
+  .ph .actions>.hp-btn{display:none}
+  .ph{align-items:stretch;gap:14px}
+  .ph .actions{width:100%;gap:8px}
+  .ph .actions>.btn{flex:1 1 auto}
+  .ph .actions>.btn.primary{order:-1;flex-basis:100%}
+  .ph .actions>.chip{order:-2}
+  .ph .actions>.weeknav{width:100%;justify-content:space-between}
+  .dm-l{display:none}.dm-s{display:inline}
+  .demo{font-size:13.5px;padding:9px 12px}
+  /* filtros e abas: uma linha rolável em vez de várias linhas */
+  .filters,.tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;max-width:100%;position:relative}
+  .filters::-webkit-scrollbar,.tabs::-webkit-scrollbar{display:none}
+  .filters>*,.tabs>*{flex:none}
+  .filters button{min-height:38px}
+  .tabs button{min-height:40px}
+  .toolbar>.filters,.toolbar>.tabs{width:100%}
+  .toolbar>.search{flex-basis:100%;max-width:none}
+  /* tabelas viram cartões */
+  .tbl-wrap:has(>.rt){overflow:visible;margin:0;padding:0}
+  .rt thead{display:none}
+  .rt,.rt tbody,.rt tfoot,.rt tr,.rt td{display:block;width:100%}
+  .rt tr{padding:12px 0;border-bottom:1px solid var(--line)}
+  .rt tbody tr:last-child{border-bottom:0}
+  .rt tfoot tr{border-top:2px solid var(--line);border-bottom:0}
+  .rt td,.rt tfoot td{border:0;padding:4px 0;display:flex;justify-content:space-between;align-items:center;gap:14px;text-align:right;background:none!important}
+  .rt td::before{content:attr(data-label);flex:none;max-width:45%;text-align:left;font-size:13px;font-weight:700;color:var(--muted)}
+  .rt td:first-child:not(.lbl){display:block;text-align:left;padding-top:0}
+  .rt td:first-child:not(.lbl)::before,.rt td[data-label=""]::before,.rt td[data-label="Ações"]::before{display:none}
+
+
+  .rt td:empty{display:none}
+  .rt td .muted{text-align:inherit}
+  .rt td:not(:first-child):not(.lbl):not([data-label="Ações"]){display:block;position:relative;padding:5px 0 5px 7.5em;text-align:right;min-height:30px;overflow-wrap:anywhere}
+  .rt td:not(:first-child):not(.lbl):not([data-label="Ações"])::before{position:absolute;left:0;top:7px;max-width:7em}
+  .rt td .chip+span,.rt td .chip+.muted,.rt td .chip+small,.rt td .chip+div{display:block;margin-top:3px}
+  .rt td[data-label="Ações"]{justify-content:flex-end;padding-top:6px}
+  .rt td[data-label="Ações"] .ra{justify-content:flex-end}
+  .rt td:first-child .link+.chip{margin-left:6px}
+  .ph-t{width:100%}
+  .rt td .chips{justify-content:flex-end}
+  .rt .cell-pet{min-width:0}
+  .rt td>*:not(.ra){min-width:0}
+  .rt .icon-btn.sm{width:40px;height:40px}
+  /* pop-ups como folha que sobe do rodapé, título e botões sempre à vista */
+  .ov{padding:max(10px,env(safe-area-inset-top,0px)) 0 0;place-items:end stretch}
+  .dlg,.dlg.lg,.dlg.sm{width:100%;max-height:calc(100dvh - max(10px,env(safe-area-inset-top,0px)));border-radius:20px 20px 0 0;padding:0 16px;gap:16px}
+  .dlg-h{position:sticky;top:0;z-index:3;background:var(--surface);padding:18px 0 12px;border-bottom:1px solid var(--line)}
+  .dlg-h h2{font-size:19px}
+  .dlg-f{position:sticky;bottom:0;z-index:3;background:var(--surface);margin-top:auto;padding:12px 0 max(12px,env(safe-area-inset-bottom,0px));gap:8px}
+  .dlg-f>.btn{flex:1 1 auto}
+  .dlg-f .left{margin-right:0;width:100%;gap:8px}
+  .dlg-f .left>.btn{flex:1 1 auto}
+  .dlg:not(:has(>.dlg-f))::after{content:"";display:block;flex:none;height:max(8px,env(safe-area-inset-bottom,0px))}
+  .toasts{bottom:max(16px,env(safe-area-inset-bottom,0px))}
+  .th-h .ra{flex-wrap:wrap;justify-content:flex-start;width:100%}
+}
+@media (max-width:640px) and (prefers-reduced-motion:no-preference){.dlg{animation:sheet .2s ease-out}@keyframes sheet{from{transform:translateY(40px);opacity:.6}to{transform:none;opacity:1}}}
+@media (max-width:480px){
+  .card{padding:16px}
+  .kpi{padding:14px}
+  .kpi-v{font-size:22px;overflow-wrap:anywhere}
+  .kpis.fin{grid-template-columns:minmax(0,1fr)}
+  .split-line{flex-wrap:wrap}
+  .lem .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .lem .row .btn{width:100%;padding:0 10px}
+  .lem .row .btn.primary{grid-column:1/-1;order:-1}
+  .lem .row .btn .cm{display:none}
+  .split-line b{margin-left:auto}
+  .sel-sm{font-size:16px}
+}
+
+/* v3.13 */
+.flt-btn{display:none}
+.mv-list .btn.on{border-color:var(--accent);background:var(--accent-soft,rgba(29,95,209,.08));color:var(--accent-ink)}
+.mv-list .btn>span{display:flex;align-items:center;gap:8px;text-align:left}
+.dlg{overflow-x:hidden}
+.field{min-width:0}
+@supports (-webkit-touch-callout:none){
+  input[type=date],input[type=time],input[type=datetime-local],input[type=month]{-webkit-appearance:none;appearance:none;display:block;width:100%;min-width:0;max-width:100%;text-align:left}
+  input::-webkit-date-and-time-value{text-align:left;margin:0}
+}
+@media (max-width:640px){
+  .filters[data-fb]{display:none}
+  .flt-btn{display:inline-flex;max-width:100%;gap:6px;justify-content:flex-start;min-height:44px}
+  .flt-btn .flt-t{color:var(--muted);font-weight:600}
+  .flt-btn .flt-v{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+  .flt-btn .flt-chev{margin-left:auto;flex:none;display:inline-flex}
+  .flt-btn.on{border-color:var(--accent);color:var(--accent-ink)}
+  .toolbar>.flt-btn{flex:1 1 auto}
+}
+
+/* v3.14 versão e novidades */
+.ver-link{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:8px 12px;border:0;border-radius:10px;background:transparent;color:var(--side-muted);font:inherit;font-size:12.5px;cursor:pointer;text-align:left}
+.ver-link span{font-weight:700;color:var(--side-fg)}
+.ver-link:hover{background:var(--side-2)}
+.side-foot .credit{margin-top:-6px}
+.nov-list{display:flex;flex-direction:column;gap:14px}
+.nov{border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.nov-h{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;margin-bottom:8px}
+.nov-h b{font-size:16px}
+.nov-h small{margin-left:auto;color:var(--muted);font-size:13px}
+.nov ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
+.nov li{line-height:1.45}
 </style>
 <div class="app"><aside class="side" id="side"></aside><main class="main" id="main"><div class="wrap" id="wrap"></div></main></div><div id="modal"></div><div class="toasts" id="toasts" aria-live="polite"></div>
 <script>
@@ -700,6 +828,7 @@ function setPath(o,p,v){const ks=p.split('.');let x=o;for(let i=0;i<ks.length-1;
 const getPath=(o,p)=>p.split('.').reduce((x,k)=>x==null?x:x[k],o);
 
 const ICONS={grip:'<circle cx="9" cy="6" r="1.2"/><circle cx="15" cy="6" r="1.2"/><circle cx="9" cy="12" r="1.2"/><circle cx="15" cy="12" r="1.2"/><circle cx="9" cy="18" r="1.2"/><circle cx="15" cy="18" r="1.2"/>',
+move:'<path d="M4 8h15l-3.5-3.5M20 16H5l3.5 3.5"/>',
 contrast:'<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/>',
 help:'<circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.9.8c0 1.7-2.5 2.2-2.5 3.9M12 17.2v.1"/>',
 book:'<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/>',
@@ -816,6 +945,27 @@ const GATILHOS={
 };
 
 /* ================= dados de exemplo ================= */
+
+/* Novidades: a cada versão significativa, acrescente uma entrada no topo (destaque:1 abre a janela sozinha uma vez para cada pessoa) */
+const NOVIDADES=[
+ {v:'3.14',d:'2026-12-14',destaque:1,t:'Versão do sistema e novidades',itens:['A versão atual aparece no fim do menu. Toque nela para ver o histórico de mudanças.','Esta janela abre sozinha uma vez sempre que sair uma atualização importante.']},
+ {v:'3.13',d:'2026-12-14',destaque:1,t:'Filtros e agendamento no celular',itens:['No celular, os filtros ficam num botão que mostra a escolha atual. Toque para trocar.','Tipo de serviço no agendamento agora é uma lista de seleção.','Ao abrir um agendamento para editar, a lista de pets e o teclado não abrem mais sozinhos.','Data e horário no iPhone com o mesmo tamanho dos outros campos, sem a tela rolar para o lado.','Agenda no celular em colunas da semana, rolando para o lado.']},
+ {v:'3.12',d:'2026-12-14',destaque:1,t:'Revisão completa do celular',itens:['Listas e tabelas viram cartões no celular, com tudo à vista sem rolar para o lado.','Janelas sobem do rodapé com o título e o botão Salvar sempre visíveis.','Cartão de vacinação na ficha do pet voltou a responder ao toque.','Correções no cadastro de pet, em usuários, no WhatsApp e nos indicadores do financeiro.','Leads ganharam o botão Mudar etapa, além de arrastar.']},
+ {v:'3.11',d:'2026-12-14',destaque:1,t:'Arrastar entre colunas',itens:['Agenda: arraste o agendamento para outro dia para remarcar.','Entradas e saídas: arraste de Chegadas para Em andamento para fazer o check-in.','Leads: arrastar agora funciona também no celular (segure o card).','Painel: segure a alça de pontinhos para mudar um quadro de lugar.','Depois de arrastar aparece Desfazer por alguns segundos.']},
+ {v:'3.10',d:'2026-12-14',t:'WhatsApp',itens:['Responder, reagir e copiar aparecem ao lado do balão, sem empurrar a conversa.']},
+ {v:'3.9',d:'2026-12-14',t:'Painel personalizável',itens:['Botão Personalizar no Painel do dia: escolha indicadores e quadros, a ordem e a coluna de cada um.']},
+ {v:'3.7',d:'2026-12-14',t:'Leitura mais confortável',itens:['Campos com 44px de altura e fontes maiores em todo o sistema.','Menu lateral flutuante, com cantos arredondados, em todos os temas.']},
+ {v:'3.4',d:'2026-12-14',t:'Central de ajuda e temas',itens:['Ajuda e tutoriais no menu e um botão Ajuda em cada tela.','Aparência Claro, Escuro, Marinho ou Automático no ícone de contraste.']}
+];
+const APP_VER=NOVIDADES[0].v,APP_DATA=NOVIDADES[0].d;
+const verCmp=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d}return 0};
+const NOV_KEY='gestao-pet-novidades';
+function novVisto(){try{return localStorage.getItem(NOV_KEY)||'3.11'}catch(e){return APP_VER}}
+function novMarcar(){try{localStorage.setItem(NOV_KEY,APP_VER)}catch(e){}}
+function mNovidades(m){const visto=m.visto||APP_VER,novas=NOVIDADES.filter(n=>verCmp(n.v,visto)>0),lista=m.tudo||!novas.length?NOVIDADES:novas;
+  const bloco=n=>`<section class="nov"><div class="nov-h"><span class="chip acc">v${n.v}</span><b>${esc(n.t)}</b><small>${fmtD(n.d)}</small></div><ul>${n.itens.map(i=>`<li>${esc(i)}</li>`).join('')}</ul></section>`;
+  return dlg(m.tudo||!novas.length?'Novidades do sistema':'O que mudou',`Versão atual ${APP_VER}, de ${fmtD(APP_DATA)}`,`<div class="nov-list">${lista.map(bloco).join('')}</div>${!m.tudo&&novas.length&&novas.length<NOVIDADES.length?`<button type="button" class="btn ghost sm" data-a="nov-tudo">Ver histórico completo</button>`:''}`,`<button type="button" class="btn primary" data-a="close">Entendi</button>`,'')}
+function novAuto(){const v=novVisto();if(ui.stack.length)return;if(NOVIDADES.some(n=>n.destaque&&verCmp(n.v,v)>0)){openModal({type:'novidades',visto:v})}novMarcar()}
 const KEY='gestao-pet-demo-v3';
 let S;
 function seed(){
@@ -1100,12 +1250,13 @@ function sideHTML(){
     <button class="me" data-a="perfil">${avUser(u)}<span><b>${esc(u.nome)}</b><small>${esc(u.cargo||ROLE[u.perfil])} · Meu perfil</small></span></button>
     <div class="role"><label for="role-sel">Ver o sistema como (demonstração)</label><select id="role-sel" data-c="role">${Object.keys(ROLE).map(k=>`<option value="${k}"${S.cfg.verComo===k?' selected':''}>${ROLE[k]}</option>`).join('')}</select></div>
     ${can('whatsapp')?`<button class="status-pill" data-a="nav" data-v="whatsapp"><span class="dot ${S.cfg.waConectado?'on':'off'}"></span>${S.cfg.waConectado?'WhatsApp conectado':'WhatsApp desconectado'}</button>`:''}
+    <button type="button" class="ver-link" data-a="novidades" title="Ver novidades">Versão ${APP_VER} · ${fmtD(APP_DATA)}<span>Novidades</span></button>
     <p class="credit">[Nome do sistema] · Crista Labs</p>
   </div>`;
 }
-const demo=()=>`<div class="demo" role="note">${ic('info',18)}<p><b>Ambiente de demonstração.</b> Nomes, valores e conversas são fictícios. Pode clicar, cadastrar, editar e excluir à vontade: nenhuma mensagem é enviada de verdade.</p></div>`;
+const demo=()=>`<div class="demo" role="note">${ic('info',18)}<p><b>Ambiente de demonstração.</b> <span class="dm-l">Nomes, valores e conversas são fictícios. Pode clicar, cadastrar, editar e excluir à vontade: nenhuma mensagem é enviada de verdade.</span><span class="dm-s">Dados fictícios. Nada é enviado de verdade.</span></p></div>`;
 const helpBtn=()=>ui.view!=='ajuda'&&helpHas(ui.view)?`<button class="btn ghost hp-btn" data-a="help-ctx" data-v="${ui.view}" aria-label="Ajuda desta tela">${ic('help',17)}<span>Ajuda</span></button>`:'';
-const head=(eb,title,acts)=>{const hb=helpBtn();return`<header class="ph"><div><p class="eyebrow">${eb}</p><h1>${title}</h1></div><div class="actions">${hb}${acts||''}${temaHTML()}</div></header>`};
+const head=(eb,title,acts)=>{const hb=helpBtn();return`<header class="ph"><div class="ph-t"><div><p class="eyebrow">${eb}</p><h1>${title}</h1></div>${hb.replace('hp-btn','hp-btn hp-m')}</div><div class="actions">${hb}${acts||''}${temaHTML()}</div></header>`};
 const btnNovoAg=(pet)=>can('agenda')?`<button class="btn primary" data-a="ag-new"${pet?` data-pet="${pet}"`:''}>${ic('plus')}Novo agendamento</button>`:'';
 function filt(a,attrs,opts,cur){return`<div class="filters" role="group">${opts.map(([k,l])=>`<button data-a="${a}" ${attrs} data-v="${k}" aria-pressed="${cur===k}">${l}</button>`).join('')}</div>`}
 
@@ -1117,7 +1268,7 @@ function agRow(a,meta,act){const p=pet(a.petId)||{},tu=tutor(p.tutorId)||{},pv=p
   return`<li class="item"><button class="item-main" data-a="agd" data-id="${a.id}">${av(p)}<span class="item-txt"><b>${esc(p.nome||'Pet removido')}</b><span class="muted">${esc(svcName(a))} · ${esc(tu.nome)}</span></span></button>
   <span class="item-meta">${agChip(a)}${a.status!=='confirmado'&&a.status!=='em andamento'?stChip(a):''}${pv.c==='bad'?`<span class="chip bad">${ic('alert',13)}Vacina vencida</span>`:''}${(p.alergias||(p.remedios||[]).length)?`<span class="chip warn" title="${esc([p.alergias&&'Alergia: '+p.alergias,(p.remedios||[]).map(r=>r.nome).join(', ')].filter(Boolean).join(' · '))}">${ic('pill',13)}Cuidados</span>`:''}<span class="muted small">${meta}</span></span>${act}</li>`}
 function lemCard(l){return`<div class="lem"><span class="chip ${l.cls}" style="align-self:flex-start">${ic((GATILHOS[l.rule.gatilho]||{}).ic||'bell',13)}${esc(l.titulo)}</span><p>${l.texto} ${l.quem?`<span class="muted">Tutor(a): ${esc(l.quem)}</span>`:''}</p>
-  <div class="row"><button class="btn sm" data-a="lem-copy" data-k="${esc(l.k)}">${ic('copy',16)}Copiar mensagem</button>${can('whatsapp')&&l.tutorId?`<button class="btn sm primary" data-a="lem-wa" data-k="${esc(l.k)}">${ic('chat',16)}Abrir no WhatsApp</button>`:''}<button class="btn sm ghost" data-a="lem-ok" data-k="${esc(l.k)}">${ic('check',16)}Já enviei</button></div></div>`}
+  <div class="row"><button class="btn sm" data-a="lem-copy" data-k="${esc(l.k)}">${ic('copy',16)}Copiar<span class="cm"> mensagem</span></button>${can('whatsapp')&&l.tutorId?`<button class="btn sm primary" data-a="lem-wa" data-k="${esc(l.k)}">${ic('chat',16)}Abrir no WhatsApp</button>`:''}<button class="btn sm ghost" data-a="lem-ok" data-k="${esc(l.k)}">${ic('check',16)}Já enviei</button></div></div>`}
 function occChart(n){const cfg=S.cfg,days=[...Array(n)].map((_,i)=>addDays(T,i)),cOn=catOn('creche'),hOn=catOn('hospedagem');
   return`<div class="occ">${days.map(d=>{const cc=crecheOcc(d),hh=hospOcc(d);return`<div class="occ-d" role="img" aria-label="${wd(d)} ${fmtD(d)}: ${cOn?`creche ${cc} de ${cfg.vagasCreche}`:''} ${hOn?`hospedagem ${hh} de ${cfg.baias}`:''}">
     <div class="occ-bars">${cOn?`<div class="track"><div class="fill ${cc>=cfg.vagasCreche?'full':'creche'}" style="height:${Math.min(100,cc/cfg.vagasCreche*100)}%"></div></div>`:''}${hOn?`<div class="track"><div class="fill ${hh>=cfg.baias?'full':'hosp'}" style="height:${Math.min(100,hh/cfg.baias*100)}%"></div></div>`:''}</div>
@@ -1241,8 +1392,11 @@ function agTblActs(a){const ed=a.status==='a confirmar'||a.status==='confirmado'
 function vAgenda(){
   if(!ui.week)ui.week=weekStart(T);
   const days=[...Array(7)].map((_,i)=>addDays(ui.week,i)),fc=a=>ui.agCat==='todas'||a.cat===ui.agCat;
-  const cols=days.map(d=>{const evs=S.ags.filter(a=>fc(a)&&a.status!=='cancelado'&&(a.cat==='hospedagem'?a.inicio<=d&&d<=a.fim:a.inicio===d)).sort((a,b)=>(a.cat==='hospedagem'?'0':'1').localeCompare(b.cat==='hospedagem'?'0':'1')||byHora(a,b));
-    return`<div class="day${d===T?' today':''}" data-drop="ag|${d}"><div class="day-h"><b>${wd(d)} ${fmtD(d)}</b>${d===T?'<span class="chip acc">Hoje</span>':''}</div>
+  const evsOf=d=>S.ags.filter(a=>fc(a)&&a.status!=='cancelado'&&(a.cat==='hospedagem'?a.inicio<=d&&d<=a.fim:a.inicio===d)).sort((a,b)=>(a.cat==='hospedagem'?'0':'1').localeCompare(b.cat==='hospedagem'?'0':'1')||byHora(a,b));
+  const sel=days.includes(ui.agDay)?ui.agDay:days.includes(T)?T:days[0];
+  const strip=`<div class="day-strip" role="group" aria-label="Escolher o dia">${days.map(d=>{const n=evsOf(d).length;return`<button data-a="agday" data-v="${d}" data-drop="ag|${d}" aria-pressed="${d===sel}"${d===T?' class="is-today"':''}><span>${wd(d)}</span><b>${d.slice(8)}</b><i>${n||''}</i></button>`}).join('')}</div>`;
+  const cols=days.map(d=>{const evs=evsOf(d);
+    return`<div class="day${d===T?' today':''}${d===sel?' sel':''}" data-drop="ag|${d}"><div class="day-h"><b>${wd(d)} ${fmtD(d)}</b>${d===T?'<span class="chip acc">Hoje</span>':''}</div>
     <div class="day-occ">${catOn('creche')?`<span class="chip ${crecheOcc(d)>=S.cfg.vagasCreche?'warn':'creche'}">Creche ${crecheOcc(d)}/${S.cfg.vagasCreche}</span>`:''}${catOn('hospedagem')?`<span class="chip ${hospOcc(d)>=S.cfg.baias?'warn':'hosp'}">Baias ${hospOcc(d)}/${S.cfg.baias}</span>`:''}</div>
     ${evs.map(a=>evHTML(a,d)).join('')||'<p class="muted small">Nada agendado</p>'}</div>`}).join('');
   const SIT={proximas:a=>(a.status==='confirmado'||a.status==='a confirmar'||a.status==='em andamento')&&(a.cat==='hospedagem'?a.fim>=T:a.inicio>=T),confirmar:a=>a.status==='a confirmar',casa:a=>a.status==='em andamento',concluidas:a=>a.status==='concluido',canceladas:a=>a.status==='cancelado'||a.status==='faltou'};
@@ -1250,7 +1404,7 @@ function vAgenda(){
   return head('Todos os serviços em um só lugar. Arraste um agendamento para outro dia para remarcar.','Agenda',`${S.cfg.gcal?`<span class="chip acc">${ic('gcal',14)}Sincronizada com o Google Agenda</span>`:''}${btnNovoAg()}`)+
   `<div class="toolbar"><div class="weeknav"><button class="icon-btn" data-a="wk" data-d="-7" aria-label="Semana anterior">${ic('left')}</button><button class="btn sm" data-a="wk" data-d="0">Esta semana</button><button class="icon-btn" data-a="wk" data-d="7" aria-label="Próxima semana">${ic('right')}</button><strong>${fmtD(days[0])} a ${fmtD(days[6])}</strong></div>
   ${filt('ag-f','data-f="agCat"',[['todas','Todos os serviços']].concat(catsAg().map(c=>[c,CATS[c].nome])),ui.agCat)}</div>
-  <div class="week-scroll"><div class="week">${cols}</div></div>
+  <div class="ag-days"><div class="week-scroll"><div class="week">${cols}</div></div></div>
   <section class="card" aria-labelledby="h-res"><div class="card-h"><h2 id="h-res">Agendamentos</h2><p>${plural(list.length,'agendamento','agendamentos')}</p></div>
   <div class="toolbar">${filt('ag-f','data-f="agSit"',[['proximas','Próximos'],['confirmar','A confirmar'],['casa','Em andamento'],['concluidas','Concluídos'],['canceladas','Cancelados e faltas']],ui.agSit)}
   <label class="check small"><input type="checkbox" data-c="ag-pac"${ui.agPac?' checked':''}> Mostrar diárias de pacote</label></div>
@@ -1337,9 +1491,9 @@ function vLeads(){
   const board=ET.map(([k,l])=>{const xs=ls.filter(x=>x.etapa===k).sort((a,b)=>b.criado-a.criado);const sum=xs.reduce((a,x)=>a+leadTotal(x),0);
     return`<div class="col" data-drop="lead|${k}"><div class="col-h"><b>${l}</b><span>${xs.length}${sum&&k!=='perdido'?' · '+brl(sum):''}</span></div>
     ${xs.map(x=>{const t=leadTotal(x),no=leadOrcs(x).length;return`<div class="lcard" data-drag="lead|${x.id}|${k}"><button class="lc-main" data-a="lead-v" data-id="${x.id}"><b>${esc(x.nome)}</b><span class="muted">${x.petNome?'Pet: '+esc(x.petNome)+(x.petRaca?', '+esc(x.petRaca):''):'Pet não informado'}</span><span class="small">${esc(x.interesse)}</span>${k==='perdido'&&x.motivo?`<span class="small muted">Motivo: ${esc(x.motivo)}</span>`:''}</button>
-    <div class="lc-foot"><span>${rel(x.criado)} · ${esc(x.origem)}${no?` · ${plural(no,'orçamento','orçamentos')}`:''}</span><span class="ra">${t?`<strong>${brl(t)}</strong>`:''}${ib('lead-edit','edit','Editar lead',`data-id="${x.id}"`)}</span></div></div>`}).join('')||'<p class="muted small" style="padding:6px">Nenhum lead.</p>'}</div>`}).join('');
+    <div class="lc-foot"><span>${rel(x.criado)} · ${esc(x.origem)}${no?` · ${plural(no,'orçamento','orçamentos')}`:''}</span><span class="ra">${t?`<strong>${brl(t)}</strong>`:''}${ib('lead-move','move','Mudar etapa',`data-id="${x.id}"`,'only-touch')}${ib('lead-edit','edit','Editar lead',`data-id="${x.id}"`)}</span></div></div>`}).join('')||'<p class="muted small" style="padding:6px">Nenhum lead.</p>'}</div>`}).join('');
   const list=ls.slice().sort((a,b)=>b.criado-a.criado);
-  return head('Funil de quem entrou em contato. Arraste o card para mudar de etapa. Orçamentos criados entram aqui sozinhos.','Leads',`<button class="btn" data-a="orc-new">${ic('doc')}Novo orçamento</button><button class="btn primary" data-a="lead-new">${ic('plus')}Novo lead</button>`)+
+  return head('Funil de quem entrou em contato. Arraste o card para mudar de etapa (no celular, segure o card ou toque em mover). Orçamentos criados entram aqui sozinhos.','Leads',`<button class="btn" data-a="orc-new">${ic('doc')}Novo orçamento</button><button class="btn primary" data-a="lead-new">${ic('plus')}Novo lead</button>`)+
   `<div class="toolbar"><div class="tabs" role="group" aria-label="Visualização"><button data-a="leads-view" data-v="quadro" aria-pressed="${ui.leadsView==='quadro'}">${ic('board',16)}Quadro</button><button data-a="leads-view" data-v="lista" aria-pressed="${ui.leadsView==='lista'}">${ic('list',16)}Lista</button></div>
   <div class="search"><label for="q-lead" class="sr">Buscar lead</label>${ic('search')}<input id="q-lead" type="search" placeholder="Buscar por nome, telefone ou pet" value="${esc(ui.leadQ)}" data-i="leadQ" data-r="1"></div></div>
   ${ui.leadsView==='quadro'?`<div class="kb-scroll"><div class="kanban">${board}</div></div>`:
@@ -1462,7 +1616,7 @@ function vFin(){
   const prox=S.lancamentos.filter(l=>l.status==='aberto'&&l.vencimento>=T&&l.vencimento<=addDays(T,7)).sort((a,b)=>a.vencimento.localeCompare(b.vencimento));
   const mini=xs=>xs.length?`<ul class="list">${xs.map(l=>`<li class="item"><button class="item-main" data-a="conta-edit" data-id="${l.id}"><span class="item-txt"><b>${esc(l.descricao)}</b><span class="muted">${fmtD(l.vencimento)} · ${l.tipo==='receber'?'a receber':'a pagar'}</span></span></button><span class="num ${l.tipo==='receber'?'t-creche':''}" style="font-weight:700">${l.tipo==='receber'?'+':'-'} ${brl(l.valor)}</span>${baixaBtn(l)}</li>`).join('')}</ul>`:'<p class="empty">Nada por aqui.</p>';
   return head('Resultado do mês, categorias e vencimentos','Visão geral',`${monthNav()}<button class="btn primary" data-a="conta-new" data-t="receber">${ic('plus')}Nova conta</button>`)+
-  `<section class="kpis" aria-label="Resumo do mês">
+  `<section class="kpis fin" aria-label="Resumo do mês">
     <div class="kpi"><span class="kpi-l">Receitas do mês</span><span class="kpi-v">${brl(rec)}</span><div class="split-line"><span>Recebido</span><b>${brl(recOk)}</b></div><div class="split-line"><span>Recorrentes · Variáveis</span><b>${brl(recR)} · ${brl(rec-recR)}</b></div></div>
     <div class="kpi"><span class="kpi-l">Despesas do mês</span><span class="kpi-v">${brl(des)}</span><div class="split-line"><span>Pago</span><b>${brl(desOk)}</b></div><div class="split-line"><span>Fixas · Variáveis</span><b>${brl(desF)} · ${brl(des-desF)}</b></div></div>
     <div class="kpi"><span class="kpi-l">Saldo previsto</span><span class="kpi-v ${saldo>=0?'pos':'neg'}">${brl(saldo)}</span><div class="split-line"><span>Realizado até agora</span><b>${brl(recOk-desOk)}</b></div></div>
@@ -1607,8 +1761,7 @@ function mAg(m){const d=m.d,k=CATS[d.cat]||{},p=pet(d.petId),cats=catsAg();
   return dlg(m.id?'Editar agendamento':'Novo agendamento','Escolha o pet, o serviço e o horário',`<form class="stack" data-form="ag" id="ag-form">
   <div class="form-grid"><div class="field span2"><label for="ag-pet">Pet</label><div class="actions" style="flex-wrap:nowrap"><select id="ag-pet" data-p="petId" data-rr="1" required style="flex:1"><option value="">Escolha o pet</option>${petOpts().map(([v,l])=>`<option value="${v}"${v===d.petId?' selected':''}>${esc(l)}</option>`).join('')}</select>${can('tutores')?`<button type="button" class="btn sm ghost" data-a="pet-new" data-from="ag">${ic('plus',16)}Pet novo</button>`:''}</div></div></div>
   ${petAlerts(p,d.cat)}
-  ${segP(m,'Tipo de serviço','cat',cats.map(c=>[c,CATS[c].nome]),{rr:1})}
-  <div class="form-grid">${fi(m,'Serviço','servicoId',{t:'select',opts:agSvcOpts(d),rr:1,cls:'span2'})}
+  <div class="form-grid">${fi(m,'Tipo de serviço','cat',{t:'select',opts:cats.map(c=>[c,CATS[c].nome]),rr:1,cls:'span2'})}${fi(m,'Serviço','servicoId',{t:'select',opts:agSvcOpts(d),rr:1,cls:'span2'})}
   ${k.modo==='periodo'?fi(m,'Entrada','inicio',{t:'date',req:1,sum:1})+fi(m,'Saída','fim',{t:'date',req:1,sum:1}):fi(m,'Data','inicio',{t:'date',req:1,sum:1})}
   ${fi(m,k.modo==='hora'?'Horário':'Horário de chegada','hora',{t:'time'})}${k.modo==='hora'?fi(m,'Duração (min)','dur',{t:'number',min:5,step:5}):''}</div>
   ${k.campos&&k.campos.length?`<div class="sec"><h3>${ic(k.ic,18)}Detalhes de ${esc(k.nome.toLowerCase())}</h3><div class="form-grid">${k.campos.map(f=>f.t==='check'?fi(m,f.l,'detalhes.'+f.k,{t:'check',cls:'span2'}):f.t==='select'?fi(m,f.l,'detalhes.'+f.k,{t:'select',opts:f.o,blank:'Escolha'}):fi(m,f.l,'detalhes.'+f.k,{cls:f.l.length>30?'span2':''})).join('')}</div></div>`:''}
@@ -1788,15 +1941,16 @@ function mRap(m){return dlg(m.id?'Editar resposta rápida':'Nova resposta rápid
 function mNovo(){const it=[['ag-new','cal','Agendamento','Banho, creche, hospedagem, consulta','agenda'],['orc-new','doc','Orçamento','Cliente, pet e serviços','orcamentos'],['tutor-new','user','Tutor','Com endereço e pets','tutores'],['pet-new','paw','Pet','Ficha completa com vacinas','tutores'],['lead-new','funnel','Lead','Contato interessado','leads'],['conta-new','money','Conta','A pagar ou a receber','receber']].filter(x=>can(x[4]));
   return dlg('Criar novo','',`<div class="cat-cards">${it.map(([a,i,l,dsc])=>`<button type="button" class="cat-card" data-a="${a}" data-quick="1" style="text-align:left">${ic(i,22)}<span><b>${l}</b><span class="small">${dsc}</span></span></button>`).join('')}</div>`,'','')}
 function mCopy(m){return dlg('Copie a mensagem','O navegador não deixou copiar sozinho. Selecione o texto e copie.',`<label for="copy-ta" class="sr">Mensagem</label><textarea id="copy-ta" readonly style="min-height:180px">${esc(m.text)}</textarea>`,`<button class="btn primary" data-a="close">Pronto</button>`,'sm')}
+function mLeadMove(m){const l=lead(m.id);return dlg('Mudar etapa',esc(l.nome),`<div class="mv-list">${ET.map(([k,n,c])=>`<button type="button" class="btn" data-a="lead-move-to" data-id="${l.id}" data-v="${k}"${k===l.etapa?' disabled':''}><span class="chip ${c}">${n}</span>${k===l.etapa?'<small>etapa atual</small>':''}</button>`).join('')}</div>`,'','sm')}
 function mConfirm(m){return dlg(m.title,'',`<p>${m.text}</p>`,`<button class="btn" data-a="close">Voltar</button><button class="btn ${m.danger===false?'primary':'danger solid'}" data-a="confirm-ok">${m.ok}</button>`,'sm')}
-const MODALS={ag:mAg,agd:mAgD,ck:mCk,tutor:mTutor,tutorv:mTutorV,pet:mPet,petv:mPetV,vac:mVac,lead:mLead,leadv:mLeadV,orc:mOrc,lost:mLost,conta:mConta,svc:mSvc,prod:mProd,user:mUser,perfil:mPerfil,modelo:mModelo,lemb:mLemb,rap:mRap,novo:mNovo,copy:mCopy,confirm:mConfirm,painel:mPainel};
+const MODALS={ag:mAg,agd:mAgD,ck:mCk,tutor:mTutor,tutorv:mTutorV,pet:mPet,petv:mPetV,vac:mVac,lead:mLead,leadv:mLeadV,orc:mOrc,lost:mLost,conta:mConta,svc:mSvc,prod:mProd,user:mUser,perfil:mPerfil,modelo:mModelo,lemb:mLemb,rap:mRap,novo:mNovo,copy:mCopy,confirm:mConfirm,leadmove:mLeadMove,novidades:mNovidades,painel:mPainel};
 function renderModals(fresh){
   const scr=[...$modal.querySelectorAll('.dlg')].map(d=>d.scrollTop),fid=document.activeElement&&$modal.contains(document.activeElement)?document.activeElement.id:null;
   $modal.innerHTML=ui.stack.map((m,i)=>`<div class="ov" data-ov="${i}" style="z-index:${60+i}"${i<ui.stack.length-1?' aria-hidden="true"':''}>${MODALS[m.type](m)}</div>`).join('');
   const ds=$modal.querySelectorAll('.dlg');ds.forEach((d,i)=>{if(!fresh||i<ds.length-1)d.scrollTop=scr[i]||0});
   if(!ui.stack.length)return;
   const last=ds[ds.length-1];
-  if(fresh){const ta=last.querySelector('#copy-ta');if(ta){ta.focus();ta.select();return}const f=last.querySelector('form input:not([type=radio]):not([type=checkbox]):not([type=hidden]):not([type=file]):not([disabled]),form select:not([disabled]),form textarea');if(f)f.focus();else{last.setAttribute('tabindex','-1');last.focus()}}
+  if(fresh){const ta=last.querySelector('#copy-ta');if(ta){ta.focus();ta.select();return}const f=matchMedia('(pointer:coarse),(max-width:640px)').matches?null:last.querySelector('form input:not([type=radio]):not([type=checkbox]):not([type=hidden]):not([type=file]):not([disabled]),form select:not([disabled]),form textarea');if(f)f.focus();else{last.setAttribute('tabindex','-1');last.focus()}}
   else if(fid){const el=document.getElementById(fid);if(el)el.focus()}
 }
 
@@ -1837,7 +1991,7 @@ const HELP_ATALHOS=[
   ['bolt','Barra no WhatsApp','Digite / no campo de mensagem para ver as respostas rápidas. Enter envia a primeira da lista.',['whatsapp']],
   ['search','Busca pelo pet','Na tela de Tutores, a busca encontra o tutor pelo nome do pet, CPF, telefone ou bairro.',['tutores','pets']],
   ['funnel','Arrastar leads','No funil de Leads, arraste o card para outra coluna. Soltar em Perdido pede o motivo.',['leads']],
-  ['cal','Remarcar arrastando','Na Agenda, arraste o agendamento para outro dia. O horário continua o mesmo e a hospedagem leva entrada e saída juntas. Aparece Desfazer por alguns segundos.',['agenda']],
+  ['cal','Remarcar arrastando','Na Agenda, arraste o agendamento para outro dia (no celular, segure o agendamento e solte no dia da faixa de dias). O horário continua o mesmo e a hospedagem leva entrada e saída juntas. Aparece Desfazer por alguns segundos.',['agenda']],
   ['in','Check-in arrastando','Em Entradas e saídas, arraste o pet de Chegadas para Em andamento. Hospedagem e vacina vencida abrem a conferência antes.',['entradas']],
   ['grip','Mover quadros do painel','Segure a alça de pontinhos no canto do quadro e solte em outra coluna ou entre outros quadros.',['painel']],
   ['copy','Copiar mensagem','Todo lembrete tem Copiar mensagem: o texto já vem com o nome do tutor, do pet e a data.',['lembretes']],
@@ -2045,6 +2199,29 @@ function vAjuda(){const tabs=HELP_TABS.filter(t=>t[0]!=='inicio'||can('configura
   <p class="muted small" style="margin-top:10px">Ainda com problema? Mande um print da tela e o que você estava fazendo para [CONFIRMAR canal e horário do suporte].</p></section>`}
 
 const VIEWS={ajuda:vAjuda,painel:vPainel,agenda:vAgenda,entradas:vEntradas,lembretes:vLembretes,tutores:vTutores,pets:vPets,vacinas:vVacinas,servicos:vServ,produtos:vProdutos,leads:vLeads,orcamentos:vOrcs,whatsapp:vWhats,financeiro:vFin,receber:()=>vContas('receber'),pagar:()=>vContas('pagar'),usuarios:vUsuarios,integracoes:vIntegr,configuracoes:vCfg};
+
+/* v3.10 celular: tabela vira lista de cartões (rótulo de cada coluna vem do cabeçalho) e filtro escolhido fica visível na faixa rolável */
+const LBL1=['Ativo','Venc.','Nº'];
+function mobileFix(){
+  document.querySelectorAll('table:not(.matrix)').forEach(t=>{const hs=[...t.querySelectorAll('thead th')].map(th=>th.textContent.trim());if(!hs.length)return;t.classList.add('rt');
+    t.querySelectorAll('tbody tr,tfoot tr').forEach(tr=>{if(tr.dataset.lb)return;tr.dataset.lb=1;let i=0;[...tr.children].forEach(td=>{const h=hs[i]||'';td.setAttribute('data-label',h);if(i===0&&LBL1.includes(h))td.classList.add('lbl');i+=+(td.getAttribute('colspan')||1)})})});
+  document.querySelectorAll('.filters:not([data-fb])').forEach(fltSetup);
+  document.querySelectorAll('.filters,.tabs').forEach(f=>{if(f.dataset.sc)return;f.dataset.sc=1;if(f.scrollWidth<=f.clientWidth+1)return;const p=f.querySelector('[aria-pressed="true"]');if(p&&p.offsetLeft+p.offsetWidth>f.clientWidth)f.scrollLeft=p.offsetLeft-12})}
+
+/* v3.13: no celular, cada grupo de filtros vira um botão "Filtro" que abre a lista */
+const FLT_T={agCat:'Serviço',agSit:'Situação',petVac:'Vacinas',nat:'Tipo',sit:'Situação'};
+function fltSetup(f){const bs=[...f.querySelectorAll('button')];if(!bs.length||bs[0].dataset.a==='orc-f')return;f.dataset.fb=1;
+  const cur=bs.find(b=>b.getAttribute('aria-pressed')==='true')||bs[0],t=FLT_T[bs[0].dataset.f]||'Filtro',on=cur!==bs[0];
+  const b=document.createElement('button');b.type='button';b.className='btn flt-btn'+(on?' on':'');b.setAttribute('aria-haspopup','dialog');
+  b.innerHTML=`${ic('funnel',16)}<span class="flt-t">${t}:</span><span class="flt-v">${cur.innerHTML}</span><span class="flt-chev">${ic('chev',16)}</span>`;
+  b.addEventListener('click',e=>{e.stopPropagation();fltSheet(f,t,b)});f.before(b)}
+function fltSheet(f,t,opener){const bs=[...f.querySelectorAll('button')];const ov=document.createElement('div');ov.className='ov flt-ov';
+  ov.innerHTML=`<div class="dlg sm" role="dialog" aria-modal="true" aria-label="${t}"><div class="dlg-h"><div><h2>${t}</h2></div><button type="button" class="icon-btn" data-x aria-label="Fechar">${ic('x',18)}</button></div><div class="mv-list">${bs.map((x,i)=>{const p=x.getAttribute('aria-pressed')==='true';return`<button type="button" class="btn${p?' on':''}" data-i="${i}" aria-pressed="${p}"><span>${x.innerHTML}</span>${p?ic('check',18):''}</button>`}).join('')}</div></div>`;
+  const close=()=>{ov.remove();document.removeEventListener('keydown',esc_,true);if(document.body.contains(opener))opener.focus()};
+  const esc_=e=>{if(e.key==='Escape'){e.stopImmediatePropagation();close()}};
+  ov.addEventListener('click',e=>{e.stopPropagation();if(e.target===ov||e.target.closest('[data-x]')){close();return}const o=e.target.closest('[data-i]');if(o){ov.remove();document.removeEventListener('keydown',esc_,true);bs[+o.dataset.i].click()}});
+  document.addEventListener('keydown',esc_,true);document.body.appendChild(ov);(ov.querySelector('.mv-list .on')||ov.querySelector('[data-i]')).focus()}
+let mfq=0;new MutationObserver(()=>{if(mfq)return;mfq=requestAnimationFrame(()=>{mfq=0;mobileFix()})}).observe(document.body,{childList:true,subtree:true});
 function render(){
   if(!can(ui.view))ui.view='painel';
   const same=ui.last===ui.view,st=$main.scrollTop,wy=window.scrollY;
@@ -2149,6 +2326,7 @@ const A={
   'lem-wa':b=>{const l=ui.lem[b.dataset.k];if(!l)return;const tu=tutor(l.tutorId)||{};waOpenFor(tu.whats,tu.nome,l.msg,{lem:l.k})},
   'lem-ok':b=>{S.enviados.push(b.dataset.k);save();render();toast('Lembrete marcado como enviado.')},
   'lem-f':b=>{ui.lemF=b.dataset.v;render()},
+  agday:b=>{ui.agDay=b.dataset.v;render()},
   wk:b=>{const d=+b.dataset.d;ui.week=d?addDays(ui.week||weekStart(T),d):weekStart(T);render()},
   'es-d':b=>{const d=+b.dataset.d;ui.esDate=d?addDays(ui.esDate,d):T;render()},
   'ag-f':b=>{ui[b.dataset.f]=b.dataset.v;render()},
@@ -2195,6 +2373,10 @@ const A={
   /* leads e orçamentos */
   'lead-new':()=>openModal({type:'lead',d:{nome:'',whats:'',email:'',origem:'WhatsApp',petNome:'',petRaca:'',interesse:'',etapa:'novo',motivo:''}}),
   'lead-edit':b=>{const d=clone(lead(b.dataset.id));if(d.motivo&&!MOTIVOS.includes(d.motivo)){d.motivoOutro=d.motivo;d.motivo='Outro motivo'}openModal({type:'lead',id:b.dataset.id,d})},
+  novidades:()=>{if(ui.menu){ui.menu=false;$side.innerHTML=sideHTML();$side.classList.remove('open')}openModal({type:'novidades',tudo:1});novMarcar()},
+  'nov-tudo':()=>{const m=top();if(m){m.tudo=1;renderModals()}},
+  'lead-move':b=>{if(lead(b.dataset.id))openModal({type:'leadmove',id:b.dataset.id})},
+  'lead-move-to':b=>{const id=b.dataset.id,v=b.dataset.v;closeTop();moveLead(id,v)},
   'lead-v':b=>{if(lead(b.dataset.id))openModal({type:'leadv',id:b.dataset.id})},
   'lead-del':b=>{const l=lead(b.dataset.id);confirmDlg({title:'Excluir lead?',text:`O lead de ${esc(l.nome)} será excluído. Os orçamentos continuam salvos.`,ok:'Excluir lead',fn:()=>{S.leads=S.leads.filter(x=>x.id!==l.id);ui.stack=ui.stack.filter(m=>m.id!==l.id);toast('Lead excluído.')}})},
   'leads-view':b=>{ui.leadsView=b.dataset.v;render()},
@@ -2462,6 +2644,7 @@ window.addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(VIEW
 load();
 const h0=location.hash.slice(1);ui.view=VIEWS[h0]?h0:'painel';
 render();
+setTimeout(()=>{try{novAuto()}catch(e){}},600);
 })();
 
 </script>
