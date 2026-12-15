@@ -948,6 +948,7 @@ const GATILHOS={
 
 /* Novidades: a cada versão significativa, acrescente uma entrada no topo (destaque:1 abre a janela sozinha uma vez para cada pessoa) */
 const NOVIDADES=[
+ {v:'3.15',d:'2026-12-15',t:'Correção nas listas de seleção',itens:['No celular, a lista de opções fecha assim que você escolhe um item (serviço, pet, tipo e outras). Antes ela abria de novo sozinha.']},
  {v:'3.14',d:'2026-12-14',destaque:1,t:'Versão do sistema e novidades',itens:['A versão atual aparece no fim do menu. Toque nela para ver o histórico de mudanças.','Esta janela abre sozinha uma vez sempre que sair uma atualização importante.']},
  {v:'3.13',d:'2026-12-14',destaque:1,t:'Filtros e agendamento no celular',itens:['No celular, os filtros ficam num botão que mostra a escolha atual. Toque para trocar.','Tipo de serviço no agendamento agora é uma lista de seleção.','Ao abrir um agendamento para editar, a lista de pets e o teclado não abrem mais sozinhos.','Data e horário no iPhone com o mesmo tamanho dos outros campos, sem a tela rolar para o lado.','Agenda no celular em colunas da semana, rolando para o lado.']},
  {v:'3.12',d:'2026-12-14',destaque:1,t:'Revisão completa do celular',itens:['Listas e tabelas viram cartões no celular, com tudo à vista sem rolar para o lado.','Janelas sobem do rodapé com o título e o botão Salvar sempre visíveis.','Cartão de vacinação na ficha do pet voltou a responder ao toque.','Correções no cadastro de pet, em usuários, no WhatsApp e nos indicadores do financeiro.','Leads ganharam o botão Mudar etapa, além de arrastar.']},
@@ -1951,7 +1952,7 @@ function renderModals(fresh){
   if(!ui.stack.length)return;
   const last=ds[ds.length-1];
   if(fresh){const ta=last.querySelector('#copy-ta');if(ta){ta.focus();ta.select();return}const f=matchMedia('(pointer:coarse),(max-width:640px)').matches?null:last.querySelector('form input:not([type=radio]):not([type=checkbox]):not([type=hidden]):not([type=file]):not([disabled]),form select:not([disabled]),form textarea');if(f)f.focus();else{last.setAttribute('tabindex','-1');last.focus()}}
-  else if(fid){const el=document.getElementById(fid);if(el)el.focus()}
+  else if(fid){const el=document.getElementById(fid);if(el&&!(matchMedia('(pointer:coarse)').matches&&el.matches('select,input[type=date],input[type=time],input[type=datetime-local],input[type=month]')))el.focus()}
 }
 
 
