@@ -52,7 +52,8 @@ data: 2026-12-19
 - Revisão em `contratos/modelos-contrato-emmapet-revisao.md`.
 
 ## Supabase (19/12/2026, 18h15)
-- Tentativa de criar o projeto `emmapet` (sa-east-1) barrada: limite de 2 projetos gratuitos ativos atingido. A org disponível é a "Make3Lab" (plano free). Nada foi aplicado no Supabase.
+- 19/12: criação pelo conector barrada (limite de 2 projetos gratuitos).
+- 20/12: Pedro criou o projeto Emma Pet (`dstllxpysyxotrbvnyly`) e o conector Supabase_EmmaPet. Aplicados 001 a 008, teste de isolamento OK no banco real, função `contrato` publicada (sem JWT) e testada ponta a ponta.
 
 ## Personalização (19/12/2026, 17h57)
 - Nome da loja no sistema: o do contrato, "Gisele Pires Estética Canina e Hospedagem".
@@ -66,7 +67,7 @@ data: 2026-12-19
 - Seed da primeira loja fica fora do repositório (dado pessoal, repo público).
 
 ## Pendências
-- [CONFIRMAR] Criar o projeto Supabase `emmapet` (sa-east-1). A org hoje tem só o Make3Lab.
+- [ ] Supabase Auth: Site URL e cadastro fechado (só convite)
 - O painel ainda é protótipo com dados no navegador. Para cliente entrar de verdade: login (Supabase Auth) e leitura/gravação no banco.
 - Telas: seção Contratos no painel (modelos, contratos por tutor/pet, gerar link, aplicar no cadastro) e página pública do contrato.
 - Convite de equipe pela tela Usuários: Edge Function com service role (convida e grava em `membros`).
